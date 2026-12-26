@@ -223,6 +223,7 @@ Accounts and nothing else, so it keeps what it has when a name or an email is nu
 **Request limits.** Keys and assistants are limited by themselves. Mark other endpoints with
 `.Limit("exports", perMinute: 10)`, or `.LimitSensitive()` for things people rarely do, such as making a team or a key.
 What isn't counted by person and minute gives its own partition: `.Limit("pages", context => RateLimitPartition.Get...)`.
+For someone who isn't signed in its key is `RateLimitSetup.AddressOf(context)`, which counts a visitor's whole IPv6 network as one.
 `RequireRateLimiting()` isn't applied, and an endpoint with it answers 500.
 
 ## What a person chose

@@ -54,7 +54,11 @@ public static class RateLimitSetup
     private static FixedWindowRateLimiterOptions Minute(int permits) =>
         new() { PermitLimit = permits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 };
 
-    internal static string AddressOf(HttpContext context)
+    /// <summary>
+    /// Whom to count when nobody is signed in, for a limit of the app's own. One visitor with IPv6 has a whole network of
+    /// addresses, so the network counts as one.
+    /// </summary>
+    public static string AddressOf(HttpContext context)
     {
         if (context.Connection.RemoteIpAddress is not { } address) return "unknown";
         if (address.IsIPv4MappedToIPv6) return address.MapToIPv4().ToString();

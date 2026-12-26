@@ -2,6 +2,46 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## 0.1.1 (2026-12-27)
+
+Mostly fixes from an audit of all repositories.
+
+**Security**
+
+- Only a token that says it is an access token signs anyone in: `typ` has to be `Bearer` or `at+jwt`, in the token or in its header.
+  One that said nothing was accepted, which could have been an ID token of a provider other than Keycloak.
+- The worker for notifications opens and shows only addresses of the app itself, and so does the notice about a new version.
+- The release fetches npm by the hash in `package.json`, and nothing else from npm's registry.
+- The web server's log has no queries and no referrers any more. Both held the codes that end a sign-in, signed links and invitations.
+- The charts' network policies keep pods away from every link-local address and from the metadata servers of Azure, Alibaba Cloud, AWS and
+  Google Cloud. Without an Ingress or HTTPRoute, only the web app and the release itself reach the API.
+
+**Fixed**
+
+- A workspace that takes over an address which another one gave up is found under it (`KnownWorkspaces`).
+- An S3 bucket with more than 1,000 files below one prefix is deleted and counted completely.
+- A schema that refers to itself is refused with a sentence instead of ending the process, and patterns with `[]`, `[^]` or a `[` in a
+  set mean the same as in a browser.
+- A notification with a very long address is sent without it, because a push service would refuse it.
+- When a model's second attempt fails, what the first one used is still counted.
+
+**New**
+
+- `RateLimitSetup.AddressOf(context)`: the key of a visitor who isn't signed in, with an IPv6 network counted as one.
+- Charts: `backend.tmpSizeLimit` and `worker.tmpSizeLimit` limit what `/tmp` holds, where an app's values have them, and
+  `frontend.csp.imgSrc` lists where pictures may come from.
+- Builds run with Docker 29's client, because Google stopped updating the image with 20.10. That image has no `git`.
+
+**To do**
+
+- Tokens that an app's tests make need `"typ": "Bearer"`.
+- In `docker/nginx/templates/default.conf.template`, include `request-log.conf` at the top, say
+  `access_log /var/log/nginx/access.log requests;` in each server, and include `secret-path.conf` in each location whose path is a
+  secret ([shared files](shared/README.md#the-web-servers-log)). `/health/` answers 404 there.
+- A key of your own for request limits that uses the address uses `RateLimitSetup.AddressOf`.
+- An installation that lets something else in the cluster call the API directly, without an Ingress or HTTPRoute of the chart, names it in
+  `networkPolicy.ingressFrom`.
+
 ## 0.1.0 (2026-12-26)
 
 The first public version: `@jagveerllc/design` and `@jagveerllc/platform` on npmjs.com, and `Jagveer.Platform.Contracts`,

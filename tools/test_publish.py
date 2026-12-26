@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -16,18 +17,17 @@ from release import NPM, NUGET, ROOT, archive_name, sha
 CURL = '''#!/bin/bash
 for last; do :; done
 echo "curl $*" >> "$CALLS"
-cat >> "$CALLS"
+[[ "$*" != *'--config -'* ]] || cat >> "$CALLS"
 case "$last" in
+  https://registry.npmjs.org/npm/-/npm-11.0.0.tgz) cat "$REGISTRY/npm.tgz" ;;
   https://registry.npmjs.org/*) cat "$REGISTRY/${last##*%2f}" 2>/dev/null || echo '{"error":"Not found"}' ;;
   https://identity.example/*) echo '{"value":"identity"}' ;;
   https://www.nuget.org/api/v2/token) echo '{"apiKey":"an-hour"}' ;;
   *) exit 22 ;;
 esac
 '''
-# A token that may only stage is refused when it publishes.
 COMMAND = '''#!/bin/bash
 echo "$(basename "$0") $*" >> "$CALLS"
-[ -z "$STAGE_ONLY" ] || [ "$3" != publish ]
 '''
 
 
@@ -38,11 +38,14 @@ class Publish(unittest.TestCase):
         self.folder = Path(folder.name)
         for name in ('bin', 'registry', 'work/artifacts', 'work/tools'):
             (self.folder / name).mkdir(parents=True)
-        for name, text in (('curl', CURL), ('npx', COMMAND), ('dotnet', COMMAND)):
+        for name, text in (('curl', CURL), ('node', COMMAND), ('dotnet', COMMAND)):
             (self.folder / 'bin' / name).write_text(text)
             (self.folder / 'bin' / name).chmod(0o755)
         shutil.copy(ROOT / 'tools/publish.py', self.folder / 'work/tools')
-        shutil.copy(ROOT / 'package.json', self.folder / 'work')
+        with tarfile.open(self.folder / 'registry/npm.tgz', 'w:gz') as npm:
+            npm.addfile(tarfile.TarInfo('package/bin/npm-cli.js'))
+        digest = hashlib.sha512((self.folder / 'registry/npm.tgz').read_bytes()).hexdigest()
+        (self.folder / 'work/package.json').write_text(json.dumps({'packageManager': 'npm@11.0.0+sha512.' + digest}))
 
     def release(self, version, tag=None, **environment):
         artifacts = self.folder / 'work/artifacts'
@@ -63,7 +66,7 @@ class Publish(unittest.TestCase):
                  'RUNNER_TEMP': str(self.folder), 'TAG_NAME': tag, 'NUGET_USER': 'somebody',
                  'ACTIONS_ID_TOKEN_REQUEST_URL': 'https://identity.example/?v=1', 'ACTIONS_ID_TOKEN_REQUEST_TOKEN': 'run', **environment})
         self.calls = calls.read_text()
-        self.pushed = [line for line in self.calls.splitlines() if line.startswith(('npx', 'dotnet'))]
+        self.pushed = [line for line in self.calls.splitlines() if line.startswith(('node', 'dotnet'))]
         return result
 
     def on_npm(self, name, version, content):
@@ -74,8 +77,8 @@ class Publish(unittest.TestCase):
         for version, tag in (('1.2.0', 'latest'), ('1.2.0-rc.1', 'next')):
             result = self.release(version)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual([line.split()[3:5] for line in self.pushed[:2]],
-                             [['publish', './' + archive_name(name, version)] for name in NPM])
+            self.assertEqual([line.split()[1:4] for line in self.pushed[:2]],
+                             [[f'{self.folder}/npm/package/bin/npm-cli.js', 'publish', './' + archive_name(name, version)] for name in NPM])
             self.assertTrue(all(f' --tag {tag} ' in line for line in self.pushed[:2]))
             self.assertEqual([line.split()[3] for line in self.pushed[2:]], [archive_name(NUGET[i], version) for i in (0, 2, 1)])
             self.assertTrue(all(' --api-key an-hour ' in line for line in self.pushed[2:]))
@@ -90,20 +93,15 @@ class Publish(unittest.TestCase):
         self.assertIn('has another @jagveerllc/platform', self.release('1.2.0').stderr)
         self.assertEqual(self.pushed, [])
 
-    def test_the_first_version_uses_a_token(self):
-        result = self.release('1.2.0', NPM_TOKEN='secret')
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual([line.split()[3] for line in self.pushed[:2]], ['publish', 'publish'])
-        self.assertEqual((self.folder / 'npmrc').read_text(), '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n')
-        self.assertNotIn('secret', self.calls + result.stdout)
+    def test_another_npm_than_the_one_that_was_checked(self):
+        with tarfile.open(self.folder / 'registry/npm.tgz', 'w:gz') as npm:
+            npm.addfile(tarfile.TarInfo('package/bin/other.js'))
+        self.assertIn('another npm 11.0.0', self.release('1.2.0').stderr)
+        self.assertEqual(self.pushed, [])
 
-    def test_a_token_that_may_only_stage(self):
-        result = self.release('1.2.0', NPM_TOKEN='secret', STAGE_ONLY='yes')
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual([line.split()[3:5] for line in self.pushed[1:4:2]], [['stage', 'publish']] * 2)
-        self.assertEqual(len(self.pushed), 7)
-        self.assertNotEqual(self.release('1.2.0', STAGE_ONLY='yes').returncode, 0)
-        self.assertEqual(len(self.pushed), 1)
+    def test_the_root_names_an_npm_with_its_hash(self):
+        manager = json.loads((ROOT / 'package.json').read_text())['packageManager']
+        self.assertRegex(manager, r'^npm@11\.\d+\.\d+\+sha512\.[0-9a-f]{128}$')
 
     def test_other_archives_than_the_checked_ones(self):
         self.assertIn('not v1.3.0', self.release('1.2.0', 'v1.3.0').stderr)

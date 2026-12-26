@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -47,21 +48,26 @@ internal static class SchemaCheck
 
     private sealed record Check(JsonElement Root, bool Strict)
     {
-        public IEnumerable<string> Find(JsonElement schema, JsonElement value, string path)
+        /// <param name="followed">The references that led here without going into the value.</param>
+        public IEnumerable<string> Find(JsonElement schema, JsonElement value, string path, ImmutableList<string>? followed = null)
         {
             if (schema.ValueKind == JsonValueKind.False) return [$"{path}: isn't allowed"];
             if (schema.ValueKind != JsonValueKind.Object) return [];
             if (schema.TryGetProperty("type", out var type) && !Types(type).Any(name => Is(value, name)))
                 return [$"{path}: must be {string.Join(" or ", Types(type).Select(Article))}, not {Article(NameOf(value))}"];
-            return FindInside(schema, value, path);
+            return FindInside(schema, value, path, followed ?? []);
         }
 
-        private IEnumerable<string> FindInside(JsonElement schema, JsonElement value, string path)
+        private IEnumerable<string> FindInside(JsonElement schema, JsonElement value, string path, ImmutableList<string> followed)
         {
             if (schema.TryGetProperty("$ref", out var reference))
-                foreach (var problem in Find(Follow(reference.GetString()!), value, path)) yield return problem;
-            if (schema.TryGetProperty("anyOf", out var shapes) && !shapes.EnumerateArray().Any(shape => !Find(shape, value, path).Any()))
-                yield return $"{path}: fits none of the shapes it can have ({shapes.EnumerateArray().SelectMany(shape => Find(shape, value, path).Take(1)).First()})";
+            {
+                var name = reference.GetString()!;
+                if (followed.Contains(name)) throw new ArgumentException($"The schema's {name} leads to itself.");
+                foreach (var problem in Find(Follow(name), value, path, followed.Add(name))) yield return problem;
+            }
+            if (schema.TryGetProperty("anyOf", out var shapes) && !shapes.EnumerateArray().Any(shape => !Find(shape, value, path, followed).Any()))
+                yield return $"{path}: fits none of the shapes it can have ({shapes.EnumerateArray().SelectMany(shape => Find(shape, value, path, followed).Take(1)).First()})";
             if (schema.TryGetProperty("enum", out var allowed) && !allowed.EnumerateArray().Any(x => JsonElement.DeepEquals(x, value)))
                 yield return $"{path}: must be one of {string.Join(", ", allowed.EnumerateArray().Where(x => x.ValueKind != JsonValueKind.Null))}";
             if (schema.TryGetProperty("const", out var constant) && !JsonElement.DeepEquals(constant, value))
@@ -179,10 +185,13 @@ internal static class SchemaCheck
 
     private static int Length(string text) => text.EnumerateRunes().Count();
 
-    /// <summary>As a browser matches it: <c>$</c> is the end of the text, where .NET would also stop before a last line break.</summary>
+    /// <summary>
+    /// As a browser matches it: <c>$</c> is the end of the text, where .NET would also stop before a last line break, and a
+    /// <c>]</c> always closes a set, where .NET takes a first one as a character.
+    /// </summary>
     internal static bool Matches(string pattern, string text)
     {
-        var regex = Patterns.GetOrAdd(pattern, p => new Regex(WithEnd(p), RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(200)));
+        var regex = Patterns.GetOrAdd(pattern, p => new Regex(AsInBrowser(p), RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(200)));
         try
         {
             return regex.IsMatch(text);
@@ -193,16 +202,24 @@ internal static class SchemaCheck
         }
     }
 
-    private static string WithEnd(string pattern)
+    private static string AsInBrowser(string pattern)
     {
         var text = new StringBuilder(pattern.Length + 4);
         var inSet = false;
-        for (var i = 0; i < pattern.Length; i++)
+        for (var i = 0; i < pattern.Length;)
         {
-            var c = pattern[i];
-            text.Append(c == '$' && !inSet ? @"\z" : c.ToString(CultureInfo.InvariantCulture));
-            if (c == '\\' && i + 1 < pattern.Length) text.Append(pattern[++i]);
-            else if (c is '[' or ']') inSet = c == '[';
+            var (length, means) = pattern.AsSpan(i) switch
+            {
+                ['\\', _, ..] => (2, null),
+                ['[', '^', ']', ..] when !inSet => (3, @"[\s\S]"),
+                ['[', ']', ..] when !inSet => (2, "(?!)"),
+                ['[', ..] when inSet => (1, @"\["),
+                ['$', ..] when !inSet => (1, @"\z"),
+                _ => (1, (string?)null)
+            };
+            text.Append(means ?? pattern.Substring(i, length));
+            if (length == 1 && pattern[i] is '[' or ']') inSet = pattern[i] == '[';
+            i += length;
         }
         return text.ToString();
     }

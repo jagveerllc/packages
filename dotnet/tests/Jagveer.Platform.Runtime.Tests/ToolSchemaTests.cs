@@ -97,6 +97,17 @@ public class ToolSchemaTests
         Assert.Equal("input.more: must be a boolean, not a number", Problem("""{"more": 1}"""));
     }
 
+    [Fact]
+    public void AReferenceThatLeadsToItselfIsSaidInsteadOfFollowed()
+    {
+        var tree = Json("""{"$defs": {"node": {"type": "object", "properties": {"next": {"$ref": "#/$defs/node"}}}}, "$ref": "#/$defs/node"}""");
+        Assert.Null(ToolSchema.FindError(Json("""{"next": {"next": {}}}"""), tree));
+        Assert.Equal("input.next.next: must be an object, not a number", ToolSchema.FindError(Json("""{"next": {"next": 1}}"""), tree));
+
+        var endless = Json("""{"$defs": {"a": {"anyOf": [{"$ref": "#/$defs/b"}]}, "b": {"$ref": "#/$defs/a"}}, "$ref": "#/$defs/a"}""");
+        Assert.Equal("The schema's #/$defs/a leads to itself.", Assert.Throws<ArgumentException>(() => ToolSchema.FindError(Json("1"), endless)).Message);
+    }
+
     [Theory]
     [InlineData("""{"data": [1]}""", null)]
     [InlineData("""{"data": null}""", null)]
@@ -114,6 +125,12 @@ public class ToolSchemaTests
     [InlineData(@"^a\$$", "a$", true)]
     [InlineData("b", "abc", true)]
     [InlineData("^b", "abc", false)]
+    [InlineData("[]a$]", "a]", false)]
+    [InlineData("^([]|a$)", "a", true)]
+    [InlineData("^([]|a$)", "a\n", false)]
+    [InlineData("^[^]$", "\n", true)]
+    [InlineData("^[^]$", "ab", false)]
+    [InlineData("^[a-z-[b]+$", "a-[", true)]
     public void APatternMeansWhatItMeansInABrowser(string pattern, string text, bool matches) => Assert.Equal(matches, SchemaCheck.Matches(pattern, text));
 
     [Fact]

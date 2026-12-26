@@ -60,6 +60,16 @@ public sealed class StorageTests : IAsyncLifetime
         Assert.Empty(_bucket.Objects);
     }
 
+    [Fact]
+    public async Task DeletingEndsWhereAStoreGoesOnListingWhatIsDeleted()
+    {
+        _bucket.Holds = true;
+        var store = Store(StorageProvider.S3);
+        foreach (var name in new[] { "a/1", "a/2", "a/3" }) await store.PutAsync(name, new MemoryStream([1]), "text/plain", default);
+        await store.DeletePrefixAsync("a/", default);
+        Assert.Equal(["a/1", "a/2", "a/3"], _bucket.Deleted.Order());
+    }
+
     [Theory]
     [InlineData(StorageProvider.S3)]
     [InlineData(StorageProvider.Gcs)]
@@ -163,7 +173,11 @@ public sealed class StorageTests : IAsyncLifetime
         private WebApplication _app = null!;
 
         public ConcurrentDictionary<string, (byte[] Bytes, string Type)> Objects { get; } = new();
+        public ConcurrentBag<string> Deleted { get; } = [];
         public bool Refuses { get; set; }
+
+        /// <summary>Goes on listing what was deleted, as a store with versions or a lock may.</summary>
+        public bool Holds { get; set; }
         public string Url => _app.Urls.Single();
 
         public async Task StartAsync()
@@ -242,15 +256,23 @@ public sealed class StorageTests : IAsyncLifetime
                 "PUT" => await KeepAsync(),
                 "DELETE" => Delete(),
                 _ when key.Length > 0 => Read(key),
-                _ => Results.Text($"<ListBucketResult>{string.Concat(Names(http.Request.Query["prefix"]!).Take(2)
-                    .Select(name => $"<Contents><Key>{name}</Key></Contents>"))}</ListBucketResult>", "application/xml")
+                _ => List()
             };
             await answer.ExecuteAsync(http);
 
             IResult Delete()
             {
-                Objects.TryRemove(key, out _);
+                Deleted.Add(key);
+                if (!Holds) Objects.TryRemove(key, out _);
                 return Results.NoContent();
+            }
+
+            IResult List()
+            {
+                var from = http.Request.Query["continuation-token"].ToString();
+                var names = Names(http.Request.Query["prefix"]!).Where(name => string.CompareOrdinal(name, from) > 0).Take(2).ToList();
+                var next = names.Count == 2 ? $"<IsTruncated>true</IsTruncated><NextContinuationToken>{names[^1]}</NextContinuationToken>" : "";
+                return Results.Text($"<ListBucketResult>{next}{string.Concat(names.Select(name => $"<Contents><Key>{name}</Key></Contents>"))}</ListBucketResult>", "application/xml");
             }
 
             async Task<IResult> KeepAsync()

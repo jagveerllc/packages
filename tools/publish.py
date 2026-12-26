@@ -7,11 +7,14 @@ started again.
 """
 import base64
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
+import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / 'artifacts'
@@ -22,8 +25,8 @@ NPM_PACKAGES = ('@jagveerllc/design', '@jagveerllc/platform')
 NUGET_PACKAGES = ('Jagveer.Platform.Contracts', 'Jagveer.Platform.Accounts.Client', 'Jagveer.Platform.Runtime')
 
 
-def run(*command, **options):
-    subprocess.run(command, cwd=ARTIFACTS, check=True, **options)
+def run(*command):
+    subprocess.run(command, cwd=ARTIFACTS, check=True)
 
 
 def fetch(address, *options, data=None):
@@ -35,30 +38,28 @@ def fetch(address, *options, data=None):
                                      check=True, stdout=subprocess.PIPE).stdout)
 
 
+def fetch_npm():
+    """npm itself, which logs in to npmjs.com. package.json has the hash of its archive, and everything npm needs is in there."""
+    manager = json.loads((ROOT / 'package.json').read_text())['packageManager']
+    version, digest = re.fullmatch(r'npm@([\d.]+)\+sha512\.([0-9a-f]{128})', manager).groups()
+    archive = subprocess.run(['curl', '-sSf', '--retry', '3', f'{NPM}npm/-/npm-{version}.tgz'], check=True, stdout=subprocess.PIPE).stdout
+    if hashlib.sha512(archive).hexdigest() != digest:
+        sys.exit(f'npmjs.com has another npm {version} than package.json names')
+    folder = Path(os.environ['RUNNER_TEMP']) / 'npm'
+    with tarfile.open(fileobj=io.BytesIO(archive)) as files:
+        files.extractall(folder, filter='data')
+    return 'node', str(folder / 'package/bin/npm-cli.js')
+
+
 def publish_npm(files, version):
-    npm = ('npx', '--yes', json.loads((ROOT / 'package.json').read_text())['packageManager'])
-    environment = dict(os.environ)
-    token = environment.get('NPM_TOKEN')
-    if token:
-        # npm fills in the variable itself.
-        npmrc = Path(environment['RUNNER_TEMP']) / 'npmrc'
-        npmrc.write_text(NPM.removeprefix('https:') + ':_authToken=${NPM_TOKEN}\n')
-        environment['NPM_CONFIG_USERCONFIG'] = str(npmrc)
+    npm = fetch_npm()
     for name in NPM_PACKAGES:
         integrity = 'sha512-' + base64.b64encode(hashlib.sha512((ARTIFACTS / files[name]).read_bytes()).digest()).decode()
         there = fetch(NPM + name.replace('/', '%2f'), 'Accept: application/json').get('versions', {}).get(version)
         if there is None:
             # A pre-release never becomes `latest`.
-            options = ('./' + files[name], '--registry', NPM, '--access', 'public',
-                       '--tag', 'next' if '-' in version else 'latest', '--ignore-scripts', '--provenance')
-            try:
-                run(*npm, 'publish', *options, env=environment)
-            except subprocess.CalledProcessError:
-                if not token:
-                    raise
-                # npm lets some tokens only stage a version. An owner then approves it on npmjs.com.
-                print(f'::warning::npm refused to publish {name} with this token, so it is staged for approval', flush=True)
-                run(*npm, 'stage', 'publish', *options, env=environment)
+            run(*npm, 'publish', './' + files[name], '--registry', NPM, '--access', 'public',
+                '--tag', 'next' if '-' in version else 'latest', '--ignore-scripts', '--provenance')
         elif there['dist']['integrity'] == integrity:
             print(name, version, 'is on npmjs.com', flush=True)
         else:
@@ -74,6 +75,7 @@ def publish_nuget(files):
     if 'apiKey' not in answer:
         sys.exit(f'nuget.org gives no key: {answer}')
     print('::add-mask::' + answer['apiKey'], flush=True)
+    # dotnet takes the key only like this. Nothing else runs on this machine, which is gone after the job.
     for name in NUGET_PACKAGES:
         run('dotnet', 'nuget', 'push', files[name], '--source', NUGET, '--api-key', answer['apiKey'], '--skip-duplicate')
 

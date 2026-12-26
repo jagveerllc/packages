@@ -62,16 +62,22 @@ public sealed class KnownWorkspaces(IServiceScopeFactory scopes, TimeProvider cl
     {
         var addresses = db.Set<WorkspaceAddress>();
         var slugs = workspaces.Select(workspace => workspace.Slug).ToList();
-        var known = await addresses.Where(x => slugs.Contains(x.Slug)).ToDictionaryAsync(x => x.Slug, x => x.Revision, ct);
-        foreach (var workspace in workspaces.Where(x => !known.TryGetValue(x.Slug, out var revision) || revision < x.Revision))
+        var known = await addresses.Where(x => slugs.Contains(x.Slug)).ToDictionaryAsync(x => x.Slug, ct);
+        foreach (var workspace in workspaces)
         {
+            if (known.TryGetValue(workspace.Slug, out var old) && old.WorkspaceId == workspace.Id && old.Revision >= workspace.Revision) continue;
             var address = new WorkspaceAddress
             {
                 Slug = workspace.Slug, WorkspaceId = workspace.Id, Revision = workspace.Revision, Subject = workspace.Kind == "personal" ? sub : null
             };
-            if (!await db.AddIfNewAsync(address, ct))
-                await addresses.Where(x => x.Slug == workspace.Slug && x.Revision < workspace.Revision)
-                    .ExecuteUpdateAsync(set => set.SetProperty(x => x.Revision, workspace.Revision), ct);
+            if (await db.AddIfNewAsync(address, ct)) continue;
+            // Another workspace had it before, unless this list is an old one from before that workspace got it. Two workspaces'
+            // revisions say nothing about each other.
+            await addresses.Where(x => x.Slug == address.Slug && (x.WorkspaceId == address.WorkspaceId
+                    ? x.Revision < address.Revision
+                    : !addresses.Any(newer => newer.WorkspaceId == address.WorkspaceId && newer.Revision > address.Revision)))
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.WorkspaceId, address.WorkspaceId)
+                    .SetProperty(x => x.Subject, address.Subject).SetProperty(x => x.Revision, address.Revision), ct);
         }
     }
 

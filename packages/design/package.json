@@ -1,7 +1,11 @@
 {
   "name": "@jagveerllc/design",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Jagveer semantic tokens and accessible controls for websites and applications",
+  "keywords": ["design-tokens", "css", "tailwindcss", "accessibility"],
+  "homepage": "https://github.com/jagveerllc/packages/tree/main/packages/design#readme",
+  "bugs": "https://github.com/jagveerllc/packages/issues",
+  "author": "Jagveer Technologies LLC",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",

@@ -10,7 +10,8 @@ server. A version is published once: any change, even of one byte, is a new vers
    `main` and an environment that needs no approval, runs every check again, and keeps the archives, their manifest and the SBOM
    as the run's artifact `packages`.
 3. Approve the environment `release` on the run's page. A second job, which installs and builds nothing, publishes those
-   archives (`tools/publish.py`). `X.Y.Z-rc.N` gets npm's tag `next`, and a final version `latest`.
+   archives (`tools/publish.py`) with the npm whose version and hash the root `package.json` names in `packageManager`.
+   `X.Y.Z-rc.N` gets npm's tag `next`, and a final version `latest`.
 4. Download the artifact, run `python3 tools/consumers.py record DIRECTORY` and commit `releases/<version>.json`. Then
    [upgrade the consumers](consumers.md#upgrade).
 
@@ -29,10 +30,8 @@ environment `release`, and gives it a login for a short time.
    repository, workflow and environment. Allow it to publish directly, so that nobody has to approve a version there. Add it just
    before a release: npm drops one that hasn't published within two days.
 
-npm accepts a trusted publisher only for a package that exists. For the first version, give the environment a secret `NPM_TOKEN`:
-a granular token that may read and write the scope's packages and bypasses two-factor authentication, for one release. Delete
-the token and the secret afterwards. If npm lets the token only stage, the run stages the version, and an owner approves it on
-npmjs.com.
+npm accepts a trusted publisher only for a package that exists. An owner publishes the first version of a new package by hand,
+from the archive of the run's artifact.
 
 npm links each version to the commit and the run that built it.
 

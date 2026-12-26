@@ -71,12 +71,13 @@ internal sealed class AccessTokens(
 
     /// <summary>
     /// The same issuer signs ID tokens, which end up in addresses and logs when people sign out, and tokens for other
-    /// clients. Neither opens the app.
+    /// clients. Neither opens the app. An access token says what it is, in its content or in its header
+    /// (<see href="https://www.rfc-editor.org/rfc/rfc9068">RFC 9068</see>): one that says nothing could be any of them.
     /// </summary>
     private string? Refuse(JsonWebToken token)
     {
-        if (token.TryGetPayloadValue<string>("typ", out var type) && !Types.Contains(type, StringComparer.OrdinalIgnoreCase))
-            return "This isn't an access token.";
+        var says = token.TryGetPayloadValue<string>("typ", out var type) ? type : token.Typ;
+        if (!Types.Contains(says, StringComparer.OrdinalIgnoreCase)) return "This isn't an access token.";
         if (token.TryGetClaim("at_hash", out _) || token.TryGetClaim("c_hash", out _)) return "This is an ID token.";
         return token.TryGetPayloadValue<string>("azp", out var client) && client == app.Id
             ? null

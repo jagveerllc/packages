@@ -1,6 +1,6 @@
 {
   "name": "jagveer-packages",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "AGPL-3.0-only",
   "private": true,
   "workspaces": [
@@ -10,7 +10,7 @@
   "engines": {
     "node": "^22.22.3 || ^24.15.0"
   },
-  "packageManager": "npm@11.19.1",
+  "packageManager": "npm@11.19.1+sha512.cedb312b1b7f92421a02cfb68b4194e88f8346651dacd6acc5364a25ef5309d4a32b19616a1ff8aff865e7280c0fa5c0835a99f5cd93368991e2a80ec9da75d2",
   "scripts": {
     "build": "ng-packagr -p packages/platform/ng-package.json -c tsconfig.lib.json",
     "test": "npm run format:check && npm test -w @jagveerllc/design && node --test tests/*.test.mjs && npm run pack:all && npm run test:packed",

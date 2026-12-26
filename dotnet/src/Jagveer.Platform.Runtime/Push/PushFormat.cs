@@ -28,6 +28,9 @@ internal static class PushFormat
     private const int AuthLength = 16;
     private const int TagLength = 16;
 
+    /// <summary>In bytes, as JSON. The two texts take 2,400 at most, and the encryption 103.</summary>
+    private const int MaxUrl = 1400;
+
     /// <summary>How long the service keeps it for a device that is off.</summary>
     private static readonly TimeSpan Keep = TimeSpan.FromDays(1);
 
@@ -37,12 +40,15 @@ internal static class PushFormat
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping // It never becomes part of a page.
     };
 
-    /// <summary>What the worker in the browser reads. A service takes 4 KB, and this is less in any script.</summary>
+    /// <summary>
+    /// What the worker in the browser reads. A service takes 4 KB, and this is less in any script: without an address that is
+    /// too long, the entry leads to the notifications page.
+    /// </summary>
     public static string Store(NotificationItem item) => JsonSerializer.Serialize(new
     {
         item.Id, Text = OutgoingText.Line(item.Text, 200),
         Detail = (item.Quote ?? item.Place) is { } detail && !string.IsNullOrWhiteSpace(detail) ? OutgoingText.Line(detail, 200) : null,
-        item.Url
+        Url = item.Url is { } url && JsonSerializer.SerializeToUtf8Bytes(url, Json).Length <= MaxUrl ? url : null
     }, Json);
 
     public static string Store(PushSubscription subscription) => JsonSerializer.Serialize(subscription, Json);

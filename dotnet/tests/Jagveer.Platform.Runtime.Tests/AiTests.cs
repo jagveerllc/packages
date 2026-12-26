@@ -116,6 +116,16 @@ public class AiTests
             turns[2].GetProperty("parts")[0].GetProperty("text").GetString());
     }
 
+    [Theory]
+    [InlineData(100, 0)]
+    [InlineData(0, 100)]
+    public async Task OfTwoCallsTheOneThatWasReportedIsCharged(int first, int second)
+    {
+        var http = Answers(Google("[]", first), Google(Good, second));
+        var answer = await Client(http, Options(AiProvider.Gemini)).AskAsync(Ask with { Repair = true }, default);
+        Assert.Equal(new AiUsage(100, 0, 0), answer.Usage);
+    }
+
     [Fact]
     public async Task WhatWasUsedIsKnownWhenThereIsNoAnswer()
     {

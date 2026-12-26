@@ -39,7 +39,10 @@ public sealed class UsageSettlement
     public DateTimeOffset DueAt { get; set; }
 }
 
-/// <summary>An address that a workspace has, or had before its handle changed: <c>studio</c> in <c>/w/studio</c>. Accounts never gives it to another.</summary>
+/// <summary>
+/// An address that a workspace has, or had before its handle changed: <c>studio</c> in <c>/w/studio</c>.
+/// Accounts gives it to another only after an operator freed it.
+/// </summary>
 internal sealed class WorkspaceAddress
 {
     public required string Slug { get; init; }

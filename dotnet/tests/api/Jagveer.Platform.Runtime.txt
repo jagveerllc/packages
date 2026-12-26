@@ -629,6 +629,7 @@ sealed class Jagveer.Platform.Runtime.RateLimits.RateLimitOptions
   new()
 static class Jagveer.Platform.Runtime.RateLimits.RateLimitSetup
   static Microsoft.Extensions.DependencyInjection.IServiceCollection AddRateLimits(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
+  static System.String AddressOf(Microsoft.AspNetCore.Http.HttpContext context)
   static TBuilder Limit<TBuilder>(this TBuilder endpoint, System.String name, System.Func<Microsoft.AspNetCore.Http.HttpContext, System.Threading.RateLimiting.RateLimitPartition<System.String>> partition) where TBuilder : Microsoft.AspNetCore.Builder.IEndpointConventionBuilder
   static TBuilder Limit<TBuilder>(this TBuilder endpoint, System.String name, System.Int32 perMinute, System.Int32? atOnce = null) where TBuilder : Microsoft.AspNetCore.Builder.IEndpointConventionBuilder
   static TBuilder LimitSensitive<TBuilder>(this TBuilder endpoint) where TBuilder : Microsoft.AspNetCore.Builder.IEndpointConventionBuilder

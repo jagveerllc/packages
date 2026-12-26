@@ -4,13 +4,14 @@
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('push', (event) => {
-  const entry = event.data.json();
+  const entry = read(event.data);
+  if (!entry?.text) return;
   event.waitUntil(
     self.registration.showNotification(entry.text, {
       body: entry.detail,
       tag: entry.id,
       icon: '/apple-touch-icon.png',
-      data: { url: entry.url ?? '/notifications' },
+      data: { url: inApp(entry.url) },
     })
   );
 });
@@ -19,6 +20,21 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(open(event.notification.data.url));
 });
+
+/** What the app sent. Nothing for a message without content or with another one, such as a test of the browser's tools. */
+function read(data) {
+  try {
+    return data.json();
+  } catch {
+    return undefined;
+  }
+}
+
+/** An address of the app itself. Without one, and for any other, the page with all notifications. */
+function inApp(url) {
+  const base = self.location.origin;
+  return url && URL.canParse(url, base) && new URL(url, base).origin === base ? url : '/notifications';
+}
 
 /** In the app where it is open, without loading it again. Otherwise in a new window. */
 async function open(url) {

@@ -14,6 +14,7 @@ const script = new Function(
 function worker(pages = []) {
   const listeners = {};
   const self = {
+    location: { origin: 'https://app.example' },
     addEventListener: (type, listener) => (listeners[type] = listener),
     registration: { showNotification: mock.fn() },
     clients: { matchAll: async () => pages, openWindow: mock.fn() },
@@ -36,6 +37,30 @@ test('an entry that comes twice is shown once', async () => {
   const [text, options] = self.registration.showNotification.mock.calls[0].arguments;
   assert.equal(text, 'Bob mentioned you.');
   assert.deepEqual([options.body, options.tag, options.data], ['Hi', 'n1', { url: '/posts/1' }]);
+});
+
+test('an entry leads only into the app', async () => {
+  for (const [url, opens] of [
+    ['https://app.example/posts/1', 'https://app.example/posts/1'],
+    [undefined, '/notifications'],
+    ['https://other.example/', '/notifications'],
+    ['//other.example', '/notifications'],
+    ['/\\other.example', '/notifications'],
+    ['javascript:alert(1)', '/notifications'],
+    ['https://', '/notifications'],
+  ]) {
+    const { self, send } = worker();
+    await send('push', { data: { json: () => ({ id: 'n1', text: 'Hi', url }) } });
+    assert.equal(self.registration.showNotification.mock.calls[0].arguments[1].data.url, opens);
+  }
+});
+
+test('a message without an entry shows nothing', async () => {
+  const { self, send } = worker();
+  await send('push', { data: null });
+  await send('push', { data: { json: () => JSON.parse('Test') } });
+  await send('push', { data: { json: () => null } });
+  assert.equal(self.registration.showNotification.mock.callCount(), 0);
 });
 
 test('an entry opens in the app where it is open', async () => {

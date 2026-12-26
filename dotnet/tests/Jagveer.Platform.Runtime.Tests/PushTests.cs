@@ -111,6 +111,12 @@ public sealed class PushTests : IAsyncLifetime
         Assert.Equal($$"""{"id":"{{Mention.Id}}","text":"Bob mentioned you","detail":"See this, @ada","url":"/posts/1"}""", PushFormat.Store(Mention));
         var longest = PushFormat.Store(Mention with { Text = new('語', 5000), Quote = new('語', 5000) });
         Assert.InRange(Encoding.UTF8.GetByteCount(longest), 1000, 2000);
+
+        // Encrypted, the longest one is still within what a service takes. An address that is too long isn't part of it.
+        var worst = PushFormat.Store(Mention with { Text = new('\u0001', 5000), Quote = new('\u0001', 5000), Url = "/" + new string('a', 1397) });
+        Assert.EndsWith("aaa\"}", worst);
+        Assert.InRange(Encoding.UTF8.GetByteCount(worst), 3800, 4096 - 103);
+        Assert.DoesNotContain("url", PushFormat.Store(Mention with { Url = "/" + new string('a', 1398) }));
     }
 
     [Fact]

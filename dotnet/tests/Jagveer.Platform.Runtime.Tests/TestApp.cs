@@ -166,7 +166,7 @@ internal sealed class TestApp : IAsyncDisposable
 
     /// <summary>An access token as Accounts' sign-in makes it. Null removes a claim.</summary>
     public static string Token(string sub = "ada", object? workspaces = null, DateTimeOffset? issuedAt = null,
-        string? audience = "stories", string issuer = Issuer, SecurityKey? key = null, Dictionary<string, object?>? claims = null)
+        string? audience = "stories", string issuer = Issuer, SecurityKey? key = null, Dictionary<string, object?>? claims = null, string? type = null)
     {
         var all = new Dictionary<string, object?>
         {
@@ -177,7 +177,7 @@ internal sealed class TestApp : IAsyncDisposable
         var at = (issuedAt ?? DateTimeOffset.UtcNow).UtcDateTime;
         return new JsonWebTokenHandler { SetDefaultTimesOnTokenCreation = false }.CreateToken(new SecurityTokenDescriptor
         {
-            Issuer = issuer, Audience = audience, IssuedAt = at, NotBefore = at, Expires = at.AddMinutes(5),
+            TokenType = type, Issuer = issuer, Audience = audience, IssuedAt = at, NotBefore = at, Expires = at.AddMinutes(5),
             SigningCredentials = new SigningCredentials(key ?? SigningKey, SecurityAlgorithms.RsaSha256),
             Claims = all.Where(claim => claim.Value is not null).ToDictionary(claim => claim.Key, claim => claim.Value!)
         });

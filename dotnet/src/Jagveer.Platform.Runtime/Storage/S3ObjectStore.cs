@@ -70,15 +70,17 @@ internal sealed class S3ObjectStore : IObjectStore, IDisposable
     public async Task DeletePrefixAsync(string prefix, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(prefix); // Everything in the bucket begins with nothing.
-        // Each page is deleted before the next is listed, so the listing always starts from the beginning.
-        while (true)
+        // Goes through the listing once, so it ends also where a store goes on listing what is deleted. One request deletes one
+        // file: deleting many at once needs a checksum that not every store with this API takes.
+        string? next = null;
+        do
         {
-            var page = await CallAsync("list", prefix, cancellationToken,
-                () => _client.ListObjectsV2Async(new ListObjectsV2Request { BucketName = _bucket, Prefix = prefix }, cancellationToken));
-            if (page.S3Objects is not { Count: > 0 } objects) return;
-            foreach (var item in objects)
-                await DeleteAsync(item.Key, cancellationToken);
-        }
+            var from = next;
+            var page = await CallAsync("list", prefix, cancellationToken, () => _client.ListObjectsV2Async(
+                new ListObjectsV2Request { BucketName = _bucket, Prefix = prefix, ContinuationToken = from }, cancellationToken));
+            foreach (var item in page.S3Objects ?? []) await DeleteAsync(item.Key, cancellationToken);
+            next = page.IsTruncated == true ? page.NextContinuationToken : null;
+        } while (next is not null);
     }
 
     public void Dispose() => _client.Dispose();

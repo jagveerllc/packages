@@ -21,6 +21,17 @@ workspaces, page titles, the confirmation outlet, toasts and announcements. `Set
 `export const APP_CONFIG = platformConfigToken<Settings>()`. `pages` says which pages an instance may open first
 (`destinations`) and which feature turns off which page (`features`). `providers` is for what only this app has.
 
+## Sign-in
+
+`/auth` signs people in at Accounts and keeps the session in the browser's `localStorage`, so that it holds in every tab and after a
+restart. Any script that runs on the page could read it. Two rules keep others' scripts out, and every app follows both:
+
+- The Content-Security-Policy allows no script from elsewhere, no inline one and no `eval`. Never add `'unsafe-inline'` to `script-src`.
+- Nothing that people, sources or tools wrote is shown as HTML, except through [`/markdown`](#markdown) or HTML that the server made.
+
+An access token works for five minutes. A refresh token works once: when somebody uses a copy, Keycloak ends the session. Signing out
+removes both, which is what people do on a computer they share.
+
 ## When a new version comes
 
 While an update runs, the page can come from the new version and one of its files from the old one. A tab that stays open asks for

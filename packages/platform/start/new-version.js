@@ -115,6 +115,7 @@
   );
   // What the app loads later: `startApp` says so, with the address to open.
   addEventListener('app-file-missing', (event) => {
-    if (load(event.detail)) event.preventDefault();
+    const { origin } = new URL(event.detail ?? '', location.href);
+    if (origin === location.origin && load(event.detail)) event.preventDefault();
   });
 })();

@@ -126,3 +126,11 @@ test('the app asks for the address it could not open, and what is on the page st
   assert.equal((await open(tab)).ask('https://app.example/settings'), false);
   assert.equal(page.text(), 'A draft');
 });
+
+test('it opens addresses of the app only', async () => {
+  const page = await open();
+  for (const url of ['https://other.example/', '//other.example', 'javascript:alert(1)']) {
+    assert.equal(page.ask(url), false);
+  }
+  assert.equal(page.timers.length, 0);
+});

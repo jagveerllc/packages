@@ -88,10 +88,10 @@ internal sealed partial class AiClient(AiConnection connection, AiModels models,
                 }
                 catch (AiAnswerException error)
                 {
-                    measured.Usage = usage = usage is null ? error.Usage : error.Usage is null ? usage : usage + error.Usage;
+                    measured.Usage = usage = Sum(usage, error.Usage);
                     throw new AiAnswerException(error.Message, usage, error.Declined, error);
                 }
-                measured.Usage = usage = usage is null || second.Usage is null ? null : usage + second.Usage;
+                measured.Usage = usage = Sum(usage, second.Usage);
                 (first, (json, problem)) = (second, Read(second.Text, request.Schema));
             }
             if (json is not { } answer)
@@ -109,6 +109,9 @@ internal sealed partial class AiClient(AiConnection connection, AiModels models,
             throw new AiAnswerException("The model couldn't correct its answer.", usage, inner: ex);
         }
     }
+
+    /// <summary>Of two calls. When the provider reported only one of them, that one counts: it is what is known.</summary>
+    private static AiUsage? Sum(AiUsage? first, AiUsage? second) => first is null ? second : second is null ? first : first + second;
 
     private async Task<Written> SendAsync(AiModel model, AiRequest request, IReadOnlyList<Turn> turns, CancellationToken ct)
     {

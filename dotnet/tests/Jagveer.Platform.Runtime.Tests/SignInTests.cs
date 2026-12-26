@@ -3,6 +3,7 @@ using System.Text.Json;
 using Jagveer.Platform.Runtime.Accounts;
 using Jagveer.Platform.Runtime.SignIn;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
@@ -112,6 +113,30 @@ public sealed class SignInTests
         async Task<string> GetAsync(string path, string token) => await (await app.SendAsync("GET /api/" + path, token)).Content.ReadAsStringAsync();
     }
 
+    [Fact]
+    public async Task AnAddressThatAnOperatorFreedBelongsToTheWorkspaceThatHasItNow()
+    {
+        var (app, _) = await StartAsync();
+        await using var ends = app;
+        await SignInAsync("ada", "ws_1", "studio", 9, "personal");
+        await SignInAsync("ada", "ws_1", "ada", 10, "personal");
+        await SignInAsync("grace", "ws_2", "studio", 2, "team");
+        Assert.Equal(("ws_2", 2L, null), await StudioAsync());
+
+        // A token from before doesn't take it back.
+        await SignInAsync("ada", "ws_1", "studio", 9, "personal");
+        Assert.Equal(("ws_2", 2L, null), await StudioAsync());
+
+        Task SignInAsync(string sub, string id, string slug, int revision, string kind) => app.SendAsync("GET /api/me",
+            TestApp.Token(sub, new[] { TestApp.Workspace(id: id, slug: slug, revision: revision, kind: kind) }));
+
+        Task<(string, long, string?)> StudioAsync() => app.UseDbAsync(async db =>
+        {
+            var address = await db.Set<WorkspaceAddress>().AsNoTracking().SingleAsync(x => x.Slug == "studio");
+            return (address.WorkspaceId, address.Revision, address.Subject);
+        });
+    }
+
     public static TheoryData<string, string> Refused()
     {
         using var other = RSA.Create(2048);
@@ -122,6 +147,8 @@ public sealed class SignInTests
             { "for another client", TestApp.Token(claims: new() { ["azp"] = "poems" }) },
             { "for no client", TestApp.Token(claims: new() { ["azp"] = null }) },
             { "an ID token", TestApp.Token(claims: new() { ["typ"] = "ID" }) },
+            { "without a type", TestApp.Token(claims: new() { ["typ"] = null }) },
+            { "a logout token", TestApp.Token(claims: new() { ["typ"] = null }, type: "logout+jwt") },
             { "an ID token without a type", TestApp.Token(claims: new() { ["typ"] = null, ["at_hash"] = "x" }) },
             { "from elsewhere", TestApp.Token(issuer: "https://login.example.net/realms/example") },
             { "too old", TestApp.Token(issuedAt: TestApp.Start.AddMinutes(-10)) },
@@ -137,6 +164,13 @@ public sealed class SignInTests
         var response = await app.SendAsync("GET /api/me", token);
         Assert.True((401, "unauthorized") == await response.CodeAsync(), why);
         Assert.Equal("Bearer error=\"invalid_token\"", response.Headers.WwwAuthenticate.ToString());
+    }
+
+    [Fact]
+    public async Task ATokenMaySayWhatItIsInItsHeader()
+    {
+        await using var app = await TestApp.StartAsync();
+        Assert.Equal(200, (int)(await app.SendAsync("GET /api/me", TestApp.Token(claims: new() { ["typ"] = null }, type: "at+jwt"))).StatusCode);
     }
 
     [Fact]

@@ -96,7 +96,9 @@ wins. It names a pattern once. The code, or the guide linked here, has the detai
 
 | Job | Standard |
 | --- | --- |
-| Root files | `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `LICENSE`, `NOTICE`, `CLAUDE.md`, `.env.example`, `test.sh`, `compose.yaml` (PostgreSQL and the app's own services). The whole stack runs from Accounts. Private repositories need no `CONTRIBUTING.md`, `SECURITY.md` or `CODE_OF_CONDUCT.md` |
+| Root files | `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `TRADEMARKS.md`, `LICENSE`, `NOTICE`, `CLAUDE.md`, `.env.example`, `test.sh`, `compose.yaml` (PostgreSQL and the app's own services). The whole stack runs from Accounts. Private repositories need no `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` or `TRADEMARKS.md` |
+| An app's `README.md` | For somebody who has never seen it, under 700 words, in this order: what it is in two sentences, links to the running app and its guides, one real screenshot (`.github/screenshot.webp`), what it does in at most eight points, a diagram of its parts, how to run it on one computer, where to read on, the license. Try the commands from a fresh clone after changing them. Details belong in `docs/`. Its links to the running app are the one place, with `TRADEMARKS.md`, `NOTICE` and `Links:Source`, that names the company or its addresses |
+| Source code link | The app's `appsettings.json` has `Links:Source` with `{ref}`, and the shared footer shows it. Nothing else to build |
 | `CLAUDE.md` | Under 1,200 words: layout, commands, hard rules, links. Feature descriptions belong in `docs/` |
 | Guides | `docs/getting-started.md`, `configuration.md`, `self-hosting.md`, `workspaces.md`, `agents.md` (API keys and assistants), then the product's own |
 | Scripts | `backend/scripts/add-migration.sh`, `backend/scripts/check-migrations.sh`, `scripts/compose-smoke.sh`, with the same arguments everywhere. The two for migrations are shared copies. The .NET tools are in `backend/.config/dotnet-tools.json` |

@@ -48,6 +48,24 @@ public sealed class ConfigEndpointTests
     }
 
     [Fact]
+    public async Task ALinkCanLeadToTheSourceOfTheRunningVersion()
+    {
+        var config = await ReadAsync(new() { ["Links:Source"] = "https://code.example/stories/tree/{ref}", ["Links:Home"] = "/" });
+        var running = ConfigEndpoint.GitRef(config.GetProperty("app").GetProperty("version").GetString()!);
+        Assert.Equal($$"""{"home":"/","source":"https://code.example/stories/tree/{{running}}"}""",
+            config.GetProperty("customization").GetProperty("links").GetRawText());
+        config = await ReadAsync(new() { ["Links:Source"] = "none" });
+        Assert.Equal("{}", config.GetProperty("customization").GetProperty("links").GetRawText());
+    }
+
+    [Theory]
+    [InlineData("1.4.0", "v1.4.0")]
+    [InlineData("1.4.0-rc.1", "v1.4.0-rc.1")]
+    [InlineData("0.0.0-main.sha-62e34fd", "62e34fd")]
+    [InlineData("0.0.0-dev", "main")]
+    public void AVersionIsATagACommitOrMain(string version, string expected) => Assert.Equal(expected, ConfigEndpoint.GitRef(version));
+
+    [Fact]
     public async Task ABrowserCanInstallTheAppUnderTheNameOfTheInstance()
     {
         await using var app = await TestApp.StartAsync(settings: new() { ["Instance:Name"] = "Tales" }, endpoints: host =>

@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Jagveer.Platform.Contracts;
 using Jagveer.Platform.Runtime.Accounts;
 using Jagveer.Platform.Runtime.BugReports;
@@ -39,9 +40,10 @@ public static class ConfigEndpoint
         var signIn = new { authority = services.GetRequiredService<IOptions<AccountsOptions>>().Value.Issuer, clientId = services.GetRequiredService<AppInstance>().Id };
         var app = new { name = instance.Instance.Name ?? name, version = Version(services.GetRequiredService<IHostEnvironment>()) };
         var account = services.GetRequiredService<AccountLinks>().All;
+        var customization = instance with { Links = instance.Links.ToDictionary(link => link.Key, link => link.Value.Replace("{ref}", GitRef(app.version))) };
         endpoints.MapGet("/api/config", async (HttpContext context, BugReportAddress bugReports) => new
         {
-            app, signIn, account, customization = instance, bugReports = await bugReports.IsSetAsync(context.RequestAborted),
+            app, signIn, account, customization, bugReports = await bugReports.IsSetAsync(context.RequestAborted),
             settings = settings?.Invoke(context.RequestServices) ?? new { }
         }).AllowAnonymous();
         endpoints.MapBugReports(app.version);
@@ -72,6 +74,14 @@ public static class ConfigEndpoint
 
     /// <summary>The dark theme's, as in the app's <c>index.html</c>.</summary>
     private const string Background = "#080b11";
+
+    /// <summary>
+    /// What Git calls the source of a version: the tag of a release, the commit in the version of a build between releases
+    /// (<c>0.0.0-main.sha-1a2b3c4</c>), or <c>main</c> for a build that nobody gave a version.
+    /// </summary>
+    internal static string GitRef(string version) =>
+        Regex.Match(version, @"\.sha-([0-9a-f]{7,40})\z") is { Success: true } build ? build.Groups[1].Value
+        : version.EndsWith("-dev", StringComparison.Ordinal) ? "main" : "v" + version;
 
     /// <summary>The version in the app's own assembly.</summary>
     private static string Version(IHostEnvironment environment) =>

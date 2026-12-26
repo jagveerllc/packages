@@ -69,7 +69,8 @@ public static class InstanceConfigurationReader
             config.GetValue("Navigation:ShowWorkspaceSwitcher", true), config.GetValue("Navigation:ShowPoweredBy", true), custom);
 
         CheckKeys(config.GetSection("Links"), LinkKeys);
-        var links = LinkKeys.Where(k => config[$"Links:{k}"] != null)
+        // An app's own appsettings.json says where its source is, so an operator needs a word for no link.
+        var links = LinkKeys.Where(k => config[$"Links:{k}"] is { } url && (k != "source" || url != "none"))
             .ToDictionary(k => k, k => Link(config[$"Links:{k}"], $"Links:{k}"));
         return new(instance, branding, navigation, links, features);
 

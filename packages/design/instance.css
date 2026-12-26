@@ -1,0 +1,48 @@
+/*
+ * Application overrides. Keep the host palette when no theme is requested.
+ *
+ * Light mode keeps each product's own button colour (--accent, --accent-hover, --on-accent). Accent text needs a darker
+ * tone on a light page: the one below is only a fallback, so a host sets its own after this file, for example
+ * `:root[data-theme='light'] { --accent-fg: #036475; }`. A host whose button colour is close to white changes that too.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-canvas: #f7f9fc;
+  --color-surface: #ffffff;
+  --color-surface-2: #eff3f8;
+  --color-surface-3: #e2e9f3;
+  --color-line: #c3cddd;
+  --color-line-strong: #7f8a9a;
+  --color-fg: #121926;
+  --color-fg-2: #28364e;
+  --color-fg-3: #414e64;
+  --color-fg-4: #4a566b;
+  --color-success-fg: #056045;
+  --color-warning-fg: #874206;
+  --color-danger-fg: #a11a1c;
+  --color-info-fg: #17469a;
+  --color-data-1: #257de0;
+  --color-data-2: #dd5a14;
+  --color-data-3: #009a7c;
+  --color-data-4: #b88000;
+  --color-data-5: #dc5c93;
+  --color-data-6: #008a17;
+  --accent-fg: color-mix(in oklab, var(--accent) 40%, #121926);
+  --jv-shadow-pop: 0 12px 30px rgb(12 30 50 / 14%), 0 0 0 1px rgb(12 30 50 / 8%);
+}
+:root[data-theme='light'] ::selection {
+  background: color-mix(in srgb, var(--accent-fg) 24%, #ffffff);
+  color: var(--color-fg);
+}
+:root[data-theme='light'] * {
+  scrollbar-color: rgb(71 85 105 / 0.4) transparent;
+}
+.instance-loading {
+  margin: 0;
+  padding: 2rem;
+  color: var(--color-fg);
+  text-align: center;
+}

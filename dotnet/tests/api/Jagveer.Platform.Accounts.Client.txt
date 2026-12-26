@@ -1,0 +1,67 @@
+sealed class Jagveer.Platform.Accounts.Client.AccountsTransport
+  System.Threading.Tasks.Task<System.Net.Http.HttpResponseMessage> SendAsync(System.Net.Http.HttpMethod method, System.String path, System.Object? body, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<T> SendAsync<T>(System.Net.Http.HttpMethod method, System.String path, System.Object? body, System.Threading.CancellationToken ct) where T : class
+  new(System.Func<System.Net.Http.HttpClient> createClient, System.String apiUrl, Jagveer.Platform.Accounts.Client.IServiceTokens tokens, System.TimeSpan timeout, System.TimeProvider clock)
+  static System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Problems.ProblemException> RefusalAsync(System.Net.Http.HttpResponseMessage response, System.Threading.CancellationToken ct)
+  static readonly System.TimeSpan MaxRetryAfter
+sealed class Jagveer.Platform.Accounts.Client.BugReportClient
+  System.Threading.Tasks.Task SendAsync(Jagveer.Platform.Contracts.Accounts.BugReport report, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Boolean> IsOpenAsync(System.Threading.CancellationToken ct)
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts)
+enum Jagveer.Platform.Accounts.Client.ChargeOutcome : System.Int32
+  const Jagveer.Platform.Accounts.Client.ChargeOutcome Charged = 0
+  const Jagveer.Platform.Accounts.Client.ChargeOutcome Refused = 1
+sealed class Jagveer.Platform.Accounts.Client.CommerceClient
+  System.Threading.Tasks.Task<System.Boolean> HasAccessAsync(System.String resource, System.String accountSub, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.CommerceOffer>> ReadOffersAsync(System.Threading.CancellationToken ct)
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts, System.String product)
+sealed class Jagveer.Platform.Accounts.Client.ConnectionClient
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.Connection?> FindAsync(System.String connectionId, System.String accountSub, System.String resource, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.Connection?> FindAsync(System.String token, System.String resource, System.Threading.CancellationToken ct)
+  const System.String TokenPrefix = "jgmcp_"
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts, System.String product, System.TimeProvider clock)
+  static System.Boolean IsToken(System.String? token)
+sealed class Jagveer.Platform.Accounts.Client.EmailClient
+  System.Collections.Generic.IAsyncEnumerable<System.String> DigestRecipientsAsync(Jagveer.Platform.Contracts.Accounts.DigestPeriod period, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Boolean> InviteAsync(Jagveer.Platform.Contracts.Accounts.AppInvitation invitation, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Boolean> SendAsync(Jagveer.Platform.Contracts.Accounts.AppEmail email, System.Threading.CancellationToken ct)
+  const System.Int32 MaxItems = 50
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts, System.String product)
+sealed class Jagveer.Platform.Accounts.Client.FeedClient
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.FeedPage<Jagveer.Platform.Contracts.Accounts.AccountDeletion>> ReadAccountDeletionsAsync(System.Int64 after, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.FeedPage<Jagveer.Platform.Contracts.Accounts.ProfileChange>> ReadProfileChangesAsync(System.Int64 after, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.FeedPage<Jagveer.Platform.Contracts.Accounts.ReportDecision>> ReadReportDecisionsAsync(System.Int64 after, System.Threading.CancellationToken ct)
+  const System.Int32 PageSize = 100
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts)
+interface Jagveer.Platform.Accounts.Client.IServiceTokens
+  abstract System.Threading.Tasks.Task<System.String> GetTokenAsync(System.Threading.CancellationToken cancellationToken)
+  abstract System.Void Invalidate(System.String token)
+sealed class Jagveer.Platform.Accounts.Client.ProfileClient
+  System.Threading.Tasks.Task SetBlockAsync(System.String profileId, System.String targetId, System.Boolean on, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task SetFollowAsync(System.String profileId, System.String targetId, System.Boolean on, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Byte[]?> ReadPictureAsync(System.String picture, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.ProfileCard>> KnowAsync(System.Collections.Generic.IReadOnlyCollection<System.String> ids, System.Threading.CancellationToken ct)
+  const System.Int32 MaxProfiles = 100
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts)
+sealed class Jagveer.Platform.Accounts.Client.ReportClient
+  System.Threading.Tasks.Task SendAsync(Jagveer.Platform.Contracts.Accounts.Report report, System.Threading.CancellationToken ct)
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts)
+sealed class Jagveer.Platform.Accounts.Client.ServiceTokens : Jagveer.Platform.Accounts.Client.IServiceTokens
+  System.Threading.Tasks.Task<System.String> GetTokenAsync(System.Threading.CancellationToken cancellationToken)
+  System.Void Invalidate(System.String token)
+  new(System.Func<System.Net.Http.HttpClient> createClient, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.String>> tokenUrl, System.String clientId, System.String clientSecret, System.TimeSpan timeout, System.TimeProvider clock)
+sealed class Jagveer.Platform.Accounts.Client.SettingsClient
+  System.Threading.Tasks.Task SetAsync(System.String sub, System.String key, System.Text.Json.JsonElement value, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.String, System.Text.Json.JsonElement>> ReadAsync(System.String sub, System.Threading.CancellationToken ct)
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts, System.String product)
+sealed class Jagveer.Platform.Accounts.Client.UsageClient
+  System.Threading.Tasks.Task ReleaseAsync(System.String reservationId, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Accounts.Client.ChargeOutcome> CommitAsync(System.String reservationId, System.Decimal quantity, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.UsageReservation> ReserveAsync(System.String workspaceId, System.String accountSub, System.String meter, System.Decimal quantity, System.String idempotencyKey, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.DateTimeOffset?> ExtendAsync(System.String reservationId, System.Int32 minutes, System.Threading.CancellationToken ct)
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts, System.String product, System.TimeProvider clock)
+sealed class Jagveer.Platform.Accounts.Client.WorkspaceClient
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.WorkspaceStates> ReadStatesAsync(System.Collections.Generic.IReadOnlyCollection<System.String> workspaceIds, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.String?> ReadWorkspacesAsync(System.String accountSub, System.Threading.CancellationToken ct)
+  const System.Int32 MaxWorkspaces = 100
+  new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts, System.String product)

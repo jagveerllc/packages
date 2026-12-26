@@ -1,0 +1,197 @@
+{
+  "reserve": {
+    "request": "POST v1/usage/reservations",
+    "body": {"workspaceId":"ws_lab","product":"lab-east","accountSub":"example-user","meter":"ai_tokens","quantity":42,"idempotencyKey":"answer-7"},
+    "status": 201,
+    "answer": {"reservationId":"hold_7","expiresAt":"2040-01-01T00:00:00Z"}
+  },
+  "commit": {
+    "request": "POST v1/usage/reservations/hold_7/commit",
+    "body": {"quantity":37},
+    "status": 200,
+    "answer": {"chargedUsd":"0.001234"}
+  },
+  "extend": {
+    "request": "POST v1/usage/reservations/hold_7/extend",
+    "body": {"minutes":15},
+    "status": 200,
+    "answer": {"reservationId":"hold_7","expiresAt":"2040-01-01T00:15:00Z"}
+  },
+  "release": {
+    "request": "POST v1/usage/reservations/hold_7/release",
+    "status": 204
+  },
+  "access": {
+    "request": "POST v1/commerce/access",
+    "body": {"product":"lab-east","resource":"studio","accountSub":"example-user"},
+    "status": 200,
+    "answer": {"granted":true}
+  },
+  "offers": {
+    "request": "GET v1/commerce/offers?product=lab-east",
+    "status": 200,
+    "answer": {"offers":[
+      {"resource":"studio","label":"Studio","kind":"sale","amount":1500,"currency":"usd"},
+      {"resource":"studio","label":"Studio, each month","kind":"monthly","amount":300,"currency":"usd"}
+    ]}
+  },
+  "states": {
+    "request": "POST v1/workspaces/state",
+    "body": {"product":"lab-east","workspaceIds":["ws_lab","ws_other"]},
+    "status": 200,
+    "answer": {
+      "workspaces":[{"workspaceId":"ws_lab","kind":"team","deleted":false,"v":7,"checkedAt":"2030-01-01T00:00:00Z"}],
+      "missing":["ws_other"]
+    }
+  },
+  "workspaces": {
+    "request": "GET v1/accounts/example-user/workspaces?product=lab-east",
+    "status": 200,
+    "answer": {
+      "sub": "example-user",
+      "workspaces": [
+        {
+          "id": "ws_lab", "slug": "lab", "name": "Lab", "kind": "team", "role": "member", "v": 7, "validUntil": null,
+          "products": { "lab-east": { "tier": "team", "features": ["ai"], "limits": { "members": 5 }, "unlimited": ["projects"] } }
+        }
+      ]
+    }
+  },
+  "deletions": {
+    "request": "GET v1/account-deletions?after=7&limit=100",
+    "status": 200,
+    "answer": {
+      "events":[{"id":8,"kind":"account_deleted","sub":"example-deleted","deletedAt":"2030-01-01T00:00:00Z"}],
+      "nextCursor":8
+    }
+  },
+  "decisions": {
+    "request": "GET v1/report-decisions?after=40&limit=100",
+    "status": 200,
+    "answer": {
+      "events":[
+        {"id":41,"kind":"post","itemId":"post-1","hidden":true,"decidedAt":"2030-01-01T00:00:00Z"},
+        {"id":42,"kind":"profile","itemId":"ws_lab","sub":"example-user","hidden":false,"decidedAt":"2030-01-01T00:00:00Z"}
+      ],
+      "nextCursor":42
+    }
+  },
+  "know": {
+    "request": "POST v1/profiles",
+    "body": {"ids":["ws_ada","ws_gone"]},
+    "status": 200,
+    "answer": {
+      "profiles": [
+        {
+          "id": "ws_ada", "kind": "person", "sub": "example-user", "teamId": null, "handle": "ada", "oldHandles": ["ada-l"],
+          "name": "Ada Lovelace", "bio": "I count.", "links": ["https://ada.example"], "picture": "pic_1", "hidden": false
+        }
+      ]
+    }
+  },
+  "changes": {
+    "request": "GET v1/profile-changes?after=70&limit=100",
+    "status": 200,
+    "answer": {
+      "events": [
+        {
+          "id": 71, "kind": "profile", "profileId": "agt_1", "profile": {
+            "id": "agt_1", "kind": "agent", "sub": null, "teamId": "ws_lab", "handle": "helper", "oldHandles": [],
+            "name": "Helper", "bio": null, "links": [], "picture": null, "hidden": false
+          }
+        },
+        {"id":72,"kind":"follow","profileId":"ws_ada","targetId":"ws_lab","on":true,"since":"2030-01-01T00:00:00Z","profile":null},
+        {"id":75,"kind":"block","profileId":"ws_lab","targetId":"ws_ada","on":false,"profile":null},
+        {"id":80,"kind":"profile","profileId":"ws_gone","profile":null}
+      ],
+      "nextCursor": 83
+    }
+  },
+  "follow": { "request": "PUT v1/profiles/ws_ada/follows/ws_lab", "status": 204 },
+  "unfollow": { "request": "DELETE v1/profiles/ws_ada/follows/ws_lab", "status": 204 },
+  "block": { "request": "PUT v1/profiles/ws_ada/blocks/agt_1", "status": 204 },
+  "unblock": { "request": "DELETE v1/profiles/ws_ada/blocks/agt_1", "status": 204 },
+  "settings": {
+    "request": "GET v1/accounts/example-user/settings?product=lab-east",
+    "status": 200,
+    "answer": {"settings":{"theme":"dark","language":"de","stories.hidden":["poem","game"]}}
+  },
+  "setting": {
+    "request": "PUT v1/accounts/example-user/settings/stories.hidden",
+    "body": {"product":"lab-east","value":["poem","game"]},
+    "status": 204
+  },
+  "report": {
+    "request": "POST v1/reports",
+    "body": {
+      "reporter":"example-user",
+      "category":"spam",
+      "reason":"The same advert everywhere.",
+      "item":{
+        "kind":"post","id":"post-1","version":"3","url":"https://app.example.org/posts/post-1",
+        "author":{"sub":"example-author","workspaceId":null},
+        "title":"Buy now","text":"Cheap watches.","context":null,
+        "images":[{"type":"image/webp","data":"AQID"}]
+      }
+    },
+    "status": 201,
+    "answer": {"id":"rep_1"}
+  },
+  "bug-reports": {
+    "request": "GET v1/bug-reports",
+    "status": 200,
+    "answer": {
+      "open": true
+    }
+  },
+  "bug-report": {
+    "request": "POST v1/bug-reports",
+    "body": {
+      "reporter": "example-user",
+      "text": "The list is empty after I add a paper.",
+      "path": "/w/lab/papers",
+      "version": "1.4.0",
+      "browser": "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0",
+      "window": "1280 × 800, 2x",
+      "language": "de",
+      "screenshot": "/9j/4A==",
+      "log": "12:03:04.123 error  GET /api/papers failed 500"
+    },
+    "status": 202
+  },
+  "email": {
+    "request": "POST v1/emails",
+    "body": {
+      "product":"lab-east","accountSub":"example-user","kind":"activity","subject":"Bob replied to you","intro":"Bob wrote:\nLooks good.",
+      "items":[{"title":"Launch plan","text":"2 new comments","url":"https://app.example.org/d/1"}],
+      "action":{"label":"Open the document","url":"https://app.example.org/d/1#c2"},
+      "idempotencyKey":"comment-812"
+    },
+    "status": 202,
+    "answer": {"status":"queued"}
+  },
+  "invitation": {
+    "request": "POST v1/emails/invitations",
+    "body": {
+      "product":"lab-east","fromSub":"example-user","address":"guest@example.com","title":"Launch plan",
+      "url":"https://app.example.org/shared/1","idempotencyKey":"share-77-1"
+    },
+    "status": 202,
+    "answer": {"status":"queued"}
+  },
+  "recipients": {
+    "request": "GET v1/digests/recipients?product=lab-east&period=weekly",
+    "status": 200,
+    "answer": {"recipients":["example-user"],"nextCursor":null}
+  },
+  "connection": {
+    "request": "POST v1/oauth/introspect",
+    "body": {"product":"lab-east","resource":"https://app.example.org/mcp","token":"jgmcp_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
+    "status": 200,
+    "answer": {
+      "active":true,"sub":"example-user","aud":"https://app.example.org/mcp","exp":4102444800,"scope":"lab.read lab.write offline_access",
+      "client_id":"client_1","client_name":"Example assistant","connection_id":"connection_1",
+      "workspace":{"id":"ws_lab","slug":"lab","name":"Lab","kind":"team","role":"member","v":7,"products":{"lab-east":{"tier":"team","features":["ai"],"limits":{"members":5}}}}
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "list": {
+    "items": [
+      {
+        "id": "5c7a6c0e-8f0e-4b8f-9d49-0c5a4e1f7b21",
+        "text": "Ada Lovelace mentioned you.",
+        "createdAt": "2026-12-22T09:30:00+00:00",
+        "readAt": null,
+        "by": "Ada Lovelace",
+        "quote": "@grace can you look at the engine?",
+        "place": "Engines",
+        "url": "/stories/7?reply=12#reply-12"
+      },
+      {
+        "id": "0b0f5a5e-3d5b-4a7e-8a2f-6f0b8f3d9c10",
+        "text": "Your export is ready.",
+        "createdAt": "2026-12-21T18:00:00+00:00",
+        "readAt": "2026-12-21T18:05:00+00:00",
+        "by": null,
+        "quote": null,
+        "place": null,
+        "url": null
+      }
+    ],
+    "nextCursor": "2026-12-21T18:00:00Z_0b0f5a5e"
+  },
+  "choices": {
+    "items": [
+      {
+        "id": "like",
+        "label": "Likes",
+        "value": "everyone",
+        "options": [
+          { "id": "everyone", "label": "From anyone" },
+          { "id": "off", "label": "Off" }
+        ],
+        "hint": null
+      },
+      {
+        "id": "conversation",
+        "label": "Conversations",
+        "value": "off",
+        "options": [
+          { "id": "everyone", "label": "On" },
+          { "id": "off", "label": "Off" }
+        ],
+        "hint": "Replies where you wrote before."
+      }
+    ]
+  }
+}

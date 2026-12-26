@@ -1,0 +1,15 @@
+{
+  "name": "site-quality",
+  "private": true,
+  "type": "module",
+  "description": "The quality audit of a running site (scripts/quality/README.md): axe, links, page weight, Lighthouse, screenshots.",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1",
+    "playwright-core": "1.66.1"
+  }
+}

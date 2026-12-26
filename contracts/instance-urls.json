@@ -1,0 +1,81 @@
+{
+  "assets": {
+    "good": [
+      "/brand.svg",
+      "/assets/brand.svg",
+      "/a/b-c_d~1/logo.v2.png",
+      "/.well-known/logo.png"
+    ],
+    "bad": [
+      "",
+      "/",
+      "/assets/",
+      "brand.svg",
+      "//other.example/logo.svg",
+      "/a//b.svg",
+      "/x/../file",
+      "/./file",
+      "/foo/%00",
+      "/logo.svg?v=1",
+      "https://cdn.example/logo.svg",
+      "/a b.svg",
+      "/logo.svg\n"
+    ]
+  },
+  "links": {
+    "good": [
+      "/",
+      "/about",
+      "/about/",
+      "/docs/start",
+      "https://code.example/project",
+      "HTTPS://Example.com/Terms",
+      "https://example.com/a?b=c#d",
+      "mailto:info@example.com"
+    ],
+    "bad": [
+      "",
+      "about",
+      "//other.example",
+      "/a//b",
+      "/x/../y",
+      "/about?x=1",
+      "http://example.com/",
+      "javascript:void(0)",
+      "data:text/html,bad",
+      "mailto:",
+      "mailto:info",
+      "mailto:a@example.com?subject=x",
+      "mailto:a b@example.com",
+      "mailto:a@example.com,b@example.com",
+      "mailto:a@b@example.com",
+      "https://user:pass@example.com",
+      "https://user@example.com/",
+      "https://example.com/a b",
+      "https://example.com\\a",
+      "https://example.com/<b>",
+      "https://example.com/\"x",
+      "https://",
+      " https://example.com"
+    ]
+  },
+  "ids": {
+    "good": [
+      "poetry",
+      "a",
+      "stories-east",
+      "x9"
+    ],
+    "bad": [
+      "",
+      "9-lives",
+      "-a",
+      "a-",
+      "A",
+      "a_b",
+      "a.b",
+      "a/b",
+      "abcdefghijklmnopqrstuvwxyz-1234567"
+    ]
+  }
+}

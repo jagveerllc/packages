@@ -1,0 +1,9 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "@app@.fullname" . }}
+  labels:
+    {{- include "@app@.labels" . | nindent 4 }}
+data:
+  {{- include "@app@.configFiles" . | nindent 2 }}

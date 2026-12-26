@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "sourceMap": false,
+    "declarationMap": false,
+    "resolveJsonModule": true,
+    "types": ["@angular/localize"]
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial"
+  },
+  "include": ["packages/platform/**/*.ts"],
+  "exclude": ["**/*.spec.ts"]
+}

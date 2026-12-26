@@ -1,0 +1,36 @@
+{
+  "name": "@jagveerllc/platform",
+  "version": "0.1.0",
+  "description": "Jagveer Angular UI, runtime configuration, sign-in and optional application integrations",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jzingh98/packages.git",
+    "directory": "packages/platform"
+  },
+  "license": "AGPL-3.0-only",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/common": ">=22.3.0 <23",
+    "@angular/core": ">=22.3.0 <23",
+    "@angular/forms": ">=22.3.0 <23",
+    "@angular/localize": ">=22.3.0 <23",
+    "@angular/platform-browser": ">=22.3.0 <23",
+    "@angular/router": ">=22.3.0 <23",
+    "@jagveerllc/design": "0.1.0",
+    "marked": "^18.4.4",
+    "oidc-client-ts": "^3.5.0",
+    "rxjs": "^7.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@jagveerllc/design": {
+      "optional": true
+    },
+    "marked": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "modern-screenshot": "4.7.0",
+    "tslib": "^2.9.1"
+  }
+}

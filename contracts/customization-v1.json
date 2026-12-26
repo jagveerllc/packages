@@ -1,0 +1,40 @@
+{
+  "instance": {
+    "id": "stories-east",
+    "productId": "ayrport",
+    "name": "Stories East",
+    "description": null,
+    "defaultLocale": "en-US",
+    "supportedLocales": ["en-US", "fr"],
+    "timeZone": "UTC"
+  },
+  "branding": {
+    "logo": "/assets/brand.svg",
+    "favicon": null,
+    "socialImage": null,
+    "accentColor": "#286650",
+    "theme": "system",
+    "allowUserTheme": true,
+    "fontFamily": null,
+    "tagline": null
+  },
+  "navigation": {
+    "landingPage": "explore",
+    "order": ["explore"],
+    "hidden": [],
+    "showWorkspaceSwitcher": true,
+    "showPoweredBy": true,
+    "customLinks": [{"label": "Support", "url": "https://help.example.org/"}]
+  },
+  "links": {"source": "https://source.example.org/archive"},
+  "features": {
+    "apiKeys": true,
+    "connectors": true,
+    "publishing": true,
+    "discovery": true,
+    "processing": false,
+    "delivery": true,
+    "publicAccess": true
+  },
+  "version": 1
+}

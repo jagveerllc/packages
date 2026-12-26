@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Scoped Accounts service tokens, commerce, usage, workspace and lifecycle clients for Jagveer services.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Jagveer.Platform.Contracts/Jagveer.Platform.Contracts.csproj" />
+  </ItemGroup>
+</Project>

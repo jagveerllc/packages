@@ -1,0 +1,18 @@
+/*
+ * Caxadia's accents: sky blue and mint green. This file is a copy: change it in the shared packages' repository (shared/brands),
+ * whose tools/repos.py keeps every copy the same.
+ */
+:root {
+  --accent: #6eb8ff;
+  --accent-hover: #93cbff;
+  --on-accent: #081b25;
+  --accent-fg: #93cbff;
+  --accent-secondary: #64dfad;
+  --accent-secondary-hover: #8aebc3;
+  --accent-secondary-fg: var(--accent-secondary);
+}
+
+/* Text and icons in the second accent need 4.5:1 on light surfaces. The design package makes the first one darker. */
+:root[data-theme='light'] {
+  --accent-secondary-fg: #0b6a50;
+}

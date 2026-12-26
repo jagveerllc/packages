@@ -1,0 +1,27 @@
+{
+  "name": "@jagveerllc/design",
+  "version": "0.1.0",
+  "description": "Jagveer semantic tokens and accessible controls for websites and applications",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jzingh98/packages.git",
+    "directory": "packages/design"
+  },
+  "type": "module",
+  "style": "tokens.css",
+  "exports": {
+    ".": "./tokens.css",
+    "./tokens.css": "./tokens.css",
+    "./tokens.json": "./tokens.json",
+    "./controls.css": "./controls.css",
+    "./tailwind.css": "./tailwind.css",
+    "./instance.css": "./instance.css",
+    "./fonts.css": "./fonts.css"
+  },
+  "files": ["*.css", "tokens.json", "LICENSE", "NOTICE"],
+  "sideEffects": ["*.css"],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

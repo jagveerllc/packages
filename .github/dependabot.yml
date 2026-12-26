@@ -1,0 +1,64 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Major upgrades are done by hand (they need code changes and review).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm-minor:
+        update-types: [minor, patch]
+
+  # The tools of the sites' quality audit. After merging, `python3 tools/repos.py sync` writes them to the sites.
+  - package-ecosystem: npm
+    directory: /shared/sites/scripts/quality
+    schedule:
+      interval: weekly
+    ignore:
+      # Major upgrades are done by hand (they need code changes and review).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      audit:
+        patterns: ["*"]
+
+  - package-ecosystem: nuget
+    directory: /dotnet
+    schedule:
+      interval: weekly
+    ignore:
+      # Major upgrades are done by hand (they need code changes and review).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      nuget-minor:
+        update-types: [minor, patch]
+
+  # What release.yml runs.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The images of every repository. After merging, `python3 tools/repos.py sync` writes the new digests everywhere.
+  - package-ecosystem: docker
+    directory: /shared
+    schedule:
+      interval: weekly
+    ignore:
+      # Major upgrades are done by hand (they need code changes and review).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # 6.6.0 fails on a variable that holds a list (adorsys/keycloak-config-cli#1796), as the realm's redirect addresses do.
+      - dependency-name: "adorsys/keycloak-config-cli"
+        versions: [">= 6.6.0"]
+    groups:
+      images:
+        patterns: ["*"]

@@ -1,0 +1,364 @@
+sealed class Jagveer.Platform.Contracts.Accounts.AccountDeletion : System.IEquatable<Jagveer.Platform.Contracts.Accounts.AccountDeletion>
+  System.DateTimeOffset DeletedAt { get; init; }
+  System.Int64 Id { get; init; }
+  System.String Sub { get; init; }
+  new(System.Int64 Id, System.String Sub, System.DateTimeOffset DeletedAt)
+sealed class Jagveer.Platform.Contracts.Accounts.AppEmail : System.IEquatable<Jagveer.Platform.Contracts.Accounts.AppEmail>
+  Jagveer.Platform.Contracts.Accounts.EmailAction? Action { get; init; }
+  Jagveer.Platform.Contracts.Accounts.EmailKind Kind { get; init; }
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.EmailItem> Items { get; init; }
+  System.String AccountSub { get; init; }
+  System.String IdempotencyKey { get; init; }
+  System.String Subject { get; init; }
+  System.String? Intro { get; init; }
+  new(System.String AccountSub, Jagveer.Platform.Contracts.Accounts.EmailKind Kind, System.String Subject, System.String IdempotencyKey)
+sealed class Jagveer.Platform.Contracts.Accounts.AppInvitation : System.IEquatable<Jagveer.Platform.Contracts.Accounts.AppInvitation>
+  System.String Address { get; init; }
+  System.String FromSub { get; init; }
+  System.String IdempotencyKey { get; init; }
+  System.String Title { get; init; }
+  System.String Url { get; init; }
+  new(System.String FromSub, System.String Address, System.String Title, System.String Url, System.String IdempotencyKey)
+sealed class Jagveer.Platform.Contracts.Accounts.AvailabilityRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.AvailabilityRequest>
+  System.Collections.Generic.IReadOnlyList<System.String?>? WorkspaceIds { get; init; }
+  System.String? Product { get; init; }
+  new(System.String? Product, System.Collections.Generic.IReadOnlyList<System.String?>? WorkspaceIds)
+sealed class Jagveer.Platform.Contracts.Accounts.BugReport : System.IEquatable<Jagveer.Platform.Contracts.Accounts.BugReport>
+  System.Byte[]? Screenshot { get; init; }
+  System.String Path { get; init; }
+  System.String Reporter { get; init; }
+  System.String Text { get; init; }
+  System.String Version { get; init; }
+  System.String? Browser { get; init; }
+  System.String? FindError()
+  System.String? Language { get; init; }
+  System.String? Log { get; init; }
+  System.String? Window { get; init; }
+  const System.Int32 MaxLog = 42000
+  const System.Int32 MaxScreenshot = 512000
+  const System.Int32 MaxText = 4000
+  new(System.String Reporter, System.String Text, System.String Path, System.String Version)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceAccessRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceAccessRequest>
+  System.String AccountSub { get; init; }
+  System.String Product { get; init; }
+  System.String Resource { get; init; }
+  new(System.String Product, System.String Resource, System.String AccountSub)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceOffer : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceOffer>
+  System.Int64 Amount { get; init; }
+  System.String Currency { get; init; }
+  System.String Kind { get; init; }
+  System.String Label { get; init; }
+  System.String Resource { get; init; }
+  new(System.String Resource, System.String Label, System.String Kind, System.Int64 Amount, System.String Currency)
+  static System.Boolean SupportsCurrency(System.String? code)
+sealed class Jagveer.Platform.Contracts.Accounts.Connection : System.IEquatable<Jagveer.Platform.Contracts.Accounts.Connection>
+  System.Collections.Generic.IReadOnlySet<System.String> Permissions { get; init; }
+  System.String AccountSub { get; init; }
+  System.String ClientId { get; init; }
+  System.String ClientName { get; init; }
+  System.String Id { get; init; }
+  System.Text.Json.JsonElement Workspace { get; init; }
+  new(System.String Id, System.String AccountSub, System.String ClientId, System.String ClientName, System.Collections.Generic.IReadOnlySet<System.String> Permissions, System.Text.Json.JsonElement Workspace)
+enum Jagveer.Platform.Contracts.Accounts.DigestPeriod : System.Int32
+  const Jagveer.Platform.Contracts.Accounts.DigestPeriod Daily = 0
+  const Jagveer.Platform.Contracts.Accounts.DigestPeriod Weekly = 1
+sealed class Jagveer.Platform.Contracts.Accounts.EmailAction : System.IEquatable<Jagveer.Platform.Contracts.Accounts.EmailAction>
+  System.String Label { get; init; }
+  System.String Url { get; init; }
+  new(System.String Label, System.String Url)
+sealed class Jagveer.Platform.Contracts.Accounts.EmailItem : System.IEquatable<Jagveer.Platform.Contracts.Accounts.EmailItem>
+  System.String Title { get; init; }
+  System.String? Text { get; init; }
+  System.String? Url { get; init; }
+  new(System.String Title, System.String? Text = null, System.String? Url = null)
+enum Jagveer.Platform.Contracts.Accounts.EmailKind : System.Int32
+  const Jagveer.Platform.Contracts.Accounts.EmailKind Activity = 0
+  const Jagveer.Platform.Contracts.Accounts.EmailKind Digest = 1
+sealed class Jagveer.Platform.Contracts.Accounts.FeedPage<TEvent> : System.IEquatable<Jagveer.Platform.Contracts.Accounts.FeedPage<TEvent>>
+  System.Collections.Generic.IReadOnlyList<TEvent?> Events { get; init; }
+  System.Int64 Position { get; init; }
+  new(System.Collections.Generic.IReadOnlyList<TEvent?> Events, System.Int64 Position)
+sealed class Jagveer.Platform.Contracts.Accounts.MemberWorkspacesRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.MemberWorkspacesRequest>
+  System.String? AccountSub { get; init; }
+  System.String? Product { get; init; }
+  new(System.String? Product, System.String? AccountSub)
+static class Jagveer.Platform.Contracts.Accounts.PersonSettings
+  const System.Int32 MaxKeyLength = 64
+  const System.Int32 MaxValueLength = 2000
+  const System.String Language = "language"
+  const System.String SingleKeys = "singleKeys"
+  const System.String Theme = "theme"
+  static System.Boolean IsShared(System.String key)
+  static System.String? FindError(System.String? key, System.Text.Json.JsonElement value)
+sealed class Jagveer.Platform.Contracts.Accounts.ProductClaim : System.IEquatable<Jagveer.Platform.Contracts.Accounts.ProductClaim>
+  System.Collections.Generic.IReadOnlyDictionary<System.String, System.Int32> Limits { get; init; }
+  System.Collections.Generic.IReadOnlyList<System.String> Features { get; init; }
+  System.Collections.Generic.IReadOnlyList<System.String> Unlimited { get; init; }
+  System.String Tier { get; init; }
+  new(System.String Tier, System.Collections.Generic.IReadOnlyList<System.String> Features, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Int32> Limits)
+sealed class Jagveer.Platform.Contracts.Accounts.ProfileCard : System.IEquatable<Jagveer.Platform.Contracts.Accounts.ProfileCard>
+  System.Boolean Hidden { get; init; }
+  System.Collections.Generic.IReadOnlyList<System.String> Links { get; init; }
+  System.Collections.Generic.IReadOnlyList<System.String> OldHandles { get; init; }
+  System.String Id { get; init; }
+  System.String Kind { get; init; }
+  System.String? Bio { get; init; }
+  System.String? Handle { get; init; }
+  System.String? Name { get; init; }
+  System.String? Picture { get; init; }
+  System.String? Sub { get; init; }
+  System.String? TeamId { get; init; }
+  new(System.String Id, System.String Kind, System.String? Handle)
+abstract class Jagveer.Platform.Contracts.Accounts.ProfileChange : System.IEquatable<Jagveer.Platform.Contracts.Accounts.ProfileChange>
+  System.Int64 Id { get; init; }
+sealed class Jagveer.Platform.Contracts.Accounts.ProfileChanged : Jagveer.Platform.Contracts.Accounts.ProfileChange, System.IEquatable<Jagveer.Platform.Contracts.Accounts.ProfileChanged>
+  Jagveer.Platform.Contracts.Accounts.ProfileCard? Card { get; init; }
+  System.String ProfileId { get; init; }
+  new(System.Int64 Id, System.String ProfileId, Jagveer.Platform.Contracts.Accounts.ProfileCard? Card)
+static class Jagveer.Platform.Contracts.Accounts.ProfileKinds
+  const System.String Agent = "agent"
+  const System.String Person = "person"
+  const System.String Team = "team"
+sealed class Jagveer.Platform.Contracts.Accounts.RelationChanged : Jagveer.Platform.Contracts.Accounts.ProfileChange, System.IEquatable<Jagveer.Platform.Contracts.Accounts.RelationChanged>
+  System.DateTimeOffset? Since { get; init; }
+  System.String Kind { get; init; }
+  System.String SourceId { get; init; }
+  System.String TargetId { get; init; }
+  new(System.Int64 Id, System.String SourceId, System.String Kind, System.String TargetId, System.DateTimeOffset? Since)
+static class Jagveer.Platform.Contracts.Accounts.RelationKinds
+  const System.String Block = "block"
+  const System.String Follow = "follow"
+sealed class Jagveer.Platform.Contracts.Accounts.Report : System.IEquatable<Jagveer.Platform.Contracts.Accounts.Report>
+  Jagveer.Platform.Contracts.Accounts.ReportedItem Item { get; init; }
+  System.String Category { get; init; }
+  System.String Reporter { get; init; }
+  System.String? Reason { get; init; }
+  new(System.String Reporter, System.String Category, System.String? Reason, Jagveer.Platform.Contracts.Accounts.ReportedItem Item)
+static class Jagveer.Platform.Contracts.Accounts.ReportCategories
+  static readonly System.Collections.Generic.IReadOnlyList<System.String> All
+sealed class Jagveer.Platform.Contracts.Accounts.ReportDecision : System.IEquatable<Jagveer.Platform.Contracts.Accounts.ReportDecision>
+  System.Boolean Hidden { get; init; }
+  System.DateTimeOffset DecidedAt { get; init; }
+  System.Int64 Id { get; init; }
+  System.String ItemId { get; init; }
+  System.String Kind { get; init; }
+  System.String? Sub { get; init; }
+  new(System.Int64 Id, System.String Kind, System.String ItemId, System.String? Sub, System.Boolean Hidden, System.DateTimeOffset DecidedAt)
+sealed class Jagveer.Platform.Contracts.Accounts.ReportedAuthor : System.IEquatable<Jagveer.Platform.Contracts.Accounts.ReportedAuthor>
+  System.String? Sub { get; init; }
+  System.String? WorkspaceId { get; init; }
+  new(System.String? Sub = null, System.String? WorkspaceId = null)
+sealed class Jagveer.Platform.Contracts.Accounts.ReportedImage : System.IEquatable<Jagveer.Platform.Contracts.Accounts.ReportedImage>
+  System.Byte[] Data { get; init; }
+  System.String Type { get; init; }
+  new(System.String Type, System.Byte[] Data)
+sealed class Jagveer.Platform.Contracts.Accounts.ReportedItem : System.IEquatable<Jagveer.Platform.Contracts.Accounts.ReportedItem>
+  Jagveer.Platform.Contracts.Accounts.ReportedAuthor? Author { get; init; }
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.ReportedImage> Images { get; init; }
+  System.String Id { get; init; }
+  System.String Kind { get; init; }
+  System.String Url { get; init; }
+  System.String Version { get; init; }
+  System.String? Context { get; init; }
+  System.String? Text { get; init; }
+  System.String? Title { get; init; }
+  new(System.String Kind, System.String Id, System.String Version, System.String Url)
+sealed class Jagveer.Platform.Contracts.Accounts.ResolveEntitlementRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.ResolveEntitlementRequest>
+  System.String? AccountSub { get; init; }
+  System.String? Capability { get; init; }
+  System.String? Product { get; init; }
+  System.String? WorkspaceId { get; init; }
+  new(System.String? Product, System.String? WorkspaceId, System.String? AccountSub, System.String? Capability)
+sealed class Jagveer.Platform.Contracts.Accounts.UsageRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.UsageRequest>
+  System.Decimal Quantity { get; init; }
+  System.String? AccountSub { get; init; }
+  System.String? IdempotencyKey { get; init; }
+  System.String? Meter { get; init; }
+  System.String? Product { get; init; }
+  System.String? WorkspaceId { get; init; }
+  new(System.String? WorkspaceId, System.String? Product, System.String? AccountSub, System.String? Meter, System.Decimal Quantity, System.String? IdempotencyKey)
+sealed class Jagveer.Platform.Contracts.Accounts.UsageReservation : System.IEquatable<Jagveer.Platform.Contracts.Accounts.UsageReservation>
+  System.DateTimeOffset? ExpiresAt { get; init; }
+  System.String ReservationId { get; init; }
+  new(System.String ReservationId, System.DateTimeOffset? ExpiresAt)
+class Jagveer.Platform.Contracts.Accounts.WorkspaceClaim : System.IEquatable<Jagveer.Platform.Contracts.Accounts.WorkspaceClaim>
+  System.Collections.Generic.IReadOnlyDictionary<System.String, Jagveer.Platform.Contracts.Accounts.ProductClaim> Products { get; init; }
+  System.DateTime? ValidUntil { get; init; }
+  System.Int64 V { get; init; }
+  System.String Id { get; init; }
+  System.String Kind { get; init; }
+  System.String Name { get; init; }
+  System.String Role { get; init; }
+  System.String Slug { get; init; }
+  new(System.String Id, System.String Slug, System.String Name, System.String Kind, System.String Role, System.Int64 V, System.Collections.Generic.IReadOnlyDictionary<System.String, Jagveer.Platform.Contracts.Accounts.ProductClaim> Products)
+sealed class Jagveer.Platform.Contracts.Accounts.WorkspaceState : System.IEquatable<Jagveer.Platform.Contracts.Accounts.WorkspaceState>
+  System.Boolean Deleted { get; init; }
+  System.DateTimeOffset? CheckedAt { get; init; }
+  System.Int64? V { get; init; }
+  System.String WorkspaceId { get; init; }
+  new(System.String WorkspaceId, System.Boolean Deleted, System.Int64? V, System.DateTimeOffset? CheckedAt)
+sealed class Jagveer.Platform.Contracts.Accounts.WorkspaceStates : System.IEquatable<Jagveer.Platform.Contracts.Accounts.WorkspaceStates>
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.WorkspaceState> Workspaces { get; init; }
+  System.Collections.Generic.IReadOnlyList<System.String> Missing { get; init; }
+  new(System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.WorkspaceState> Workspaces, System.Collections.Generic.IReadOnlyList<System.String> Missing)
+sealed class Jagveer.Platform.Contracts.Accounts.WorkspaceStatesRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.WorkspaceStatesRequest>
+  System.Collections.Generic.IReadOnlyList<System.String>? WorkspaceIds { get; init; }
+  System.String? Product { get; init; }
+  new(System.String? Product, System.Collections.Generic.IReadOnlyList<System.String>? WorkspaceIds)
+static class Jagveer.Platform.Contracts.Formats.Csv
+  const System.String ByteOrderMark = "\uFEFF"
+  const System.String ContentType = "text/csv; charset=utf-8"
+  static System.String Line(System.Collections.Generic.IEnumerable<System.Object?> values)
+sealed class Jagveer.Platform.Contracts.Formats.PublicPage : System.IEquatable<Jagveer.Platform.Contracts.Formats.PublicPage>
+  System.DateTimeOffset? PublishedAt { get; init; }
+  System.DateTimeOffset? UpdatedAt { get; init; }
+  System.String Description { get; init; }
+  System.String HeadTags(System.String app)
+  System.String Title { get; init; }
+  System.String Url { get; init; }
+  System.String? Image { get; init; }
+  System.String? ImageText { get; init; }
+  new(System.String Title, System.String Description, System.String Url)
+static class Jagveer.Platform.Contracts.Formats.SearchFiles
+  const System.Int32 MaxPages = 50000
+  const System.String RobotsForNone = "User-agent: *\nDisallow: /\n"
+  static System.String Robots(System.String sitemap, System.Collections.Generic.IEnumerable<System.String> paths)
+  static System.String Sitemap(System.Collections.Generic.IEnumerable<System.ValueTuple<System.String, System.DateTimeOffset>> pages)
+static class Jagveer.Platform.Contracts.Formats.ShownText
+  static System.String? Clean(System.String? text, System.Int32 max)
+sealed class Jagveer.Platform.Contracts.InstanceBranding : System.IEquatable<Jagveer.Platform.Contracts.InstanceBranding>
+  System.Boolean AllowUserTheme { get; init; }
+  System.String? AccentColor { get; init; }
+  System.String? Favicon { get; init; }
+  System.String? FontFamily { get; init; }
+  System.String? Logo { get; init; }
+  System.String? SocialImage { get; init; }
+  System.String? Tagline { get; init; }
+  System.String? Theme { get; init; }
+  new(System.String? Logo, System.String? Favicon, System.String? SocialImage, System.String? AccentColor, System.String? Theme, System.Boolean AllowUserTheme, System.String? FontFamily, System.String? Tagline)
+class Jagveer.Platform.Contracts.InstanceConfiguration : System.IEquatable<Jagveer.Platform.Contracts.InstanceConfiguration>
+  Jagveer.Platform.Contracts.InstanceBranding Branding { get; init; }
+  Jagveer.Platform.Contracts.InstanceIdentity Instance { get; init; }
+  Jagveer.Platform.Contracts.InstanceNavigation Navigation { get; init; }
+  System.Collections.Generic.IReadOnlyDictionary<System.String, System.Boolean> Features { get; init; }
+  System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> Links { get; init; }
+  System.Int32 Version { get; }
+  new(Jagveer.Platform.Contracts.InstanceIdentity Instance, Jagveer.Platform.Contracts.InstanceBranding Branding, Jagveer.Platform.Contracts.InstanceNavigation Navigation, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> Links, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Boolean> Features)
+sealed class Jagveer.Platform.Contracts.InstanceIdentity : System.IEquatable<Jagveer.Platform.Contracts.InstanceIdentity>
+  System.String Id { get; init; }
+  System.String ProductId { get; init; }
+  System.String? DefaultLocale { get; init; }
+  System.String? Description { get; init; }
+  System.String? Name { get; init; }
+  System.String? TimeZone { get; init; }
+  System.String[] SupportedLocales { get; init; }
+  new(System.String Id, System.String ProductId, System.String? Name, System.String? Description, System.String? DefaultLocale, System.String[] SupportedLocales, System.String? TimeZone)
+sealed class Jagveer.Platform.Contracts.InstanceNavigation : System.IEquatable<Jagveer.Platform.Contracts.InstanceNavigation>
+  Jagveer.Platform.Contracts.NavigationLink[] CustomLinks { get; init; }
+  System.Boolean ShowPoweredBy { get; init; }
+  System.Boolean ShowWorkspaceSwitcher { get; init; }
+  System.String? LandingPage { get; init; }
+  System.String[] Hidden { get; init; }
+  System.String[] Order { get; init; }
+  new(System.String? LandingPage, System.String[] Order, System.String[] Hidden, System.Boolean ShowWorkspaceSwitcher, System.Boolean ShowPoweredBy, Jagveer.Platform.Contracts.NavigationLink[] CustomLinks)
+sealed class Jagveer.Platform.Contracts.ListPage<T> : System.IEquatable<Jagveer.Platform.Contracts.ListPage<T>>
+  Jagveer.Platform.Contracts.ListPage<TView?> Select<TView>(System.Func<T?, TView?> view)
+  Jagveer.Platform.Contracts.ListPage<TView?> With<TView>(System.Collections.Generic.IReadOnlyList<TView?> views)
+  System.Collections.Generic.IReadOnlyList<T?> Items { get; init; }
+  System.String? NextCursor { get; init; }
+  new(System.Collections.Generic.IReadOnlyList<T?> Items, System.String? NextCursor)
+sealed class Jagveer.Platform.Contracts.NavigationLink : System.IEquatable<Jagveer.Platform.Contracts.NavigationLink>
+  System.String Label { get; init; }
+  System.String Url { get; init; }
+  new(System.String Label, System.String Url)
+sealed class Jagveer.Platform.Contracts.Notifications.NotificationChoice : System.IEquatable<Jagveer.Platform.Contracts.Notifications.NotificationChoice>
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Notifications.NotificationOption> Options { get; init; }
+  System.String Id { get; init; }
+  System.String Label { get; init; }
+  System.String Value { get; init; }
+  System.String? Hint { get; init; }
+  new(System.String Id, System.String Label, System.String Value, System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Notifications.NotificationOption> Options)
+class Jagveer.Platform.Contracts.Notifications.NotificationItem : System.IEquatable<Jagveer.Platform.Contracts.Notifications.NotificationItem>
+  System.DateTimeOffset CreatedAt { get; init; }
+  System.DateTimeOffset? ReadAt { get; init; }
+  System.Guid Id { get; init; }
+  System.String Text { get; init; }
+  System.String? By { get; init; }
+  System.String? Place { get; init; }
+  System.String? Quote { get; init; }
+  System.String? Url { get; init; }
+  new(System.Guid Id, System.String Text, System.DateTimeOffset CreatedAt, System.DateTimeOffset? ReadAt)
+sealed class Jagveer.Platform.Contracts.Notifications.NotificationOption : System.IEquatable<Jagveer.Platform.Contracts.Notifications.NotificationOption>
+  System.String Id { get; init; }
+  System.String Label { get; init; }
+  new(System.String Id, System.String Label)
+sealed class Jagveer.Platform.Contracts.Problems.AccountDeletedException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new()
+sealed class Jagveer.Platform.Contracts.Problems.AccountNotReadyException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new()
+static class Jagveer.Platform.Contracts.Problems.AccountPages
+  const System.String Account = "account"
+  const System.String Billing = "billing"
+  const System.String CreateTeam = "createTeam"
+  const System.String Decisions = "decisions"
+  const System.String Email = "email"
+  const System.String ManageWorkspace = "manageWorkspace"
+  const System.String Upgrade = "upgrade"
+  const System.String Usage = "usage"
+  const System.String Welcome = "welcome"
+sealed class Jagveer.Platform.Contracts.Problems.AccountsUnavailableException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.Exception? inner = null)
+sealed class Jagveer.Platform.Contracts.Problems.ConnectionNeedsSignInException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.String app)
+sealed class Jagveer.Platform.Contracts.Problems.DownloadLimitException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.DateTimeOffset again, System.DateTimeOffset now)
+sealed class Jagveer.Platform.Contracts.Problems.FeatureDisabledException : Jagveer.Platform.Contracts.Problems.ProblemException
+  System.String Feature { get; }
+  new(System.String feature)
+sealed class Jagveer.Platform.Contracts.Problems.FeatureNotIncludedException : Jagveer.Platform.Contracts.Problems.ProblemException
+  System.String Feature { get; }
+  new(System.String feature, System.String? detail = null)
+sealed class Jagveer.Platform.Contracts.Problems.HandleNeededException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new()
+sealed class Jagveer.Platform.Contracts.Problems.InsufficientScopeException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.String? scope)
+sealed class Jagveer.Platform.Contracts.Problems.LimitReachedException : Jagveer.Platform.Contracts.Problems.ProblemException
+  System.Int32 Max { get; }
+  System.String Limit { get; }
+  new(System.String limit, System.Int32 max, System.String? detail = null)
+static class Jagveer.Platform.Contracts.Problems.ProblemCodes
+  static System.String Detail(System.Int32 status)
+  static System.String ForStatus(System.Int32 status)
+  static System.String Title(System.Int32 status)
+class Jagveer.Platform.Contracts.Problems.ProblemException : System.Exception
+  System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> Extensions { get; init; }
+  System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> Links { get; init; }
+  System.Collections.Generic.IReadOnlyList<System.String> LinkKeys { get; init; }
+  System.Int32 Status { get; }
+  System.String Code { get; }
+  System.String Title { get; }
+  System.TimeSpan? RetryAfter { get; init; }
+  new(System.String code, System.Int32 status, System.String title, System.String detail, System.Exception? inner = null)
+sealed class Jagveer.Platform.Contracts.Problems.ProductNotIncludedException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new()
+sealed class Jagveer.Platform.Contracts.Problems.ProfileHiddenException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new()
+sealed class Jagveer.Platform.Contracts.Problems.PurchaseRequiredException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.String link)
+sealed class Jagveer.Platform.Contracts.Problems.RateLimitedException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.TimeSpan wait)
+sealed class Jagveer.Platform.Contracts.Problems.RuleException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.Int32 status, System.String? message = null)
+sealed class Jagveer.Platform.Contracts.Problems.ScopeNotAllowedException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.Collections.Generic.IReadOnlyList<System.String> allowed)
+sealed class Jagveer.Platform.Contracts.Problems.TooManyApiKeysException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.Int32 max)
+sealed class Jagveer.Platform.Contracts.Problems.UsageForbiddenException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.String? detail = null)
+sealed class Jagveer.Platform.Contracts.Problems.UsageLimitException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.String? detail = null, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>? links = null)
+sealed class Jagveer.Platform.Contracts.Problems.UsageRejectedException : Jagveer.Platform.Contracts.Problems.ProblemException
+  System.String Reason { get; }
+  new(System.String reason, System.Exception? inner = null)
+sealed class Jagveer.Platform.Contracts.Problems.UsageUnavailableException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.Exception? inner = null)

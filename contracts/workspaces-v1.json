@@ -1,0 +1,19 @@
+[
+  {
+    "id": "ws_shared",
+    "slug": "studio",
+    "name": "Studio",
+    "kind": "team",
+    "role": "admin",
+    "v": 7,
+    "products": {
+      "stories-east": {
+        "tier": "team",
+        "features": ["publish"],
+        "limits": {"members": 5},
+        "unlimited": ["games"]
+      }
+    },
+    "validUntil": "2035-10-01T00:00:00Z"
+  }
+]

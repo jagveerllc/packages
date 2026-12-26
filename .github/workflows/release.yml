@@ -1,0 +1,102 @@
+# Publishes the packages on npmjs.com and nuget.org. A tag vX.Y.Z (or vX.Y.Z-rc.N) on a commit of main starts it: the checks
+# of cloudbuild/ci.yaml run again in the same images, and the five archives they made wait for the approval of the
+# environment `release`. Both registries trust this file in this repository, so no key is kept anywhere (docs/release.md).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency: release
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    services:
+      ci-postgres:
+        image: mirror.gcr.io/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      BUILD_ID: ${{ github.run_id }}
+      TAG_NAME: ${{ github.ref_name }}
+      # The checkout belongs to the runner's user, and the images run as root.
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: "*"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag is on main
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          echo "SOURCE_REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: npm
+        uses: docker://mirror.gcr.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+        with:
+          entrypoint: bash
+          args: tools/verify.sh npm
+      - name: Storybook in a browser
+        uses: docker://mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+        with:
+          entrypoint: bash
+          args: tools/verify.sh browser
+      - name: .NET
+        uses: docker://mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+        env:
+          PLATFORM_TEST_POSTGRES: Host=ci-postgres;Port=5432;Username=postgres;Password=postgres
+        with:
+          entrypoint: bash
+          args: tools/verify.sh dotnet
+      - name: The archives
+        uses: docker://mirror.gcr.io/library/python:3.15@sha256:df4a11766eb1fc814c2c6ee97f40f2b1344721187b8ba625cd4339577823c1c3
+        with:
+          entrypoint: bash
+          args: tools/verify.sh release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          if-no-files-found: error
+          path: |
+            artifacts/*.tgz
+            artifacts/*.nupkg
+            artifacts/manifest.json
+            artifacts/sbom.cdx.json
+
+  # Installs and builds nothing: it has the archives of the job above, and only this job can prove who it is to a registry.
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: packages
+          path: artifacts
+      # npm's login without a key needs this Node. Nothing is taken from a cache.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Publish
+        run: python3 -I tools/publish.py
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          NUGET_USER: ${{ vars.NUGET_USER }}
+          # Only for the first version of an npm package. Delete it afterwards.
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

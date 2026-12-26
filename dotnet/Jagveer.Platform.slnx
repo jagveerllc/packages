@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Jagveer.Platform.Accounts.Client/Jagveer.Platform.Accounts.Client.csproj" />
+    <Project Path="src/Jagveer.Platform.Contracts/Jagveer.Platform.Contracts.csproj" />
+    <Project Path="src/Jagveer.Platform.Runtime/Jagveer.Platform.Runtime.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Jagveer.Platform.Accounts.Client.Tests/Jagveer.Platform.Accounts.Client.Tests.csproj" />
+    <Project Path="tests/Jagveer.Platform.Runtime.Tests/Jagveer.Platform.Runtime.Tests.csproj" />
+  </Folder>
+</Solution>

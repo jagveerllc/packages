@@ -1,0 +1,22 @@
+// Every entry point of the platform package: what `ng extract-i18n` reads its words from.
+export * as accounts from '@jagveerllc/platform/accounts';
+export * as assistant from '@jagveerllc/platform/assistant';
+export * as auth from '@jagveerllc/platform/auth';
+export * as bugReports from '@jagveerllc/platform/bug-reports';
+export * as channels from '@jagveerllc/platform/channels';
+export * as charts from '@jagveerllc/platform/charts';
+export * as comments from '@jagveerllc/platform/comments';
+export * as config from '@jagveerllc/platform/config';
+export * as http from '@jagveerllc/platform/http';
+export * as i18n from '@jagveerllc/platform/i18n';
+export * as lists from '@jagveerllc/platform/lists';
+export * as markdown from '@jagveerllc/platform/markdown';
+export * as notifications from '@jagveerllc/platform/notifications';
+export * as palette from '@jagveerllc/platform/palette';
+export * as preferences from '@jagveerllc/platform/preferences';
+export * as profiles from '@jagveerllc/platform/profiles';
+export * as settings from '@jagveerllc/platform/settings';
+export * as sharing from '@jagveerllc/platform/sharing';
+export * as shell from '@jagveerllc/platform/shell';
+export * as start from '@jagveerllc/platform/start';
+export * as ui from '@jagveerllc/platform/ui';

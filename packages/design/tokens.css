@@ -1,0 +1,39 @@
+/* Semantic defaults only. Hosts may override any token at the point of use. */
+:root {
+  --jv-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --jv-font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --jv-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --jv-canvas: #080b11;
+  --jv-surface: #0d1219;
+  --jv-surface-2: #131a24;
+  --jv-surface-3: #19212d;
+  --jv-line: rgb(148 163 184 / 0.14);
+  --jv-line-strong: rgb(148 163 184 / 0.28);
+  --jv-fg: #e6ebf2;
+  --jv-fg-2: #a9b4c4;
+  --jv-fg-3: #91a0b5;
+  --jv-fg-4: #8492a6;
+  --jv-success: #10b981;
+  --jv-success-fg: #4ade80;
+  --jv-warning: #f59e0b;
+  --jv-warning-fg: #fbbf24;
+  --jv-danger: #dc2626;
+  --jv-danger-fg: #f87171;
+  --jv-info: #3b82f6;
+  --jv-info-fg: #60a5fa;
+  --jv-data-1: #338ced;
+  --jv-data-2: #e76624;
+  --jv-data-3: #00a888;
+  --jv-data-4: #d28e05;
+  --jv-data-5: #e24d8b;
+  --jv-data-6: #0aac23;
+  --jv-shadow-pop: 0 18px 50px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.02);
+  --jv-radius-panel: 0.75rem;
+  --jv-radius-control: 0.5rem;
+  --jv-focus-width: 2px;
+  --jv-focus-offset: 2px;
+  --jv-transition: 150ms;
+  --jv-link-offset: 0.2em;
+  --jv-control-height: 2.25rem;
+  --jv-control-gap: 0.5rem;
+}

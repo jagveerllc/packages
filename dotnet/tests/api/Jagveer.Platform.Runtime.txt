@@ -1,0 +1,808 @@
+sealed class Jagveer.Platform.Runtime.Accounts.AccountLinks
+  System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> All { get; }
+  System.String Marketplace(System.String resource)
+  System.String Profile(System.String id)
+  System.String? Find(System.String page)
+  new(Microsoft.Extensions.Options.IOptions<Jagveer.Platform.Runtime.Accounts.AccountsOptions> accounts, Jagveer.Platform.Runtime.Accounts.AppInstance app)
+static class Jagveer.Platform.Runtime.Accounts.AccountTables
+  static Microsoft.EntityFrameworkCore.ModelBuilder AddAccountTables(this Microsoft.EntityFrameworkCore.ModelBuilder model)
+sealed class Jagveer.Platform.Runtime.Accounts.AccountsOptions
+  System.String ApiUrl { get; set; }
+  System.String ClientSecret { get; set; }
+  System.String Issuer { get; set; }
+  System.String Url { get; set; }
+  System.String? MetadataAddress { get; set; }
+  const System.String SectionName = "Accounts"
+  new()
+static class Jagveer.Platform.Runtime.Accounts.AccountsSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddAccounts<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration, System.String productId) where TContext : Microsoft.EntityFrameworkCore.DbContext
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddAccountsWorker<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TContext : Microsoft.EntityFrameworkCore.DbContext
+sealed class Jagveer.Platform.Runtime.Accounts.AccountsWorker<TContext> : Microsoft.Extensions.Hosting.BackgroundService where TContext : Microsoft.EntityFrameworkCore.DbContext
+  System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken ct)
+  new(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopes, System.TimeProvider clock, Microsoft.Extensions.Logging.ILogger<Jagveer.Platform.Runtime.Accounts.AccountsWorker<TContext>> logger)
+sealed class Jagveer.Platform.Runtime.Accounts.AppInstance : System.IEquatable<Jagveer.Platform.Runtime.Accounts.AppInstance>
+  System.String Id { get; init; }
+  System.String PublicUrl { get; init; }
+  System.String ServiceClient { get; }
+  new(System.String Id, System.String PublicUrl)
+sealed class Jagveer.Platform.Runtime.Accounts.DeletedAccount
+  System.DateTimeOffset DeletedAt { get; init; }
+  System.DateTimeOffset RecordedAt { get; init; }
+  System.DateTimeOffset? ErasedAt { get; set; }
+  System.Int64 EventId { get; set; }
+  new()
+  required System.String Subject { get; init; }
+sealed class Jagveer.Platform.Runtime.Accounts.FeedCursor
+  System.Int64 Position { get; set; }
+  new()
+  required System.String Feed { get; init; }
+interface Jagveer.Platform.Runtime.Accounts.IAccountEraser
+  abstract System.Threading.Tasks.Task EraseAsync(System.String sub, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.Accounts.IDeletedAccounts
+  abstract System.Threading.Tasks.Task<System.Boolean> ContainsAsync(System.String sub, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.Accounts.IReportableContent
+  abstract System.Threading.Tasks.Task SetHiddenAsync(Jagveer.Platform.Contracts.Accounts.ReportDecision decision, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.ReportedItem?> CopyAsync(System.String kind, System.String id, System.String reporterSub, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.Accounts.ITeamEraser
+  abstract System.Threading.Tasks.Task EraseAsync(System.String workspaceId, System.Int64? revision, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.String>> ListAsync(System.String? after, System.Int32 limit, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.Accounts.IUsageMeter
+  abstract System.Threading.Tasks.Task ReleaseAsync(System.String holdId)
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Accounts.UsageHold> ReserveAsync(System.String workspaceId, System.String accountSub, System.String meter, System.Decimal quantity, System.String operation, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task<System.Boolean> CommitAsync(System.String holdId, System.Decimal quantity)
+  abstract System.Threading.Tasks.Task<System.DateTimeOffset?> ExtendAsync(System.String holdId, System.Int32 minutes, System.Threading.CancellationToken ct)
+sealed class Jagveer.Platform.Runtime.Accounts.PartForSale : System.IEquatable<Jagveer.Platform.Runtime.Accounts.PartForSale>
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.CommerceOffer> Offers { get; init; }
+  System.String Url { get; init; }
+  new(System.String Url, System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.CommerceOffer> Offers)
+static class Jagveer.Platform.Runtime.Accounts.PurchaseSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddPurchases(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration, System.Func<System.String, System.Boolean> isPart)
+sealed class Jagveer.Platform.Runtime.Accounts.Purchases
+  System.Boolean Any { get; }
+  System.Boolean Sells(System.String part)
+  System.Threading.Tasks.Task RequireAsync(System.String part, System.String? accountSub, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Accounts.PartForSale?> FindAsync(System.String part, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Boolean> HasAsync(System.String part, System.String? accountSub, System.Threading.CancellationToken ct)
+  new(Jagveer.Platform.Accounts.Client.CommerceClient commerce, Jagveer.Platform.Runtime.Accounts.AccountLinks links, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> resources, System.TimeProvider clock, Microsoft.Extensions.Logging.ILogger<Jagveer.Platform.Runtime.Accounts.Purchases> logger)
+sealed class Jagveer.Platform.Runtime.Accounts.UsageHold : System.IAsyncDisposable
+  System.DateTimeOffset ExpiresAt { get; }
+  System.Decimal Used { get; }
+  System.String Id { get; }
+  System.Threading.Tasks.ValueTask DisposeAsync()
+  System.Void Use(System.Decimal quantity)
+  new(Jagveer.Platform.Runtime.Accounts.IUsageMeter meter, System.String id, System.DateTimeOffset expiresAt)
+sealed class Jagveer.Platform.Runtime.Accounts.UsageSettlement
+  System.DateTimeOffset DueAt { get; set; }
+  System.Decimal Quantity { get; init; }
+  new()
+  required System.String ReservationId { get; init; }
+sealed class Jagveer.Platform.Runtime.Ai.AiAnswer : System.IEquatable<Jagveer.Platform.Runtime.Ai.AiAnswer>
+  Jagveer.Platform.Runtime.Ai.AiUsage? Usage { get; init; }
+  System.Text.Json.JsonElement Json { get; init; }
+  new(System.Text.Json.JsonElement Json, Jagveer.Platform.Runtime.Ai.AiUsage? Usage)
+sealed class Jagveer.Platform.Runtime.Ai.AiAnswerException : System.Exception
+  Jagveer.Platform.Runtime.Ai.AiUsage? Usage { get; }
+  System.Boolean Declined { get; }
+  new(System.String message, Jagveer.Platform.Runtime.Ai.AiUsage? usage, System.Boolean declined = false, System.Exception? inner = null)
+sealed class Jagveer.Platform.Runtime.Ai.AiConnection
+  Jagveer.Platform.Runtime.Ai.AiProvider Provider { get; }
+  System.Boolean IsGoogle { get; }
+  System.Threading.Tasks.Task<System.Text.Json.JsonElement> SendAsync(Jagveer.Platform.Runtime.Ai.AiModel model, System.Object body, System.Threading.CancellationToken ct)
+  new(System.Net.Http.HttpClient http, Microsoft.Extensions.Options.IOptions<Jagveer.Platform.Runtime.Ai.AiOptions> settings, Jagveer.Platform.Runtime.Ai.IGoogleAccess google)
+  static System.String GoogleModels(Jagveer.Platform.Runtime.Ai.AiOptions options)
+sealed class Jagveer.Platform.Runtime.Ai.AiModel : System.IEquatable<Jagveer.Platform.Runtime.Ai.AiModel>
+  Jagveer.Platform.Runtime.Ai.AiThinkingLevel? ThinkingLevel { get; init; }
+  System.Boolean Default { get; init; }
+  System.Decimal CachedInputMultiplier { get; init; }
+  System.Decimal OutputMultiplier { get; init; }
+  System.Decimal UsageMultiplier { get; init; }
+  System.Int64 Reserve(System.Int64 input, System.Int64 maxOutput)
+  System.Int64? Weigh(Jagveer.Platform.Runtime.Ai.AiUsage? usage)
+  System.String Id { get; init; }
+  System.String Name { get; init; }
+  new(System.String Id, System.String Name, System.Decimal UsageMultiplier, System.Decimal OutputMultiplier, System.Decimal CachedInputMultiplier, Jagveer.Platform.Runtime.Ai.AiThinkingLevel? ThinkingLevel, System.Boolean Default)
+sealed class Jagveer.Platform.Runtime.Ai.AiModelOption
+  Jagveer.Platform.Runtime.Ai.AiThinkingLevel? ThinkingLevel { get; set; }
+  System.Decimal? CachedInputMultiplier { get; set; }
+  System.Decimal? OutputMultiplier { get; set; }
+  System.Decimal? UsageMultiplier { get; set; }
+  System.String Id { get; set; }
+  System.String? Name { get; set; }
+  new()
+sealed class Jagveer.Platform.Runtime.Ai.AiModels
+  Jagveer.Platform.Runtime.Ai.AiModel Choose(System.String? id)
+  Jagveer.Platform.Runtime.Ai.AiModel Default { get; }
+  Jagveer.Platform.Runtime.Ai.AiModel Named(System.String id)
+  Jagveer.Platform.Runtime.Ai.AiModel? Find(System.String? id)
+  System.Boolean Enabled { get; }
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Ai.AiModel> Offered { get; }
+  new(Microsoft.Extensions.Options.IOptions<Jagveer.Platform.Runtime.Ai.AiOptions> options)
+sealed class Jagveer.Platform.Runtime.Ai.AiOptions
+  Jagveer.Platform.Runtime.Ai.AiProvider Provider { get; set; }
+  Jagveer.Platform.Runtime.Ai.AiThinkingLevel? ThinkingLevel { get; set; }
+  System.Boolean Enabled { get; }
+  System.Collections.Generic.List<Jagveer.Platform.Runtime.Ai.AiModelOption> Models { get; set; }
+  System.String Location { get; set; }
+  System.String? ApiKey { get; set; }
+  System.String? BaseUrl { get; set; }
+  System.String? Model { get; set; }
+  System.String? ProjectId { get; set; }
+  const System.String SectionName = "Ai"
+  new()
+enum Jagveer.Platform.Runtime.Ai.AiProvider : System.Int32
+  const Jagveer.Platform.Runtime.Ai.AiProvider Anthropic = 4
+  const Jagveer.Platform.Runtime.Ai.AiProvider Gemini = 1
+  const Jagveer.Platform.Runtime.Ai.AiProvider None = 0
+  const Jagveer.Platform.Runtime.Ai.AiProvider OpenAI = 3
+  const Jagveer.Platform.Runtime.Ai.AiProvider Vertex = 2
+sealed class Jagveer.Platform.Runtime.Ai.AiRefusedException : System.Net.Http.HttpRequestException
+  new(System.String message, System.Net.HttpStatusCode? status = null, System.Exception? inner = null)
+sealed class Jagveer.Platform.Runtime.Ai.AiRequest : System.IEquatable<Jagveer.Platform.Runtime.Ai.AiRequest>
+  Jagveer.Platform.Runtime.Ai.AiModel? Model { get; init; }
+  System.Boolean Repair { get; init; }
+  System.Int32 MaxOutput { get; init; }
+  System.String Instruction { get; init; }
+  System.String Name { get; init; }
+  System.String Prompt { get; init; }
+  System.Text.Json.JsonElement Schema { get; init; }
+  System.TimeSpan? Patience { get; init; }
+  new(System.String Instruction, System.String Prompt, System.String Name, System.Text.Json.JsonElement Schema, System.Int32 MaxOutput)
+static class Jagveer.Platform.Runtime.Ai.AiSetup
+  const System.String HttpClientName = "ai"
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddAi(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
+enum Jagveer.Platform.Runtime.Ai.AiThinkingLevel : System.Int32
+  const Jagveer.Platform.Runtime.Ai.AiThinkingLevel High = 3
+  const Jagveer.Platform.Runtime.Ai.AiThinkingLevel Low = 1
+  const Jagveer.Platform.Runtime.Ai.AiThinkingLevel Medium = 2
+  const Jagveer.Platform.Runtime.Ai.AiThinkingLevel Minimal = 0
+sealed class Jagveer.Platform.Runtime.Ai.AiUsage : System.IEquatable<Jagveer.Platform.Runtime.Ai.AiUsage>
+  System.Int64 CachedInput { get; init; }
+  System.Int64 Input { get; init; }
+  System.Int64 Output { get; init; }
+  new(System.Int64 Input, System.Int64 CachedInput, System.Int64 Output)
+  static Jagveer.Platform.Runtime.Ai.AiUsage op_Addition(Jagveer.Platform.Runtime.Ai.AiUsage a, Jagveer.Platform.Runtime.Ai.AiUsage b)
+  static Jagveer.Platform.Runtime.Ai.AiUsage? Read(Jagveer.Platform.Runtime.Ai.AiProvider provider, System.Text.Json.JsonElement answer)
+interface Jagveer.Platform.Runtime.Ai.IAiClient
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Ai.AiAnswer> AskAsync(Jagveer.Platform.Runtime.Ai.AiRequest request, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.Ai.IGoogleAccess
+  abstract System.Threading.Tasks.Task<System.String> GetTokenAsync(System.Threading.CancellationToken ct)
+sealed class Jagveer.Platform.Runtime.AppSecret : Microsoft.AspNetCore.DataProtection.IDataProtectionProvider
+  Microsoft.AspNetCore.DataProtection.IDataProtector CreateProtector(System.String purpose)
+  System.Boolean Verify(System.String purpose, System.String message, System.String? signature)
+  System.String Sign(System.String purpose, System.String message)
+  new(Microsoft.Extensions.Options.IOptions<Jagveer.Platform.Runtime.AppSecretOptions> options)
+sealed class Jagveer.Platform.Runtime.AppSecretOptions
+  System.String SigningSecret { get; init; }
+  System.String[] PreviousSigningSecrets { get; init; }
+  const System.String SectionName = "App"
+  new()
+static class Jagveer.Platform.Runtime.AppSecretSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddAppSecret(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
+sealed class Jagveer.Platform.Runtime.Channels.Channel
+  System.Boolean Enabled { get; }
+  System.DateTimeOffset ChangedAt { get; }
+  System.DateTimeOffset? LastFailedAt { get; }
+  System.DateTimeOffset? LastPostedAt { get; }
+  System.Guid Id { get; init; }
+  System.String AddressHint { get; }
+  System.String Format { get; }
+  System.String? LastError { get; }
+  System.String[] Events { get; }
+  new()
+  required System.Guid OwnerId { get; init; }
+sealed class Jagveer.Platform.Runtime.Channels.ChannelItem : System.IEquatable<Jagveer.Platform.Runtime.Channels.ChannelItem>
+  System.String Text { get; init; }
+  System.String? Detail { get; init; }
+  System.String? Url { get; init; }
+  new(System.String Text, System.String? Url = null, System.String? Detail = null)
+sealed class Jagveer.Platform.Runtime.Channels.ChannelMessage : System.IEquatable<Jagveer.Platform.Runtime.Channels.ChannelMessage>
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Channels.ChannelItem> Items { get; init; }
+  System.Object? Item { get; init; }
+  System.String Event { get; init; }
+  System.String Text { get; init; }
+  System.String? Detail { get; init; }
+  System.String? Place { get; init; }
+  System.String? Url { get; init; }
+  new(System.String Event, System.String Text)
+sealed class Jagveer.Platform.Runtime.Channels.ChannelOwner : System.IEquatable<Jagveer.Platform.Runtime.Channels.ChannelOwner>
+  System.Collections.Generic.IReadOnlyCollection<System.String> Events { get; init; }
+  System.Guid Id { get; init; }
+  System.String Name { get; init; }
+  new(System.Guid Id, System.String Name, System.Collections.Generic.IReadOnlyCollection<System.String> Events)
+static class Jagveer.Platform.Runtime.Channels.ChannelSetup
+  static Microsoft.AspNetCore.Routing.RouteGroupBuilder MapChannel<TAccess>(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder app, System.String route) where TAccess : class, Jagveer.Platform.Runtime.Channels.IChannelAccess
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddChannelWorker<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TContext : Microsoft.EntityFrameworkCore.DbContext
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddChannels<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TContext : Microsoft.EntityFrameworkCore.DbContext
+static class Jagveer.Platform.Runtime.Channels.ChannelTables
+  static Microsoft.EntityFrameworkCore.ModelBuilder AddChannelTables(this Microsoft.EntityFrameworkCore.ModelBuilder model)
+interface Jagveer.Platform.Runtime.Channels.IChannelAccess
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Channels.ChannelOwner> RequireAsync(Microsoft.AspNetCore.Http.HttpContext http, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.Channels.IChannels
+  abstract System.Threading.Tasks.Task PostAsync(System.Guid ownerId, Jagveer.Platform.Runtime.Channels.ChannelMessage message, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task RemoveAsync(System.Guid ownerId, System.Threading.CancellationToken ct)
+static class Jagveer.Platform.Runtime.ConfigEndpoint
+  static System.Void MapConfig(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints, System.String name, Jagveer.Platform.Contracts.InstanceConfiguration instance, System.Func<System.IServiceProvider, System.Object>? settings = null, System.String? shareTo = null)
+sealed class Jagveer.Platform.Runtime.Database.DatabaseOptions
+  Jagveer.Platform.Runtime.Database.MigrateMode Migrate { get; set; }
+  Npgsql.SslMode? SslMode { get; set; }
+  System.Int32 Port { get; set; }
+  System.Int32? MaxPoolSize { get; set; }
+  System.String ConnectionString { get; }
+  System.String? Host { get; set; }
+  System.String? Name { get; set; }
+  System.String? Password { get; set; }
+  System.String? Username { get; set; }
+  const System.String SectionName = "Database"
+  new()
+static class Jagveer.Platform.Runtime.Database.DatabaseSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDatabase<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration, System.Action<Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.NpgsqlDbContextOptionsBuilder>? postgres = null) where TContext : Microsoft.EntityFrameworkCore.DbContext
+  static System.Threading.Tasks.Task MigrateAtStartAsync(this Microsoft.AspNetCore.Builder.WebApplication app, System.Func<System.IServiceProvider, System.Threading.CancellationToken, System.Threading.Tasks.Task>? then = null)
+  static System.Threading.Tasks.Task<System.Boolean> MigrateOnlyAsync(this Microsoft.AspNetCore.Builder.WebApplicationBuilder builder, System.Func<System.IServiceProvider, System.Threading.CancellationToken, System.Threading.Tasks.Task>? then = null)
+sealed class Jagveer.Platform.Runtime.Database.ListOrder<T>
+  Jagveer.Platform.Runtime.Database.ListOrder<T?> ThenBy<TKey>(System.Linq.Expressions.Expression<System.Func<T?, TKey>> key) where TKey : System.IComparable<TKey>
+  Jagveer.Platform.Runtime.Database.ListOrder<T?> ThenByDescending<TKey>(System.Linq.Expressions.Expression<System.Func<T?, TKey>> key) where TKey : System.IComparable<TKey>
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.ListPage<T?>> PageAsync(System.Linq.IQueryable<T?> rows, System.String? cursor, System.Int32? limit, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.ListPage<TView?>> PageAsync<TView>(System.Linq.IQueryable<T?> rows, System.Linq.Expressions.Expression<System.Func<T?, TView?>> view, System.String? cursor, System.Int32? limit, System.Threading.CancellationToken ct)
+  static Jagveer.Platform.Runtime.Database.ListOrder<T?> By<TKey>(System.Linq.Expressions.Expression<System.Func<T?, TKey>> key) where TKey : System.IComparable<TKey>
+  static Jagveer.Platform.Runtime.Database.ListOrder<T?> ByDescending<TKey>(System.Linq.Expressions.Expression<System.Func<T?, TKey>> key) where TKey : System.IComparable<TKey>
+enum Jagveer.Platform.Runtime.Database.MigrateMode : System.Int32
+  const Jagveer.Platform.Runtime.Database.MigrateMode Only = 1
+  const Jagveer.Platform.Runtime.Database.MigrateMode Skip = 2
+  const Jagveer.Platform.Runtime.Database.MigrateMode Startup = 0
+sealed class Jagveer.Platform.Runtime.Downloads.DownloadMeter
+  System.DateTimeOffset NextMonth { get; }
+  System.Threading.Tasks.Task CountAsync(System.String workspaceId, System.Int32? limitMb, System.Boolean member, System.Int64 bytes, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Downloads.FilesUsage> UsageAsync(System.String workspaceId, System.Int64 storedBytes, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Boolean> TryCountAsync(System.String workspaceId, System.Int32? limitMb, System.Boolean member, System.Int64 bytes, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.String, System.Int64>> ReadAsync(System.Collections.Generic.IReadOnlyCollection<System.String> workspaceIds, System.Threading.CancellationToken ct)
+  const System.Int32 MemberFactor = 2
+  const System.String PlanLimit = "monthly_delivery_mb"
+  new(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopes, System.TimeProvider clock, Microsoft.Extensions.Logging.ILogger<Jagveer.Platform.Runtime.Downloads.DownloadMeter> logger)
+  static System.Int32? LimitOf(Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements plan)
+static class Jagveer.Platform.Runtime.Downloads.DownloadSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDownloads(this Microsoft.Extensions.DependencyInjection.IServiceCollection services)
+static class Jagveer.Platform.Runtime.Downloads.DownloadTables
+  static Microsoft.EntityFrameworkCore.ModelBuilder AddDownloadTable(this Microsoft.EntityFrameworkCore.ModelBuilder model)
+sealed class Jagveer.Platform.Runtime.Downloads.DownloadUsage
+  System.DateOnly Month { get; init; }
+  System.Int64 Bytes { get; set; }
+  new()
+  required System.String WorkspaceId { get; init; }
+sealed class Jagveer.Platform.Runtime.Downloads.FilesUsage : System.IEquatable<Jagveer.Platform.Runtime.Downloads.FilesUsage>
+  System.DateTimeOffset DownloadsResetAt { get; init; }
+  System.Int64 DownloadedBytes { get; init; }
+  System.Int64 StoredBytes { get; init; }
+  new(System.Int64 StoredBytes, System.Int64 DownloadedBytes, System.DateTimeOffset DownloadsResetAt)
+sealed class Jagveer.Platform.Runtime.Email.Digest : System.IEquatable<Jagveer.Platform.Runtime.Email.Digest>
+  Jagveer.Platform.Contracts.Accounts.EmailAction? Action { get; init; }
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.EmailItem> Items { get; init; }
+  System.String Subject { get; init; }
+  System.String? Intro { get; init; }
+  new(System.String Subject)
+static class Jagveer.Platform.Runtime.Email.DigestSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDigests<TContext, TWriter>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TContext : Microsoft.EntityFrameworkCore.DbContext where TWriter : class, Jagveer.Platform.Runtime.Email.IDigestWriter
+sealed class Jagveer.Platform.Runtime.Email.DigestWindow : System.IEquatable<Jagveer.Platform.Runtime.Email.DigestWindow>
+  Jagveer.Platform.Contracts.Accounts.DigestPeriod Period { get; init; }
+  System.DateTimeOffset From { get; init; }
+  System.DateTimeOffset To { get; init; }
+  new(Jagveer.Platform.Contracts.Accounts.DigestPeriod Period, System.DateTimeOffset From, System.DateTimeOffset To)
+interface Jagveer.Platform.Runtime.Email.IDigestWriter
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Email.Digest?> WriteAsync(System.String sub, Jagveer.Platform.Runtime.Email.DigestWindow window, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.Email.IUnseenNotifications
+  abstract System.Threading.Tasks.Task SetMailedAsync(System.String sub, System.DateTimeOffset to, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Notifications.NotificationItem>> ReadAsync(System.String sub, System.DateTimeOffset from, System.DateTimeOffset to, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Email.NotificationReader>> PeopleAsync(System.DateTimeOffset from, System.DateTimeOffset to, System.Threading.CancellationToken ct)
+static class Jagveer.Platform.Runtime.Email.NotificationEmailSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddNotificationEmails<TNotifications>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TNotifications : class, Jagveer.Platform.Runtime.Email.IUnseenNotifications
+sealed class Jagveer.Platform.Runtime.Email.NotificationReader : System.IEquatable<Jagveer.Platform.Runtime.Email.NotificationReader>
+  System.DateTimeOffset LatestAt { get; init; }
+  System.DateTimeOffset? MailedAt { get; init; }
+  System.DateTimeOffset? SeenAt { get; init; }
+  System.String Sub { get; init; }
+  new(System.String Sub, System.DateTimeOffset LatestAt, System.DateTimeOffset? SeenAt, System.DateTimeOffset? MailedAt)
+sealed class Jagveer.Platform.Runtime.EventStream : Microsoft.AspNetCore.Http.IResult
+  System.Threading.Tasks.Task ExecuteAsync(Microsoft.AspNetCore.Http.HttpContext context)
+  new(System.Collections.Generic.IAsyncEnumerable<Jagveer.Platform.Runtime.StreamEvent> events)
+sealed class Jagveer.Platform.Runtime.Feeds.Feed : System.IEquatable<Jagveer.Platform.Runtime.Feeds.Feed>
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Feeds.FeedItem> Items { get; init; }
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Feeds.WithdrawnFeedItem> Withdrawn { get; init; }
+  System.String Description { get; init; }
+  System.String Title { get; init; }
+  const System.String MediaTypes = "application/rss\u002Bxml, application/atom\u002Bxml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.1"
+  new(System.String Title, System.String Description, System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Feeds.FeedItem> Items, System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Feeds.WithdrawnFeedItem> Withdrawn)
+  static Jagveer.Platform.Runtime.Feeds.Feed Read(System.String xml, System.Uri? address = null)
+sealed class Jagveer.Platform.Runtime.Feeds.FeedItem : System.IEquatable<Jagveer.Platform.Runtime.Feeds.FeedItem>
+  System.DateTimeOffset? PublishedAt { get; init; }
+  System.DateTimeOffset? UpdatedAt { get; init; }
+  System.String Id { get; init; }
+  System.String Summary { get; init; }
+  System.String Title { get; init; }
+  System.Uri? Url { get; init; }
+  System.Xml.Linq.XElement Element { get; init; }
+  new(System.String Id, System.String Title, System.Uri? Url, System.DateTimeOffset? PublishedAt, System.DateTimeOffset? UpdatedAt, System.String Summary, System.Xml.Linq.XElement Element)
+sealed class Jagveer.Platform.Runtime.Feeds.WithdrawnFeedItem : System.IEquatable<Jagveer.Platform.Runtime.Feeds.WithdrawnFeedItem>
+  System.DateTimeOffset At { get; init; }
+  System.String Id { get; init; }
+  new(System.String Id, System.DateTimeOffset At)
+static class Jagveer.Platform.Runtime.Handlers.HandlerSetup
+  static FluentValidation.IRuleBuilderOptions<T?, TProperty?> WithProblem<T, TProperty>(this FluentValidation.IRuleBuilderOptions<T?, TProperty?> rule, System.Func<Jagveer.Platform.Contracts.Problems.ProblemException> problem)
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddHandlers(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Reflection.Assembly assembly, System.Action<Microsoft.Extensions.DependencyInjection.MediatRServiceConfiguration>? configure = null)
+sealed class Jagveer.Platform.Runtime.Hosting.FailedTries
+  System.Void Failed(System.String step, System.Exception reason)
+  System.Void Worked(System.String step)
+  new(System.TimeProvider clock, Microsoft.Extensions.Logging.ILogger logger)
+static class Jagveer.Platform.Runtime.Hosting.HostingSetup
+  static Microsoft.AspNetCore.Builder.IApplicationBuilder UseHosting(this Microsoft.AspNetCore.Builder.WebApplication app)
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddHosting<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration) where TContext : Microsoft.EntityFrameworkCore.DbContext
+  static System.Void MapHealth(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints)
+static class Jagveer.Platform.Runtime.Hosting.LogEvents
+  static readonly Microsoft.Extensions.Logging.EventId CorrectByHand
+  static readonly Microsoft.Extensions.Logging.EventId DownloadsNearLimit
+sealed class Jagveer.Platform.Runtime.Hosting.ProxyOptions
+  System.Collections.Generic.List<System.String>? KnownNetworks { get; set; }
+  System.Int32 ForwardLimit { get; set; }
+  const System.String SectionName = "ForwardedHeaders"
+  new()
+static class Jagveer.Platform.Runtime.InstanceConfigurationReader
+  static Jagveer.Platform.Contracts.InstanceConfiguration ReadAccounts(Microsoft.Extensions.Configuration.IConfiguration config)
+  static Jagveer.Platform.Contracts.InstanceConfiguration ReadProduct(Microsoft.Extensions.Configuration.IConfiguration config, System.String productId, params System.String[] featureKeys)
+static class Jagveer.Platform.Runtime.InstanceFeatures
+  static System.Boolean Enabled(this Jagveer.Platform.Contracts.InstanceConfiguration snapshot, System.String feature)
+  static TBuilder RequireInstanceFeature<TBuilder>(this TBuilder endpoint, System.String feature) where TBuilder : Microsoft.AspNetCore.Builder.IEndpointConventionBuilder
+static class Jagveer.Platform.Runtime.InstanceNames
+  static System.Boolean IsValid(System.String id, System.String productId)
+  static System.String Read(Microsoft.Extensions.Configuration.IConfiguration configuration, System.String productId)
+sealed class Jagveer.Platform.Runtime.Keys.ApiKey
+  System.DateTimeOffset? LastUsedAt { get; init; }
+  new()
+  required System.DateTimeOffset CreatedAt { get; init; }
+  required System.DateTimeOffset ExpiresAt { get; init; }
+  required System.Guid Id { get; init; }
+  required System.String Hash { get; init; }
+  required System.String Name { get; init; }
+  required System.String Prefix { get; init; }
+  required System.String Subject { get; init; }
+  required System.String WorkspaceId { get; init; }
+  required System.String[] Scopes { get; init; }
+static class Jagveer.Platform.Runtime.Keys.ApiKeySetup
+  static Microsoft.AspNetCore.Authentication.AuthenticationBuilder AddApiKeys<TRules>(this Microsoft.AspNetCore.Authentication.AuthenticationBuilder builder, System.String prefix, params System.String[] scopes) where TRules : class, Jagveer.Platform.Runtime.Keys.IApiKeyRules
+  static Microsoft.AspNetCore.Routing.RouteGroupBuilder MapApiKeys(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder app)
+sealed class Jagveer.Platform.Runtime.Keys.ApiKeyView : System.IEquatable<Jagveer.Platform.Runtime.Keys.ApiKeyView>
+  System.Boolean Available { get; init; }
+  System.Boolean Mine { get; init; }
+  System.Collections.Generic.IReadOnlyList<System.String> Scopes { get; init; }
+  System.DateTimeOffset CreatedAt { get; init; }
+  System.DateTimeOffset ExpiresAt { get; init; }
+  System.DateTimeOffset? LastUsedAt { get; init; }
+  System.Guid Id { get; init; }
+  System.String Name { get; init; }
+  System.String Prefix { get; init; }
+  System.String? Owner { get; init; }
+  new(System.Guid Id, System.String Name, System.String Prefix, System.Collections.Generic.IReadOnlyList<System.String> Scopes, System.DateTimeOffset CreatedAt, System.DateTimeOffset ExpiresAt, System.DateTimeOffset? LastUsedAt, System.String? Owner, System.Boolean Mine)
+sealed class Jagveer.Platform.Runtime.Keys.ApiKeys
+  System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Keys.ApiKey?> FindAsync(System.Guid id, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.Keys.IApiKeyRules
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Keys.KeyPermit?> FindAsync(System.String sub, System.String workspace, System.Boolean making, System.Threading.CancellationToken ct)
+  virtual System.Threading.Tasks.Task LogAsync(Jagveer.Platform.Runtime.Keys.ApiKey key, System.Boolean revoked, System.String by, System.Threading.CancellationToken ct)
+  virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> ReadNamesAsync(System.Collections.Generic.IReadOnlyCollection<System.String> subs, System.Threading.CancellationToken ct)
+sealed class Jagveer.Platform.Runtime.Keys.KeyPermit : System.IEquatable<Jagveer.Platform.Runtime.Keys.KeyPermit>
+  System.Boolean ManagesAll { get; init; }
+  System.Collections.Generic.IReadOnlyCollection<System.String> Scopes { get; init; }
+  System.String WorkspaceId { get; init; }
+  new(System.String WorkspaceId, System.Collections.Generic.IReadOnlyCollection<System.String> Scopes, System.Boolean ManagesAll)
+sealed class Jagveer.Platform.Runtime.Keys.MadeApiKey : System.IEquatable<Jagveer.Platform.Runtime.Keys.MadeApiKey>
+  Jagveer.Platform.Runtime.Keys.ApiKeyView Key { get; init; }
+  System.String Secret { get; init; }
+  new(System.String Secret, Jagveer.Platform.Runtime.Keys.ApiKeyView Key)
+sealed class Jagveer.Platform.Runtime.Keys.NewApiKey : System.IEquatable<Jagveer.Platform.Runtime.Keys.NewApiKey>
+  System.Collections.Generic.IReadOnlyList<System.String>? Scopes { get; init; }
+  System.Int32? ExpiresInDays { get; init; }
+  System.String? Name { get; init; }
+  new(System.String? Name, System.Collections.Generic.IReadOnlyList<System.String>? Scopes, System.Int32? ExpiresInDays)
+sealed class Jagveer.Platform.Runtime.Outbound.OutboundException : System.Exception
+  System.Boolean MayWorkLater { get; }
+  new(System.String message, System.Boolean mayWorkLater = false, System.Exception? inner = null)
+sealed class Jagveer.Platform.Runtime.Outbound.OutboundHttp
+  System.String? Check(System.String? url)
+  System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Outbound.OutboundResponse> SendAsync(Jagveer.Platform.Runtime.Outbound.OutboundRequest request, System.Threading.CancellationToken ct)
+  const System.String ClientName = "outbound"
+  new(System.Net.Http.IHttpClientFactory clients, Microsoft.Extensions.Options.IOptions<Jagveer.Platform.Runtime.Outbound.OutboundOptions> options)
+sealed class Jagveer.Platform.Runtime.Outbound.OutboundOptions
+  System.Collections.Generic.List<System.String>? AllowedHosts { get; set; }
+  const System.String SectionName = "Outbound"
+  new()
+sealed class Jagveer.Platform.Runtime.Outbound.OutboundRequest : System.IEquatable<Jagveer.Platform.Runtime.Outbound.OutboundRequest>
+  System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<System.String, System.String>> Headers { get; init; }
+  System.Func<System.Uri, System.Boolean>? MayVisit { get; init; }
+  System.Int32 MaxBytes { get; init; }
+  System.Net.Http.HttpContent? Content { get; init; }
+  System.Net.Http.HttpMethod? Method { get; init; }
+  System.String Url { get; init; }
+  System.TimeSpan Timeout { get; init; }
+  new(System.String Url, System.Net.Http.HttpMethod? Method = null)
+sealed class Jagveer.Platform.Runtime.Outbound.OutboundResponse : System.IEquatable<Jagveer.Platform.Runtime.Outbound.OutboundResponse>
+  System.Boolean IsSuccess { get; }
+  System.Byte[] Body { get; init; }
+  System.Net.Http.Headers.HttpContentHeaders ContentHeaders { get; init; }
+  System.Net.Http.Headers.HttpResponseHeaders Headers { get; init; }
+  System.Net.HttpStatusCode Status { get; init; }
+  System.String Text { get; }
+  System.TimeSpan? RetryAfter { get; }
+  System.Uri Url { get; init; }
+  new(System.Net.HttpStatusCode Status, System.Uri Url, System.Byte[] Body, System.Net.Http.Headers.HttpResponseHeaders Headers, System.Net.Http.Headers.HttpContentHeaders ContentHeaders)
+static class Jagveer.Platform.Runtime.Outbound.OutboundSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddOutbound(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.ConnectAgainException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.String? account)
+interface Jagveer.Platform.Runtime.OutsideAccounts.IOutsideAccounts
+  abstract System.Threading.Tasks.Task RemoveAsync(System.Guid accountId, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Runtime.OutsideAccounts.OutsideAccount> ConnectAsync(Jagveer.Platform.Runtime.OutsideAccounts.NewOutsideAccount account, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Runtime.OutsideAccounts.OutsideToken> RenewAsync(Jagveer.Platform.Runtime.OutsideAccounts.OutsideToken refused, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Runtime.OutsideAccounts.OutsideToken> TokenAsync(System.Guid accountId, System.Threading.CancellationToken ct)
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.NewOutsideAccount : System.IEquatable<Jagveer.Platform.Runtime.OutsideAccounts.NewOutsideAccount>
+  Jagveer.Platform.Runtime.OutsideAccounts.OAuthTokens? Tokens { get; init; }
+  Jagveer.Platform.Runtime.OutsideAccounts.OutsideProfile Profile { get; init; }
+  System.DateTimeOffset? KeyExpiresAt { get; init; }
+  System.Guid ConnectedBy { get; init; }
+  System.Guid OwnerId { get; init; }
+  System.Guid? Replaces { get; init; }
+  System.String Provider { get; init; }
+  System.String? Key { get; init; }
+  new(System.Guid OwnerId, System.String Provider, Jagveer.Platform.Runtime.OutsideAccounts.OutsideProfile Profile, System.Guid ConnectedBy)
+abstract class Jagveer.Platform.Runtime.OutsideAccounts.OAuthProvider
+  System.Boolean Configured { get; }
+  System.String Id { get; }
+  System.String Name { get; }
+  abstract System.Threading.Tasks.Task<Jagveer.Platform.Runtime.OutsideAccounts.OutsideProfile> DescribeAsync(Jagveer.Platform.Runtime.OutsideAccounts.OAuthTokens tokens, System.Threading.CancellationToken ct)
+  virtual System.String SignInUrl(System.String callback, Jagveer.Platform.Runtime.OutsideAccounts.SignInTicket ticket)
+  virtual System.Threading.Tasks.Task RevokeAsync(Jagveer.Platform.Runtime.OutsideAccounts.OAuthTokens tokens, System.Threading.CancellationToken ct)
+  virtual System.Threading.Tasks.Task<Jagveer.Platform.Runtime.OutsideAccounts.OAuthTokens> ExchangeAsync(System.String code, System.String callback, System.String verifier, System.Threading.CancellationToken ct)
+  virtual System.Threading.Tasks.Task<Jagveer.Platform.Runtime.OutsideAccounts.OAuthTokens> RefreshAsync(System.String refreshToken, System.Threading.CancellationToken ct)
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.OAuthRefusedException : System.Exception
+  System.Boolean Ended { get; }
+  new(System.String message, System.Boolean ended = false)
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.OAuthTokens : System.IEquatable<Jagveer.Platform.Runtime.OutsideAccounts.OAuthTokens>
+  System.DateTimeOffset? ExpiresAt { get; init; }
+  System.String AccessToken { get; init; }
+  System.String? RefreshToken { get; init; }
+  System.String? Scopes { get; init; }
+  new(System.String AccessToken, System.String? RefreshToken = null, System.DateTimeOffset? ExpiresAt = null, System.String? Scopes = null)
+  virtual System.String ToString()
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.OutsideAccount
+  System.Boolean SignedIn { get; }
+  System.Boolean Works(System.DateTimeOffset now)
+  System.DateTimeOffset ConnectedAt { get; }
+  System.DateTimeOffset? ExpiresAt { get; }
+  System.DateTimeOffset? RefusedAt { get; set; }
+  System.Guid ConnectedBy { get; }
+  System.Guid Id { get; init; }
+  System.String ExternalId { get; }
+  System.String Name { get; }
+  System.String? Details { get; }
+  System.String? Scopes { get; }
+  new()
+  required System.Guid OwnerId { get; init; }
+  required System.String Provider { get; init; }
+static class Jagveer.Platform.Runtime.OutsideAccounts.OutsideAccountSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddOAuthProvider<TProvider>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TProvider : Jagveer.Platform.Runtime.OutsideAccounts.OAuthProvider
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddOutsideAccounts<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TContext : Microsoft.EntityFrameworkCore.DbContext
+static class Jagveer.Platform.Runtime.OutsideAccounts.OutsideAccountTable
+  static Microsoft.EntityFrameworkCore.ModelBuilder AddOutsideAccountTable(this Microsoft.EntityFrameworkCore.ModelBuilder model)
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.OutsideProfile : System.IEquatable<Jagveer.Platform.Runtime.OutsideAccounts.OutsideProfile>
+  System.String Id { get; init; }
+  System.String Name { get; init; }
+  System.String? Details { get; init; }
+  new(System.String Id, System.String Name, System.String? Details = null)
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.OutsideSignIn
+  Jagveer.Platform.Runtime.OutsideAccounts.SignInReturn<T?>? Return<T>(Microsoft.AspNetCore.Http.HttpContext context, System.String provider, System.String callback)
+  Jagveer.Platform.Runtime.OutsideAccounts.SignInTicket Start<T>(Microsoft.AspNetCore.Http.HttpContext context, System.String provider, System.String callback, T? purpose)
+  new(Jagveer.Platform.Runtime.AppSecret secret, System.TimeProvider clock)
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.OutsideToken : System.IEquatable<Jagveer.Platform.Runtime.OutsideAccounts.OutsideToken>
+  System.Guid AccountId { get; init; }
+  System.String Value { get; init; }
+  new(System.Guid AccountId, System.String Value)
+  virtual System.String ToString()
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.SignInReturn<T> : System.IEquatable<Jagveer.Platform.Runtime.OutsideAccounts.SignInReturn<T>>
+  System.String Verifier { get; init; }
+  System.String? Code { get; init; }
+  T? Purpose { get; init; }
+  new(T? Purpose, System.String? Code, System.String Verifier)
+sealed class Jagveer.Platform.Runtime.OutsideAccounts.SignInTicket : System.IEquatable<Jagveer.Platform.Runtime.OutsideAccounts.SignInTicket>
+  System.String State { get; init; }
+  System.String Verifier { get; init; }
+  new(System.String State, System.String Verifier)
+sealed class Jagveer.Platform.Runtime.Problems.ProblemOptions
+  Jagveer.Platform.Runtime.Problems.ProblemOptions Map<TException>(System.Func<TException, Jagveer.Platform.Contracts.Problems.ProblemException> problem) where TException : System.Exception
+  new()
+static class Jagveer.Platform.Runtime.Problems.ProblemSetup
+  static Microsoft.AspNetCore.Builder.IApplicationBuilder UseProblems(this Microsoft.AspNetCore.Builder.IApplicationBuilder app)
+  static Microsoft.AspNetCore.Http.IResult ToResult(this Jagveer.Platform.Contracts.Problems.ProblemException problem, Jagveer.Platform.Runtime.Accounts.AccountLinks? links = null)
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddProblems(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<Jagveer.Platform.Runtime.Problems.ProblemOptions>? configure = null)
+sealed class Jagveer.Platform.Runtime.Profiles.GetProfileQuery : MediatR.IBaseRequest, MediatR.IRequest<Jagveer.Platform.Runtime.Profiles.ProfilePage>, System.IEquatable<Jagveer.Platform.Runtime.Profiles.GetProfileQuery>
+  System.String Handle { get; init; }
+  System.String? ViewerId { get; init; }
+  new(System.String? ViewerId, System.String Handle)
+interface Jagveer.Platform.Runtime.Profiles.IPublicProfiles
+  System.Linq.IQueryable<Jagveer.Platform.Runtime.Profiles.TeamMember> Members { get; }
+  System.Linq.IQueryable<System.String> Ids { get; }
+  virtual System.Linq.IQueryable<System.String>? SeenBy(System.String viewerId)
+sealed class Jagveer.Platform.Runtime.Profiles.ListFollowsQuery : MediatR.IBaseRequest, MediatR.IRequest<Jagveer.Platform.Runtime.Profiles.ProfileList>, System.IEquatable<Jagveer.Platform.Runtime.Profiles.ListFollowsQuery>
+  System.Boolean Followers { get; init; }
+  System.Int32 Limit { get; init; }
+  System.String Handle { get; init; }
+  System.String? Cursor { get; init; }
+  System.String? ViewerId { get; init; }
+  const System.Int32 MaxLimit = 100
+  new(System.String? ViewerId, System.String Handle, System.Boolean Followers, System.String? Cursor, System.Int32 Limit = 50)
+sealed class Jagveer.Platform.Runtime.Profiles.OwnProfile : System.IEquatable<Jagveer.Platform.Runtime.Profiles.OwnProfile>
+  Jagveer.Platform.Runtime.Profiles.ProfileSummary? Profile { get; init; }
+  System.Boolean NeedsHandle { get; init; }
+  new(System.Boolean NeedsHandle, Jagveer.Platform.Runtime.Profiles.ProfileSummary? Profile)
+sealed class Jagveer.Platform.Runtime.Profiles.Profile
+  System.Boolean Hidden { get; }
+  System.Collections.Generic.List<System.String> Links { get; }
+  System.Collections.Generic.List<System.String> OldHandles { get; }
+  System.String? Bio { get; }
+  System.String? Handle { get; }
+  System.String? Name { get; }
+  System.String? Picture { get; }
+  System.String? Sub { get; }
+  System.String? TeamId { get; }
+  new()
+  required System.String Id { get; init; }
+  required System.String Kind { get; init; }
+  static Jagveer.Platform.Runtime.Profiles.Profile From(Jagveer.Platform.Contracts.Accounts.ProfileCard card)
+sealed class Jagveer.Platform.Runtime.Profiles.ProfileDirectory
+  System.Linq.IQueryable<Jagveer.Platform.Runtime.Profiles.Profile> KnownTo(System.String? viewerId, System.String? onlyTeam = null)
+  System.Linq.IQueryable<Jagveer.Platform.Runtime.Profiles.Profile> PagesFor(System.String? viewerId, System.String? onlyTeam = null)
+  System.Linq.IQueryable<Jagveer.Platform.Runtime.Profiles.Profile> VisibleTo(System.String? viewerId, System.String? onlyTeam = null)
+  System.Threading.Tasks.Task KnowAsync(System.Collections.Generic.IEnumerable<System.String> profileIds, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task RequirePublicAsync(System.String profileId, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Profiles.Profile?> FindAsync(System.Linq.IQueryable<Jagveer.Platform.Runtime.Profiles.Profile> among, System.String handle, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.String?> FindIdAsync(System.String? sub, System.Threading.CancellationToken ct)
+sealed class Jagveer.Platform.Runtime.Profiles.ProfileList : System.IEquatable<Jagveer.Platform.Runtime.Profiles.ProfileList>
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Profiles.ProfileSummary> Items { get; init; }
+  System.String? NextCursor { get; init; }
+  new(System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Profiles.ProfileSummary> Items, System.String? NextCursor)
+sealed class Jagveer.Platform.Runtime.Profiles.ProfilePage : System.IEquatable<Jagveer.Platform.Runtime.Profiles.ProfilePage>
+  Jagveer.Platform.Runtime.Profiles.ProfileSummary? Team { get; init; }
+  System.Boolean Hidden { get; init; }
+  System.Boolean YouFollow { get; init; }
+  System.Collections.Generic.IReadOnlyList<System.String> Links { get; init; }
+  System.Int32 Followers { get; init; }
+  System.Int32 Following { get; init; }
+  System.String Id { get; init; }
+  System.String Kind { get; init; }
+  System.String? Bio { get; init; }
+  System.String? EditUrl { get; init; }
+  System.String? Handle { get; init; }
+  System.String? Name { get; init; }
+  System.String? Picture { get; init; }
+  new(System.String Id, System.String Kind, System.String? Handle, System.String? Name, System.String? Picture, System.String? Bio, System.Collections.Generic.IReadOnlyList<System.String> Links, Jagveer.Platform.Runtime.Profiles.ProfileSummary? Team, System.Int32 Followers, System.Int32 Following, System.Boolean YouFollow, System.Boolean Hidden, System.String? EditUrl)
+sealed class Jagveer.Platform.Runtime.Profiles.ProfileRelation
+  System.Boolean MadeHere { get; set; }
+  System.DateTimeOffset Since { get; set; }
+  new()
+  required System.String Kind { get; init; }
+  required System.String SourceId { get; init; }
+  required System.String TargetId { get; init; }
+static class Jagveer.Platform.Runtime.Profiles.ProfileSetup
+  static Microsoft.AspNetCore.Routing.RouteGroupBuilder MapProfiles(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder app)
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddProfiles<TContent>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TContent : class, Jagveer.Platform.Runtime.Profiles.IPublicProfiles
+sealed class Jagveer.Platform.Runtime.Profiles.ProfileSummary : System.IEquatable<Jagveer.Platform.Runtime.Profiles.ProfileSummary>
+  System.String Id { get; init; }
+  System.String Kind { get; init; }
+  System.String? Handle { get; init; }
+  System.String? Name { get; init; }
+  System.String? Picture { get; init; }
+  new(System.String Id, System.String Kind, System.String? Handle, System.String? Name, System.String? Picture)
+static class Jagveer.Platform.Runtime.Profiles.ProfileTables
+  static Microsoft.EntityFrameworkCore.ModelBuilder AddProfileTables(this Microsoft.EntityFrameworkCore.ModelBuilder model)
+sealed class Jagveer.Platform.Runtime.Profiles.SetBlockCommand : MediatR.IBaseRequest, MediatR.IRequest, System.IEquatable<Jagveer.Platform.Runtime.Profiles.SetBlockCommand>
+  System.Boolean On { get; init; }
+  System.String Handle { get; init; }
+  System.String ProfileId { get; init; }
+  new(System.String ProfileId, System.String Handle, System.Boolean On)
+sealed class Jagveer.Platform.Runtime.Profiles.SetFollowCommand : MediatR.IBaseRequest, MediatR.IRequest, System.IEquatable<Jagveer.Platform.Runtime.Profiles.SetFollowCommand>
+  System.Boolean On { get; init; }
+  System.String Handle { get; init; }
+  System.String ProfileId { get; init; }
+  new(System.String ProfileId, System.String Handle, System.Boolean On)
+sealed class Jagveer.Platform.Runtime.Profiles.TeamMember
+  new()
+  required System.String ProfileId { get; init; }
+  required System.String TeamId { get; init; }
+interface Jagveer.Platform.Runtime.Push.IPush
+  System.Linq.IQueryable<System.String> People { get; }
+  abstract System.Threading.Tasks.Task PostAsync(System.String sub, Jagveer.Platform.Contracts.Notifications.NotificationItem item, System.Threading.CancellationToken ct)
+static class Jagveer.Platform.Runtime.Push.PushSetup
+  static Microsoft.AspNetCore.Routing.RouteGroupBuilder MapPush(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder app)
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddPush<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TContext : Microsoft.EntityFrameworkCore.DbContext
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddPushWorker<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TContext : Microsoft.EntityFrameworkCore.DbContext
+static class Jagveer.Platform.Runtime.Push.PushTables
+  static Microsoft.EntityFrameworkCore.ModelBuilder AddPushTables(this Microsoft.EntityFrameworkCore.ModelBuilder model)
+sealed class Jagveer.Platform.Runtime.RateLimits.RateLimitOptions
+  System.Int32 Address { get; set; }
+  System.Int32 Agent { get; set; }
+  System.Int32 Sensitive { get; set; }
+  const System.String SectionName = "RateLimits"
+  new()
+static class Jagveer.Platform.Runtime.RateLimits.RateLimitSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddRateLimits(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
+  static TBuilder Limit<TBuilder>(this TBuilder endpoint, System.String name, System.Func<Microsoft.AspNetCore.Http.HttpContext, System.Threading.RateLimiting.RateLimitPartition<System.String>> partition) where TBuilder : Microsoft.AspNetCore.Builder.IEndpointConventionBuilder
+  static TBuilder Limit<TBuilder>(this TBuilder endpoint, System.String name, System.Int32 perMinute, System.Int32? atOnce = null) where TBuilder : Microsoft.AspNetCore.Builder.IEndpointConventionBuilder
+  static TBuilder LimitSensitive<TBuilder>(this TBuilder endpoint) where TBuilder : Microsoft.AspNetCore.Builder.IEndpointConventionBuilder
+static class Jagveer.Platform.Runtime.Reports.ReportSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddReports<TContent>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TContent : class, Jagveer.Platform.Runtime.Accounts.IReportableContent
+  static System.Void MapReports(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder app)
+sealed class Jagveer.Platform.Runtime.Settings.GetSettingsQuery : MediatR.IBaseRequest, MediatR.IRequest<System.Collections.Generic.IReadOnlyDictionary<System.String, System.Text.Json.JsonElement>>, System.IEquatable<Jagveer.Platform.Runtime.Settings.GetSettingsQuery>
+  System.String Sub { get; init; }
+  new(System.String Sub)
+sealed class Jagveer.Platform.Runtime.Settings.SetSettingCommand : MediatR.IBaseRequest, MediatR.IRequest, System.IEquatable<Jagveer.Platform.Runtime.Settings.SetSettingCommand>
+  System.String Key { get; init; }
+  System.String Sub { get; init; }
+  System.Text.Json.JsonElement Value { get; init; }
+  new(System.String Sub, System.String Key, System.Text.Json.JsonElement Value)
+static class Jagveer.Platform.Runtime.Settings.SettingsSetup
+  static Microsoft.AspNetCore.Routing.IEndpointRouteBuilder MapSettings(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder app)
+static class Jagveer.Platform.Runtime.SignIn.Agents
+  static System.Boolean HasScope(this System.Security.Claims.ClaimsPrincipal user, System.String scope)
+  static System.Boolean IsConnection(this System.Security.Claims.ClaimsPrincipal user)
+  static System.Boolean IsKey(this System.Security.Claims.ClaimsPrincipal user)
+  static System.Security.Claims.ClaimsPrincipal ForKey(System.String scheme, System.String? sub, System.String keyId, System.Collections.Generic.IEnumerable<System.String> scopes, System.Collections.Generic.IEnumerable<System.Security.Claims.Claim> claims)
+  static System.String? AgentId(this System.Security.Claims.ClaimsPrincipal user)
+  static System.String? AgentName(this System.Security.Claims.ClaimsPrincipal user)
+  static System.String? AgentWorkspaceId(this System.Security.Claims.ClaimsPrincipal user)
+  static TBuilder AllowKeys<TBuilder>(this TBuilder endpoint, System.String scope) where TBuilder : Microsoft.AspNetCore.Builder.IEndpointConventionBuilder
+  static TBuilder ForAgents<TBuilder>(this TBuilder endpoint) where TBuilder : Microsoft.AspNetCore.Builder.IEndpointConventionBuilder
+static class Jagveer.Platform.Runtime.SignIn.BearerChallenge
+  static System.String? TokenOf(Microsoft.AspNetCore.Http.HttpRequest request)
+  static System.Void Write(Microsoft.AspNetCore.Http.HttpContext context)
+static class Jagveer.Platform.Runtime.SignIn.ConnectionAdmission
+  static System.Void Require(this Jagveer.Platform.Runtime.Workspaces.ClaimedWorkspace now, System.String app, System.String role, System.Int64 revision, Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements plan)
+static class Jagveer.Platform.Runtime.SignIn.ConnectionEndpoints
+  static Microsoft.AspNetCore.Routing.IEndpointRouteBuilder MapConnections(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints)
+sealed class Jagveer.Platform.Runtime.SignIn.ConnectionSettings : System.IEquatable<Jagveer.Platform.Runtime.SignIn.ConnectionSettings>
+  System.Boolean Enabled { get; init; }
+  System.Collections.Generic.IReadOnlyList<System.String> Permissions { get; init; }
+  System.String Name { get; init; }
+  System.String PublicUrl { get; init; }
+  System.String Url { get; }
+  new(System.Boolean Enabled, System.String Name, System.Collections.Generic.IReadOnlyList<System.String> Permissions, System.String PublicUrl)
+interface Jagveer.Platform.Runtime.SignIn.IConnectionAdmission
+  abstract System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<System.Security.Claims.Claim>?> AdmitAsync(Jagveer.Platform.Contracts.Accounts.Connection connection, Jagveer.Platform.Runtime.Workspaces.ClaimedWorkspace workspace, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.SignIn.ISignInStore
+  abstract System.Threading.Tasks.Task SaveAsync(Jagveer.Platform.Runtime.SignIn.SignedInPerson person, Jagveer.Platform.Runtime.SignIn.SignedInWorkspaces? workspaces, System.Threading.CancellationToken ct)
+  abstract System.Threading.Tasks.Task SaveWorkspacesAsync(System.String sub, Jagveer.Platform.Runtime.SignIn.SignedInWorkspaces workspaces, System.Threading.CancellationToken ct)
+sealed class Jagveer.Platform.Runtime.SignIn.KnownWorkspaces
+  new(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopes, System.TimeProvider clock, Microsoft.Extensions.Logging.ILogger<Jagveer.Platform.Runtime.SignIn.KnownWorkspaces> logger)
+static class Jagveer.Platform.Runtime.SignIn.SecretTokens
+  static System.Boolean IsWellFormed(System.String? value, System.String prefix)
+  static System.String Create(System.String prefix)
+  static System.String Hash(System.String value)
+sealed class Jagveer.Platform.Runtime.SignIn.SignInOptions
+  Jagveer.Platform.Runtime.SignIn.SignInOptions UseKeys(System.String prefix, System.String scheme)
+  new()
+static class Jagveer.Platform.Runtime.SignIn.SignInSetup
+  static Microsoft.AspNetCore.Authentication.AuthenticationBuilder AddConnections<TAdmission>(this Microsoft.AspNetCore.Authentication.AuthenticationBuilder builder, System.String name, System.Boolean enabled, params System.String[] permissions) where TAdmission : class, Jagveer.Platform.Runtime.SignIn.IConnectionAdmission
+  static Microsoft.AspNetCore.Authentication.AuthenticationBuilder AddSignIn(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<Jagveer.Platform.Runtime.SignIn.SignInOptions>? configure = null)
+  static Microsoft.AspNetCore.Builder.IApplicationBuilder UseAccounts(this Microsoft.AspNetCore.Builder.IApplicationBuilder app)
+sealed class Jagveer.Platform.Runtime.SignIn.SignedInPerson : System.IEquatable<Jagveer.Platform.Runtime.SignIn.SignedInPerson>
+  System.Boolean EmailVerified { get; init; }
+  System.String Sub { get; init; }
+  System.String? Email { get; init; }
+  System.String? Name { get; init; }
+  System.String? Picture { get; init; }
+  new(System.String Sub, System.String? Name, System.String? Email, System.Boolean EmailVerified, System.String? Picture)
+sealed class Jagveer.Platform.Runtime.SignIn.SignedInWorkspaces : System.IEquatable<Jagveer.Platform.Runtime.SignIn.SignedInWorkspaces>
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Workspaces.ClaimedWorkspace> Entries { get; init; }
+  System.DateTimeOffset IssuedAt { get; init; }
+  System.String Hash { get; init; }
+  new(System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Workspaces.ClaimedWorkspace> Entries, System.String Hash, System.DateTimeOffset IssuedAt)
+sealed class Jagveer.Platform.Runtime.SignIn.WorkspaceRefresh
+  System.Threading.Tasks.Task RefreshAsync(System.String sub, System.Threading.CancellationToken ct)
+  new(Jagveer.Platform.Accounts.Client.WorkspaceClient accounts, Jagveer.Platform.Runtime.Accounts.AppInstance app, Microsoft.Extensions.Caching.Memory.IMemoryCache cache, System.TimeProvider time, Jagveer.Platform.Runtime.SignIn.KnownWorkspaces? known = null, Jagveer.Platform.Runtime.SignIn.ISignInStore? store = null)
+sealed class Jagveer.Platform.Runtime.Storage.GcsStorageOptions
+  System.String? Bucket { get; set; }
+  new()
+interface Jagveer.Platform.Runtime.Storage.IObjectStore
+  abstract System.Threading.Tasks.Task DeleteAsync(System.String key, System.Threading.CancellationToken cancellationToken)
+  abstract System.Threading.Tasks.Task DeletePrefixAsync(System.String prefix, System.Threading.CancellationToken cancellationToken)
+  abstract System.Threading.Tasks.Task PutAsync(System.String key, System.IO.Stream content, System.String contentType, System.Threading.CancellationToken cancellationToken)
+  abstract System.Threading.Tasks.Task<System.IO.Stream> OpenReadAsync(System.String key, System.Threading.CancellationToken cancellationToken)
+sealed class Jagveer.Platform.Runtime.Storage.S3StorageOptions
+  System.Boolean ForcePathStyle { get; set; }
+  System.String? AccessKeyId { get; set; }
+  System.String? Bucket { get; set; }
+  System.String? Region { get; set; }
+  System.String? SecretAccessKey { get; set; }
+  System.String? ServiceUrl { get; set; }
+  new()
+sealed class Jagveer.Platform.Runtime.Storage.StorageOptions
+  Jagveer.Platform.Runtime.Storage.GcsStorageOptions Gcs { get; set; }
+  Jagveer.Platform.Runtime.Storage.S3StorageOptions S3 { get; set; }
+  Jagveer.Platform.Runtime.Storage.StorageProvider Provider { get; set; }
+  System.Boolean UsesObjects { get; }
+  System.Int64 MaxFileBytes { get; set; }
+  const System.Int64 DefaultMaxFileBytes = 10485760
+  const System.Int64 LargestMaxFileBytes = 104857600
+  const System.String SectionName = "Storage"
+  new()
+enum Jagveer.Platform.Runtime.Storage.StorageProvider : System.Int32
+  const Jagveer.Platform.Runtime.Storage.StorageProvider Database = 0
+  const Jagveer.Platform.Runtime.Storage.StorageProvider Gcs = 2
+  const Jagveer.Platform.Runtime.Storage.StorageProvider S3 = 1
+static class Jagveer.Platform.Runtime.Storage.StorageSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddStorage(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
+sealed class Jagveer.Platform.Runtime.Storage.StorageUnavailableException : Jagveer.Platform.Contracts.Problems.ProblemException
+  new(System.String detail)
+sealed class Jagveer.Platform.Runtime.StreamEvent : System.IEquatable<Jagveer.Platform.Runtime.StreamEvent>
+  System.Object Data { get; init; }
+  System.String Name { get; init; }
+  new(System.String Name, System.Object Data)
+static class Jagveer.Platform.Runtime.Tools.ServerInfo
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddServerInfo(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.String name, Jagveer.Platform.Contracts.InstanceConfiguration instance)
+static class Jagveer.Platform.Runtime.Tools.ToolSchema
+  const System.String Draft = "https://json-schema.org/draft/2020-12/schema"
+  static Jagveer.Platform.Runtime.Tools.ToolSchema+Property Opt(System.String name, System.Text.Json.Nodes.JsonObject schema)
+  static Jagveer.Platform.Runtime.Tools.ToolSchema+Property Req(System.String name, System.Text.Json.Nodes.JsonObject schema)
+  static System.Collections.Generic.IReadOnlySet<System.String> FindUnchecked(System.Text.Json.JsonElement schema)
+  static System.String? FindError(System.Text.Json.JsonElement value, System.Text.Json.JsonElement schema)
+  static System.Text.Json.JsonElement Root(System.Text.Json.Nodes.JsonObject schema)
+  static System.Text.Json.Nodes.JsonObject AnyObj(System.String? description = null)
+  static System.Text.Json.Nodes.JsonObject Bool(System.String? description = null)
+  static System.Text.Json.Nodes.JsonObject Count(System.String? description = null)
+  static System.Text.Json.Nodes.JsonObject Id(System.String? description = null)
+  static System.Text.Json.Nodes.JsonObject Int(System.Int32 minimum, System.Int32 maximum, System.String? description = null)
+  static System.Text.Json.Nodes.JsonObject List(System.Text.Json.Nodes.JsonObject items, System.Int32? maxItems = null, System.String? description = null, System.Int32? minItems = null)
+  static System.Text.Json.Nodes.JsonObject Num(System.String? description = null)
+  static System.Text.Json.Nodes.JsonObject Obj(System.String? description, params Jagveer.Platform.Runtime.Tools.ToolSchema+Property[] properties)
+  static System.Text.Json.Nodes.JsonObject Obj(params Jagveer.Platform.Runtime.Tools.ToolSchema+Property[] properties)
+  static System.Text.Json.Nodes.JsonObject OneOf(System.Collections.Generic.IEnumerable<System.String> values, System.String? description = null)
+  static System.Text.Json.Nodes.JsonObject OrNull(System.Text.Json.Nodes.JsonObject schema)
+  static System.Text.Json.Nodes.JsonObject Str(System.String? description = null, System.Int32? maxLength = null, System.Int32? minLength = null)
+  static System.Text.Json.Nodes.JsonObject Timestamp(System.String? description = null)
+sealed class Jagveer.Platform.Runtime.Tools.ToolSchema+Property : System.IEquatable<Jagveer.Platform.Runtime.Tools.ToolSchema+Property>
+  System.Boolean Required { get; init; }
+  System.String Name { get; init; }
+  System.Text.Json.Nodes.JsonObject Schema { get; init; }
+  new(System.String Name, System.Text.Json.Nodes.JsonObject Schema, System.Boolean Required)
+sealed class Jagveer.Platform.Runtime.Workspaces.ClaimedWorkspace : System.IEquatable<Jagveer.Platform.Runtime.Workspaces.ClaimedWorkspace>
+  Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements Entitlements { get; init; }
+  System.Int64 Revision { get; init; }
+  System.String Id { get; init; }
+  System.String Kind { get; init; }
+  System.String Name { get; init; }
+  System.String Role { get; init; }
+  System.String Slug { get; init; }
+  new(System.String Id, System.String Slug, System.String Name, System.String Kind, System.String Role, System.Int64 Revision, Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements Entitlements)
+sealed class Jagveer.Platform.Runtime.Workspaces.WorkspaceClaimResult : System.IEquatable<Jagveer.Platform.Runtime.Workspaces.WorkspaceClaimResult>
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Workspaces.ClaimedWorkspace>? Entries { get; init; }
+  System.String? Error { get; init; }
+  new(System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Runtime.Workspaces.ClaimedWorkspace>? Entries, System.String? Error)
+static class Jagveer.Platform.Runtime.Workspaces.WorkspaceClaims
+  const System.Int32 MaxExternalIdLength = 64
+  const System.Int32 MaxNameLength = 100
+  const System.Int32 MaxWorkspaces = 50
+  const System.String ClaimType = "workspaces"
+  static Jagveer.Platform.Runtime.Workspaces.WorkspaceClaimResult Parse(System.String rawJson, System.String instance)
+  static Jagveer.Platform.Runtime.Workspaces.WorkspaceClaimResult Parse(System.Text.Json.JsonElement workspace, System.String instance)
+  static System.String Hash(System.String rawJson)
+  static System.String Serialize(System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.WorkspaceClaim> entries)
+sealed class Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements : System.IEquatable<Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements>
+  Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements At(System.DateTimeOffset now)
+  System.Boolean Allows(Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements other)
+  System.Boolean HasFeature(System.String feature)
+  System.Boolean Included { get; }
+  System.Collections.Generic.IReadOnlyDictionary<System.String, System.Int32?> Limits { get; init; }
+  System.Collections.Generic.IReadOnlySet<System.String> Features { get; init; }
+  System.DateTimeOffset? ValidUntil { get; init; }
+  System.Int32? Limit(System.String limit)
+  System.String Tier { get; init; }
+  System.String? Serialize()
+  System.Void RequireBelowLimit(System.String limit, System.Int32 count, System.String? detail = null)
+  System.Void RequireFeature(System.String feature, System.String? detail = null)
+  System.Void RequireIncluded()
+  new(System.String Tier, System.Collections.Generic.IReadOnlySet<System.String> Features, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Int32?> Limits, System.DateTimeOffset? ValidUntil = null)
+  static Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements NotIncluded { get; }
+  static Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements Read(System.String? stored, System.DateTimeOffset now)

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a1628"/>
+      <stop offset="100%" stop-color="#071018"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="6" fill="url(#bg)"/>
+  <!-- Leaf -->
+  <path d="M16,5 C21,9 24,14 24,19 C24,23 20,25 16,25 C12,25 8,23 8,19 C8,14 11,9 16,5 Z" fill="#00d4aa"/>
+  <!-- Midrib -->
+  <line x1="16" y1="9" x2="16" y2="25" stroke="#065f46" stroke-width="0.7" stroke-linecap="round"/>
+  <!-- Stem -->
+  <path d="M16,23 C16,25 15,27.5 14.5,28.5" stroke="#00d4aa" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Side veins -->
+  <path d="M16,13 L20,11.5" stroke="#065f46" stroke-width="0.4" stroke-linecap="round"/>
+  <path d="M16,13 L12,11.5" stroke="#065f46" stroke-width="0.4" stroke-linecap="round"/>
+  <path d="M16,17 L21,15" stroke="#065f46" stroke-width="0.4" stroke-linecap="round"/>
+  <path d="M16,17 L11,15" stroke="#065f46" stroke-width="0.4" stroke-linecap="round"/>
+  <path d="M16,21 L21,19.5" stroke="#065f46" stroke-width="0.4" stroke-linecap="round"/>
+  <path d="M16,21 L11,19.5" stroke="#065f46" stroke-width="0.4" stroke-linecap="round"/>
+</svg>

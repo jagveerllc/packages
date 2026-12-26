@@ -1,0 +1,3124 @@
+@jagveerllc/design
+. -> ./tokens.css
+./controls.css -> ./controls.css
+./fonts.css -> ./fonts.css
+./instance.css -> ./instance.css
+./tailwind.css -> ./tailwind.css
+./tokens.css -> ./tokens.css
+./tokens.json -> ./tokens.json
+--jv-canvas: #080b11
+--jv-control-gap: 0.5rem
+--jv-control-height: 2.25rem
+--jv-danger: #dc2626
+--jv-danger-fg: #f87171
+--jv-data-1: #338ced
+--jv-data-2: #e76624
+--jv-data-3: #00a888
+--jv-data-4: #d28e05
+--jv-data-5: #e24d8b
+--jv-data-6: #0aac23
+--jv-fg: #e6ebf2
+--jv-fg-2: #a9b4c4
+--jv-fg-3: #91a0b5
+--jv-fg-4: #8492a6
+--jv-focus-offset: 2px
+--jv-focus-width: 2px
+--jv-font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif
+--jv-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace
+--jv-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
+--jv-info: #3b82f6
+--jv-info-fg: #60a5fa
+--jv-line: rgb(148 163 184 / 0.14)
+--jv-line-strong: rgb(148 163 184 / 0.28)
+--jv-link-offset: 0.2em
+--jv-radius-control: 0.5rem
+--jv-radius-panel: 0.75rem
+--jv-shadow-pop: 0 18px 50px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.02)
+--jv-success: #10b981
+--jv-success-fg: #4ade80
+--jv-surface: #0d1219
+--jv-surface-2: #131a24
+--jv-surface-3: #19212d
+--jv-transition: 150ms
+--jv-warning: #f59e0b
+--jv-warning-fg: #fbbf24
+
+@jagveerllc/platform
+export {};
+
+@jagveerllc/platform/accounts
+import * as i0 from "@angular/core";
+import { OnDestroy } from "@angular/core";
+import { Workspace, Workspaces } from "@jagveerllc/platform/shell";
+import { AuthService } from "@jagveerllc/platform/auth";
+export interface ApiKeyPermission {
+    id: string;
+    label: string;
+    description: string;
+    disabled?: boolean;
+}
+export interface ApiKey {
+    id: string;
+    name: string;
+    prefix: string;
+    scopes: readonly string[];
+    createdAt: string;
+    expiresAt: string;
+    lastUsedAt: string | null;
+    owner?: string | null;
+    mine: boolean;
+    available?: boolean;
+}
+export interface ApiKeyDraft {
+    name: string;
+    scopes: string[];
+    expiresInDays: number;
+}
+export interface ApiKeySource {
+    list: () => Promise<readonly ApiKey[]>;
+    create: (draft: ApiKeyDraft) => Promise<string>;
+    revoke: (id: string) => Promise<unknown>;
+}
+export declare class ApiKeysComponent implements OnDestroy {
+    readonly source: import("@angular/core").InputSignal<ApiKeySource>;
+    readonly holder: import("@angular/core").InputSignal<string>;
+    readonly permissions: import("@angular/core").InputSignal<readonly ApiKeyPermission[]>;
+    readonly description: import("@angular/core").InputSignal<string | undefined>;
+    readonly disabledReason: import("@angular/core").InputSignal<string | undefined>;
+    readonly example: import("@angular/core").InputSignal<string>;
+    readonly maxDays: import("@angular/core").InputSignal<number>;
+    readonly defaultDays: import("@angular/core").InputSignal<number>;
+    protected readonly enabled: boolean;
+    protected readonly inDays: {
+        readonly style: "unit";
+        readonly unit: "day";
+        readonly unitDisplay: "long";
+    };
+    protected readonly words: {
+        create: string;
+        replace: string;
+        key: string;
+    };
+    protected readonly keys: import("@angular/core").WritableSignal<readonly ApiKey[] | null>;
+    protected readonly listError: import("@angular/core").WritableSignal<string>;
+    protected readonly actionError: import("@angular/core").WritableSignal<string>;
+    protected readonly message: import("@angular/core").WritableSignal<string>;
+    protected readonly busy: import("@angular/core").WritableSignal<boolean>;
+    protected readonly creating: import("@angular/core").WritableSignal<boolean>;
+    protected readonly revoking: import("@angular/core").WritableSignal<ApiKey | null>;
+    protected readonly replacing: import("@angular/core").WritableSignal<ApiKey | null>;
+    protected readonly name: import("@angular/core").WritableSignal<string>;
+    protected readonly selection: import("@angular/core").WritableSignal<readonly string[]>;
+    protected readonly expiry: import("@angular/core").WritableSignal<string>;
+    protected readonly customDays: import("@angular/core").WritableSignal<string>;
+    protected readonly secret: import("@angular/core").WritableSignal<string>;
+    protected readonly options: import("@angular/core").Signal<number[]>;
+    protected readonly mcp: string;
+    protected readonly api: import("@angular/core").Signal<string>;
+    constructor();
+    ngOnDestroy(): void;
+    protected load(): Promise<void>;
+    protected labels(key: ApiKey): string;
+    protected replaceLabel(key: ApiKey): string;
+    protected revokeLabel(key: ApiKey): string;
+    protected revokeTitle(key: ApiKey): string;
+    protected isExpired(key: ApiKey): boolean;
+    protected start(replaced?: ApiKey | null): void;
+    protected toggle(permission: ApiKeyPermission): void;
+    protected askRevoke(key: ApiKey): void;
+    protected close(): void;
+    protected create(): Promise<void>;
+    protected revoke(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ApiKeysComponent, "app-api-keys", never, {
+        "source": {
+            "alias": "source";
+            "required": true;
+            "isSignal": true;
+        };
+        "holder": {
+            "alias": "holder";
+            "required": true;
+            "isSignal": true;
+        };
+        "permissions": {
+            "alias": "permissions";
+            "required": true;
+            "isSignal": true;
+        };
+        "description": {
+            "alias": "description";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabledReason": {
+            "alias": "disabledReason";
+            "required": false;
+            "isSignal": true;
+        };
+        "example": {
+            "alias": "example";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxDays": {
+            "alias": "maxDays";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultDays": {
+            "alias": "defaultDays";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "[keyContext]",
+        "[keyHelp]"
+    ], true, never>;
+}
+export declare class ApiKeysPage {
+    readonly permissions: import("@angular/core").InputSignal<readonly ApiKeyPermission[]>;
+    readonly example: import("@angular/core").InputSignal<string>;
+    readonly feature: import("@angular/core").InputSignal<string | undefined>;
+    readonly description: import("@angular/core").InputSignal<string | undefined>;
+    protected readonly workspaces: Workspaces<any>;
+    protected readonly connect: boolean;
+    protected readonly slug: import("@angular/core").Signal<any>;
+    protected readonly source: import("@angular/core").Signal<ApiKeySource | null>;
+    protected readonly disabledReason: import("@angular/core").Signal<string | undefined>;
+    protected label(workspace: Workspace): string;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ApiKeysPage, "app-api-keys-page", never, {
+        "permissions": {
+            "alias": "permissions";
+            "required": true;
+            "isSignal": true;
+        };
+        "example": {
+            "alias": "example";
+            "required": true;
+            "isSignal": true;
+        };
+        "feature": {
+            "alias": "feature";
+            "required": false;
+            "isSignal": true;
+        };
+        "description": {
+            "alias": "description";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "*"
+    ], true, never>;
+}
+export declare class HiddenNotice {
+    protected readonly workspaces: Workspaces<any>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<HiddenNotice, "app-hidden-notice", never, {}, {}, never, [
+        "*"
+    ], true, never>;
+}
+export declare class ReportButton {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly label: import("@angular/core").InputSignal<string | undefined>;
+    readonly kind: import("@angular/core").InputSignal<string>;
+    readonly itemId: import("@angular/core").InputSignal<string>;
+    readonly buttonClass: import("@angular/core").InputSignal<string>;
+    protected readonly reporting: import("@angular/core").WritableSignal<boolean>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ReportButton, "app-report-button", never, {
+        "heading": {
+            "alias": "heading";
+            "required": true;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "label";
+            "required": false;
+            "isSignal": true;
+        };
+        "kind": {
+            "alias": "kind";
+            "required": true;
+            "isSignal": true;
+        };
+        "itemId": {
+            "alias": "itemId";
+            "required": true;
+            "isSignal": true;
+        };
+        "buttonClass": {
+            "alias": "buttonClass";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class ReportDialogComponent {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly kind: import("@angular/core").InputSignal<string>;
+    readonly itemId: import("@angular/core").InputSignal<string>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    protected readonly auth: AuthService;
+    protected readonly categories: readonly (readonly [
+        value: string,
+        label: string
+    ])[];
+    protected readonly category: import("@angular/core").WritableSignal<string>;
+    protected readonly reason: import("@angular/core").WritableSignal<string>;
+    protected readonly busy: import("@angular/core").WritableSignal<boolean>;
+    protected readonly error: import("@angular/core").WritableSignal<string>;
+    protected send(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ReportDialogComponent, "app-report-dialog", never, {
+        "heading": {
+            "alias": "heading";
+            "required": true;
+            "isSignal": true;
+        };
+        "kind": {
+            "alias": "kind";
+            "required": true;
+            "isSignal": true;
+        };
+        "itemId": {
+            "alias": "itemId";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {
+        "closed": "closed";
+    }, never, never, true, never>;
+}
+
+@jagveerllc/platform/assistant
+import * as i0 from "@angular/core";
+import { OnInit, TemplateRef } from "@angular/core";
+import { Params } from "@angular/router";
+import { ToastLink } from "@jagveerllc/platform/ui";
+import { PagedList } from "@jagveerllc/platform/lists";
+export interface AssistantStep {
+    label: string;
+    state?: 'running' | 'done' | 'failed';
+}
+export interface AssistantSource {
+    label: string;
+    link?: string | readonly unknown[];
+    queryParams?: Params;
+    href?: string;
+    quote?: string | null;
+    unverified?: boolean;
+}
+export interface AssistantTurn {
+    id: string | number;
+    question: string;
+    state: 'running' | 'done' | 'stopped' | 'failed';
+    steps?: readonly AssistantStep[];
+    answer?: string | null;
+    allowedLinks?: readonly string[];
+    sources?: readonly AssistantSource[];
+    error?: string | null;
+    links?: readonly ToastLink[];
+}
+export declare class TurnDetails<T extends AssistantTurn> {
+    readonly turns: import("@angular/core").InputSignal<readonly T[]>;
+    readonly template: TemplateRef<{
+        $implicit: T;
+        last: boolean;
+    }>;
+    static ngTemplateContextGuard<T extends AssistantTurn>(_: TurnDetails<T>, context: unknown): context is {
+        $implicit: T;
+        last: boolean;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<TurnDetails<any>, "ng-template[appTurnDetails]", never, {
+        "turns": {
+            "alias": "appTurnDetails";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class Assistant {
+    readonly turns: import("@angular/core").InputSignal<readonly AssistantTurn[]>;
+    readonly maxLength: import("@angular/core").InputSignal<number>;
+    readonly draft: import("@angular/core").ModelSignal<string>;
+    readonly suggestions: import("@angular/core").InputSignal<readonly string[]>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly canAsk: import("@angular/core").InputSignal<boolean>;
+    protected readonly words: {
+        conversation: string;
+        suggestions: string;
+        message: string;
+        hint: string;
+        left: (count: number) => string;
+        send: string;
+        stop: string;
+        restart: string;
+        retry: string;
+        steps: (count: number) => string;
+        step: {
+            running: string;
+            done: string;
+            failed: string;
+        };
+        working: string;
+        ready: string;
+        stopped: string;
+        failed: string;
+        sources: string;
+        unverified: string;
+    };
+    readonly ask: import("@angular/core").OutputEmitterRef<string>;
+    readonly stop: import("@angular/core").OutputEmitterRef<void>;
+    readonly retry: import("@angular/core").OutputEmitterRef<AssistantTurn>;
+    readonly restart: import("@angular/core").OutputEmitterRef<void>;
+    protected readonly id: string;
+    protected readonly details: import("@angular/core").Signal<TurnDetails<AssistantTurn> | undefined>;
+    protected readonly running: import("@angular/core").Signal<boolean>;
+    protected readonly left: import("@angular/core").Signal<number>;
+    protected readonly status: import("@angular/core").Signal<string>;
+    constructor();
+    focus(): void;
+    protected send(): void;
+    protected suggest(suggestion: string): void;
+    protected onEnter(event: Event): void;
+    protected onScroll(): void;
+    protected stateOf(step: AssistantStep, turn: AssistantTurn): 'running' | 'done' | 'failed';
+    static ɵcmp: i0.ɵɵComponentDeclaration<Assistant, "app-assistant", never, {
+        "turns": {
+            "alias": "turns";
+            "required": true;
+            "isSignal": true;
+        };
+        "maxLength": {
+            "alias": "maxLength";
+            "required": true;
+            "isSignal": true;
+        };
+        "draft": {
+            "alias": "draft";
+            "required": false;
+            "isSignal": true;
+        };
+        "suggestions": {
+            "alias": "suggestions";
+            "required": false;
+            "isSignal": true;
+        };
+        "placeholder": {
+            "alias": "placeholder";
+            "required": false;
+            "isSignal": true;
+        };
+        "canAsk": {
+            "alias": "canAsk";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "draft": "draftChange";
+        "ask": "ask";
+        "stop": "stop";
+        "retry": "retry";
+        "restart": "restart";
+    }, [
+        "details"
+    ], [
+        "[assistantIntro]",
+        "[assistantContext]",
+        "[assistantTools]"
+    ], true, never>;
+}
+export interface AssistantConversation {
+    readonly id: string;
+    readonly title: string;
+    readonly updatedAt: string;
+}
+export declare class Conversations<T extends AssistantConversation> implements OnInit {
+    readonly list: import("@angular/core").InputSignal<PagedList<T>>;
+    readonly active: import("@angular/core").InputSignal<string | null>;
+    readonly remove: import("@angular/core").InputSignal<((id: string) => Promise<unknown>) | undefined>;
+    readonly started: import("@angular/core").OutputEmitterRef<void>;
+    readonly opened: import("@angular/core").OutputEmitterRef<string>;
+    readonly removed: import("@angular/core").OutputEmitterRef<string>;
+    protected readonly words: {
+        title: string;
+        start: string;
+        loading: string;
+        empty: string;
+        older: string;
+        remove: (title: string) => string;
+        removeTitle: string;
+        removeText: (title: string) => string;
+        removeConfirm: string;
+        removed: string;
+    };
+    protected readonly removing: import("@angular/core").WritableSignal<T | null>;
+    protected readonly busy: import("@angular/core").WritableSignal<boolean>;
+    protected readonly failed: import("@angular/core").WritableSignal<string | null>;
+    protected readonly bin = "M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0";
+    ngOnInit(): void;
+    protected confirmed({ id }: T): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<Conversations<any>, "app-conversations", never, {
+        "list": {
+            "alias": "list";
+            "required": true;
+            "isSignal": true;
+        };
+        "active": {
+            "alias": "active";
+            "required": false;
+            "isSignal": true;
+        };
+        "remove": {
+            "alias": "remove";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "started": "started";
+        "opened": "opened";
+        "removed": "removed";
+    }, never, never, true, never>;
+}
+
+@jagveerllc/platform/auth
+import * as i0 from "@angular/core";
+import { InjectionToken, OnInit, Signal } from "@angular/core";
+import { HttpInterceptorFn } from "@angular/common/http";
+import { CanActivateChildFn, CanActivateFn, CanMatchFn, UrlTree } from "@angular/router";
+export declare class AuthCallbackPage implements OnInit {
+    protected readonly destination: string;
+    protected readonly link: {
+        queryParams: {
+            returnUrl: string;
+        };
+        fragment?: undefined;
+    } | {
+        queryParams: {
+            returnUrl: string;
+        };
+        fragment: string;
+    };
+    protected readonly error: import("@angular/core").WritableSignal<string | null>;
+    protected readonly redirecting: import("@angular/core").WritableSignal<boolean>;
+    ngOnInit(): Promise<void>;
+    protected retry(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<AuthCallbackPage, "app-auth-callback-page", never, {}, {}, never, never, true, never>;
+}
+export declare const authErrorInterceptor: HttpInterceptorFn;
+export interface AuthUser {
+    sub: string;
+    name: string | null;
+    email: string | null;
+    picture: string | null;
+}
+export interface AuthProvider {
+    readonly user: Signal<AuthUser | null>;
+    readonly loading: Signal<boolean>;
+    readonly isAuthenticated: Signal<boolean>;
+    init(): Promise<void>;
+    login(returnUrl: string, options?: LoginOptions): Promise<void>;
+    logout(options?: LogoutOptions): Promise<void>;
+    getAccessToken(): Promise<string | null>;
+    refreshToken(): Promise<boolean>;
+    tokenReplaced(token: string): Promise<boolean>;
+}
+export interface LoginOptions {
+    reauthenticate?: boolean;
+}
+export interface LogoutOptions {
+    endSession?: boolean;
+    returnUrl?: string;
+    redirectTo?: string;
+}
+export declare const AUTH_PROVIDER: InjectionToken<AuthProvider>;
+export declare const authTokenInterceptor: HttpInterceptorFn;
+export declare class AuthService {
+    readonly user: import("@angular/core").Signal<import("@jagveerllc/platform/auth").AuthUser | null>;
+    readonly loading: import("@angular/core").Signal<boolean>;
+    readonly isAuthenticated: import("@angular/core").Signal<boolean>;
+    readonly displayName: import("@angular/core").Signal<string>;
+    readonly avatarUrl: import("@angular/core").Signal<string | null>;
+    readonly email: import("@angular/core").Signal<string | null>;
+    readonly userId: import("@angular/core").Signal<string | null>;
+    readonly signingOut: import("@angular/core").Signal<boolean>;
+    init(): Promise<void>;
+    login(returnUrl?: string, ...options: [
+        LoginOptions?
+    ]): Promise<void>;
+    beforeSignOut(task: () => Promise<unknown>): void;
+    logout(options?: LogoutOptions): Promise<void>;
+    sessionRejected(token: string | null, returnUrl?: string): Promise<void>;
+    getAccessToken(): Promise<string | null>;
+    refreshToken(): Promise<boolean>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface DeviceDraft<T> {
+    value: T;
+    savedAt: Date;
+}
+export declare const DRAFT_DAYS = 7;
+export declare class DeviceDrafts {
+    constructor();
+    read<T>(name: string): DeviceDraft<T> | null;
+    write(name: string, value: unknown): void;
+    remove(name: string): void;
+    clear(): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare const SIGN_IN_PATH = "/signin";
+export declare const authGuard: CanActivateFn & CanActivateChildFn;
+export declare function signInRedirect(returnUrl?: string): Promise<UrlTree | null>;
+export declare const noAuthGuard: CanActivateFn;
+export declare const signedInMatch: CanMatchFn;
+type OidcClientModule = typeof import('oidc-client-ts');
+export declare const OIDC_CLIENT: InjectionToken<() => Promise<OidcClientModule>>;
+export declare const OIDC_CALLBACK_PATH = "/auth/callback";
+export declare const RENEWAL_LOCK = "oidc-renewal";
+export declare const RENEWAL_BACKOFF_MS: number[];
+export declare class OidcAuthProvider implements AuthProvider {
+    pendingSignInDestination(): string;
+    readonly user: import("@angular/core").Signal<AuthUser | null>;
+    readonly loading: import("@angular/core").WritableSignal<boolean>;
+    readonly isAuthenticated: import("@angular/core").Signal<boolean>;
+    init(): Promise<void>;
+    login(returnUrl: string, options?: LoginOptions): Promise<void>;
+    completeSignIn(url?: string): Promise<string>;
+    logout(options?: LogoutOptions): Promise<void>;
+    getAccessToken(): Promise<string | null>;
+    refreshToken(): Promise<boolean>;
+    tokenReplaced(token: string): Promise<boolean>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare function safeReturnUrl(url: string | null | undefined): string;
+export declare function signInReturnUrl(url: string | null | undefined, fragment?: string | null): string;
+export declare function targetsHostApi(url: string): boolean;
+export {};
+
+@jagveerllc/platform/bug-reports
+import * as i0 from "@angular/core";
+import { OnInit } from "@angular/core";
+export declare function recordBrowserLog(window: Window & typeof globalThis): void;
+export interface BugReportPage {
+    path: string;
+    log: string;
+    screenshot: Promise<string | null>;
+}
+export declare class BugReports {
+    readonly possible: import("@angular/core").Signal<boolean>;
+    readonly page: import("@angular/core").Signal<BugReportPage | null>;
+    start(): void;
+    close(): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BugReportDialog implements OnInit {
+    readonly page: import("@angular/core").InputSignal<BugReportPage>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    protected readonly words: {
+        heading: string;
+        detail: string;
+        noLog: string;
+    };
+    protected readonly text: import("@angular/core").WritableSignal<string>;
+    protected readonly withScreenshot: import("@angular/core").WritableSignal<boolean>;
+    protected readonly withLog: import("@angular/core").WritableSignal<boolean>;
+    protected readonly screenshot: import("@angular/core").WritableSignal<string | null | undefined>;
+    protected readonly busy: import("@angular/core").WritableSignal<boolean>;
+    protected readonly error: import("@angular/core").WritableSignal<string>;
+    ngOnInit(): void;
+    protected send(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BugReportDialog, "app-bug-report", never, {
+        "page": {
+            "alias": "page";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {
+        "closed": "closed";
+    }, never, never, true, never>;
+}
+export declare const bugReportLabel: () => string;
+
+@jagveerllc/platform/channels
+import * as i0 from "@angular/core";
+import { OnInit } from "@angular/core";
+export interface ChannelEvent {
+    readonly id: string;
+    readonly label: string;
+    readonly hint?: string;
+    readonly off?: boolean;
+}
+export type ChannelFormat = 'slack' | 'teams' | 'signed';
+interface Channel {
+    readonly format: ChannelFormat;
+    readonly addressHint: string;
+    readonly events: readonly string[];
+    readonly enabled: boolean;
+    readonly secret: string | null;
+    readonly lastPostedAt: string | null;
+    readonly lastFailedAt: string | null;
+    readonly lastError: string | null;
+}
+export declare class ChannelCard implements OnInit {
+    readonly path: import("@angular/core").InputSignal<string>;
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly events: import("@angular/core").InputSignal<readonly ChannelEvent[]>;
+    readonly formats: import("@angular/core").InputSignal<readonly ChannelFormat[]>;
+    protected readonly id: string;
+    protected readonly words: {
+        loadFailed: string;
+        format: string;
+        slack: string;
+        teams: string;
+        signed: string;
+        address: string;
+        slackHelp: string;
+        teamsHelp: string;
+        signedHelp: string;
+        saved: (hint: string) => string;
+        events: string;
+        enabled: string;
+        connect: string;
+        save: string;
+        connected: string;
+        changed: string;
+        test: string;
+        testWorked: string;
+        secret: string;
+        secretHint: string;
+        secretLost: string;
+        renew: string;
+        renewTitle: string;
+        renewMessage: string;
+        renewed: string;
+        lastPosted: string;
+        neverPosted: string;
+        failed: string;
+        remove: string;
+        removeTitle: string;
+        removeMessage: string;
+        removed: string;
+    };
+    protected readonly examples: Record<ChannelFormat, string>;
+    protected readonly loading: import("@angular/core").WritableSignal<boolean>;
+    protected readonly error: import("@angular/core").WritableSignal<string>;
+    protected readonly busy: import("@angular/core").WritableSignal<boolean>;
+    protected readonly channel: import("@angular/core").WritableSignal<Channel | null>;
+    protected readonly format: import("@angular/core").WritableSignal<ChannelFormat>;
+    protected readonly chosen: import("@angular/core").WritableSignal<readonly string[]>;
+    protected readonly enabled: import("@angular/core").WritableSignal<boolean>;
+    protected readonly refused: import("@angular/core").WritableSignal<string>;
+    protected readonly kept: import("@angular/core").Signal<boolean>;
+    protected readonly help: import("@angular/core").Signal<string>;
+    ngOnInit(): void;
+    protected load(): void;
+    protected choose(id: string, on: boolean): void;
+    protected typed(): void;
+    protected save(): void;
+    protected test(): void;
+    protected renew(): Promise<void>;
+    protected remove(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ChannelCard, "app-channel-card", never, {
+        "path": {
+            "alias": "path";
+            "required": true;
+            "isSignal": true;
+        };
+        "heading": {
+            "alias": "heading";
+            "required": true;
+            "isSignal": true;
+        };
+        "events": {
+            "alias": "events";
+            "required": true;
+            "isSignal": true;
+        };
+        "formats": {
+            "alias": "formats";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "*"
+    ], true, never>;
+}
+export {};
+
+@jagveerllc/platform/charts
+import * as i0 from "@angular/core";
+export interface ChartSeries {
+    readonly name: string;
+    readonly color?: 1 | 2 | 3 | 4 | 5 | 6;
+    readonly aside?: boolean;
+}
+export interface ChartColumn {
+    readonly name: string;
+    readonly tick: string;
+    readonly values: readonly number[];
+}
+interface Part {
+    readonly name: string;
+    readonly text: string;
+    readonly color: string | null;
+}
+export declare class ColumnChart {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly series: import("@angular/core").InputSignal<readonly ChartSeries[]>;
+    readonly columns: import("@angular/core").InputSignal<readonly ChartColumn[]>;
+    readonly columnsName: import("@angular/core").InputSignal<string>;
+    readonly format: import("@angular/core").InputSignal<(value: number, step?: number) => string>;
+    protected readonly height = 200;
+    protected readonly top = 8;
+    protected readonly plot: number;
+    protected readonly width: import("@angular/core").WritableSignal<number>;
+    protected readonly active: import("@angular/core").WritableSignal<number | null>;
+    protected readonly drawn: import("@angular/core").Signal<{
+        name: string;
+        index: number;
+        color: string;
+    }[]>;
+    protected readonly scale: import("@angular/core").Signal<{
+        step: number;
+        top: number;
+        ticks: number[];
+    }>;
+    protected readonly left: import("@angular/core").Signal<number>;
+    protected readonly band: import("@angular/core").Signal<number>;
+    protected readonly drawnColumns: import("@angular/core").Signal<{
+        x: number;
+        bars: {
+            color: string;
+            path: string;
+        }[];
+        tick: {
+            text: string;
+            x: number;
+            anchor: string;
+        } | null;
+    }[]>;
+    protected readonly activeColumn: import("@angular/core").Signal<{
+        name: string;
+        x: number;
+        parts: Part[];
+        tooltipLeft: number;
+    } | null>;
+    protected readonly headings: import("@angular/core").Signal<string[]>;
+    protected readonly rows: import("@angular/core").Signal<{
+        name: string;
+        texts: string[];
+    }[]>;
+    protected readonly summary: import("@angular/core").Signal<string>;
+    constructor();
+    protected y(value: number): number;
+    protected onPointerLeave(event: PointerEvent): void;
+    protected onFocus(): void;
+    protected onKeydown(event: KeyboardEvent): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ColumnChart, "app-column-chart", never, {
+        "label": {
+            "alias": "label";
+            "required": true;
+            "isSignal": true;
+        };
+        "series": {
+            "alias": "series";
+            "required": true;
+            "isSignal": true;
+        };
+        "columns": {
+            "alias": "columns";
+            "required": true;
+            "isSignal": true;
+        };
+        "columnsName": {
+            "alias": "columnsName";
+            "required": false;
+            "isSignal": true;
+        };
+        "format": {
+            "alias": "format";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export {};
+
+@jagveerllc/platform/comments
+import { AuthService } from "@jagveerllc/platform/auth";
+import * as i0 from "@angular/core";
+import { ProfileSummary } from "@jagveerllc/platform/profiles";
+export declare class CommentBox {
+    readonly text: import("@angular/core").ModelSignal<string>;
+    readonly audience: import("@angular/core").InputSignal<string>;
+    readonly label: import("@angular/core").InputSignal<string | undefined>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
+    readonly button: import("@angular/core").InputSignal<string | undefined>;
+    readonly maxLength: import("@angular/core").InputSignal<number>;
+    readonly busy: import("@angular/core").InputSignal<boolean>;
+    readonly error: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignal<boolean>;
+    readonly send: import("@angular/core").OutputEmitterRef<string>;
+    protected readonly auth: AuthService;
+    protected readonly id: string;
+    protected readonly words: {
+        label: string;
+        placeholder: string;
+        button: string;
+    };
+    focus(): void;
+    protected submit(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<CommentBox, "app-comment-box", never, {
+        "text": {
+            "alias": "text";
+            "required": false;
+            "isSignal": true;
+        };
+        "audience": {
+            "alias": "audience";
+            "required": false;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "label";
+            "required": false;
+            "isSignal": true;
+        };
+        "placeholder": {
+            "alias": "placeholder";
+            "required": false;
+            "isSignal": true;
+        };
+        "button": {
+            "alias": "button";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxLength": {
+            "alias": "maxLength";
+            "required": false;
+            "isSignal": true;
+        };
+        "busy": {
+            "alias": "busy";
+            "required": false;
+            "isSignal": true;
+        };
+        "error": {
+            "alias": "error";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "text": "textChange";
+        "send": "send";
+    }, never, [
+        "[commentAbove]",
+        "*"
+    ], true, never>;
+}
+export interface CommentView {
+    id: string;
+    author: ProfileSummary | null;
+    text: string | null;
+    createdAt: string;
+    mine: boolean;
+    canDelete: boolean;
+    hidden: boolean;
+}
+export declare class CommentRow {
+    readonly comment: import("@angular/core").InputSignal<CommentView>;
+    readonly busy: import("@angular/core").InputSignal<boolean>;
+    readonly remove: import("@angular/core").OutputEmitterRef<void>;
+    protected ask(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<CommentRow, "app-comment-row", never, {
+        "comment": {
+            "alias": "comment";
+            "required": true;
+            "isSignal": true;
+        };
+        "busy": {
+            "alias": "busy";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "remove": "remove";
+    }, never, [
+        "[commentLead]",
+        "*"
+    ], true, never>;
+}
+
+@jagveerllc/platform/config
+import * as i0 from "@angular/core";
+import { InjectionToken } from "@angular/core";
+export declare class AppLogo {
+    protected readonly logo: string;
+    static ɵcmp: i0.ɵɵComponentDeclaration<AppLogo, "app-logo", never, {}, {}, never, never, true, never>;
+}
+export type Theme = 'light' | 'dark' | 'system';
+export interface InstanceLink {
+    label: string;
+    url: string;
+    key?: string;
+}
+export interface Customization {
+    version: 1;
+    instance: {
+        id: string;
+        productId: string;
+        name?: string;
+        description?: string;
+        defaultLocale?: string;
+        supportedLocales: string[];
+        timeZone?: string;
+    };
+    branding: {
+        logo?: string;
+        favicon?: string;
+        socialImage?: string;
+        tagline?: string;
+        accentColor?: string;
+        theme?: Theme;
+        allowUserTheme: boolean;
+        fontFamily?: 'system' | 'sans' | 'serif' | 'mono';
+    };
+    navigation: {
+        landingPage?: string;
+        order: string[];
+        hidden: string[];
+        showWorkspaceSwitcher: boolean;
+        showPoweredBy: boolean;
+        customLinks: InstanceLink[];
+    };
+    links: InstanceLink[];
+    features: Record<string, boolean>;
+}
+export declare function assetPath(value: unknown): string | undefined;
+export declare function parseCustomization(raw: unknown): Customization;
+export declare function navigationItems<T>(config: Customization, items: readonly T[], key: (item: T) => string): T[];
+export declare function selectedTheme(config: Customization, doc: Document): Theme;
+export declare function chooseTheme(config: Customization, doc: Document, theme: Theme | null): void;
+export declare function applyBranding(config: Customization, doc?: Document): void;
+export type AccountPage = 'account' | 'billing' | 'usage' | 'upgrade' | 'createTeam' | 'manageWorkspace' | 'decisions' | 'welcome' | 'email';
+export interface PlatformConfig<Settings = unknown> {
+    app: {
+        name: string;
+        version: string;
+    };
+    signIn: {
+        authority: string;
+        clientId: string;
+    };
+    account: Readonly<Partial<Record<AccountPage, string>>>;
+    customization: Customization;
+    bugReports: boolean;
+    settings: Settings;
+}
+export declare const PLATFORM_CONFIG: InjectionToken<PlatformConfig<unknown>>;
+export declare function platformConfigToken<Settings>(): InjectionToken<PlatformConfig<Settings>>;
+export declare function loadConfig<Settings>(url?: string): Promise<PlatformConfig<Settings>>;
+export declare function isMissingFile(error: unknown): boolean;
+export declare function loadNewVersion(url: string): boolean;
+export declare function renderStartupError(host: HTMLElement, detail: string, doc?: Document): void;
+
+@jagveerllc/platform/http
+import { HttpClient, HttpContext, HttpContextToken, HttpInterceptorFn, HttpRequest } from "@angular/common/http";
+import * as i0 from "@angular/core";
+import { EnvironmentProviders, InjectionToken } from "@angular/core";
+import { ToastLink } from "@jagveerllc/platform/ui";
+import { Observable } from "rxjs";
+export interface ApiProblem {
+    type?: string;
+    title?: string;
+    detail?: string;
+    status?: number;
+    links?: Partial<Record<string, string>>;
+}
+export declare function asProblem(error: unknown): ApiProblem | null;
+export declare function problemCode(error: unknown): string | null;
+export declare function isNotFound(error: unknown): boolean;
+export type ProblemLinkTable = Readonly<Record<string, readonly (readonly [
+    label: string,
+    key: string
+])[]>>;
+export declare function sharedProblemLinks(): ProblemLinkTable;
+export declare function problemLinks(problem: ApiProblem, table?: ProblemLinkTable, decorate?: (url: string) => string | null): ToastLink[];
+export interface StatusMessages {
+    network: string;
+    400: string;
+    401: string;
+    403: string;
+    404: string;
+    409: string;
+    413: string;
+    429: string;
+    unavailable: string;
+    504: string;
+    server: string;
+    other: string;
+}
+export declare function errorMessage(error: unknown, words?: Partial<StatusMessages>): string;
+export declare const SKIP_ERROR_TOAST: HttpContextToken<boolean>;
+export declare function inlineErrors(context?: HttpContext): {
+    context: HttpContext;
+};
+export interface ApiErrorWorkspaces {
+    accountLink?(url: string): string | null;
+    clear?(): void;
+    markNotReady?(): void;
+    readonly home?: string;
+}
+export interface ApiErrorOptions {
+    workspaces?: () => ApiErrorWorkspaces;
+    links?: ProblemLinkTable | (() => ProblemLinkTable);
+    messages?: Partial<StatusMessages> | (() => Partial<StatusMessages>);
+    accountDeletedUrl?: string;
+    handle?: (problem: ApiProblem, request: HttpRequest<unknown>) => boolean;
+}
+export declare const API_ERROR_OPTIONS: InjectionToken<ApiErrorOptions>;
+export declare const apiErrorInterceptor: HttpInterceptorFn;
+export interface StreamEvent {
+    readonly event: string;
+    readonly data: unknown;
+}
+export declare class EventStreams {
+    send<T extends StreamEvent>(url: string, body: unknown): Observable<T>;
+    follow<T extends StreamEvent>(url: string): Observable<T>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare function provideApi(options?: ApiErrorOptions): EnvironmentProviders;
+export declare const UPLOAD_HTTP: InjectionToken<HttpClient>;
+
+@jagveerllc/platform/i18n
+import * as i0 from "@angular/core";
+import { PipeTransform } from "@angular/core";
+type Region = Readonly<{
+    locale?: string;
+    timeZone?: string;
+}>;
+interface RegionalConfig {
+    instance: {
+        id: string;
+        defaultLocale?: string;
+        supportedLocales: readonly string[];
+        timeZone?: string;
+    };
+}
+export declare function region(doc?: Document | undefined): Region;
+export declare function preferredRegion(config?: RegionalConfig, win?: Window | null | undefined): Region;
+export declare function keptLanguage(config: RegionalConfig, win: Window): string | null;
+export declare function configureRegion(config?: RegionalConfig, doc?: Document): void;
+export declare function setRegion(value: Region, doc?: Document): void;
+export declare function keepLanguage(config: RegionalConfig, choice: string, win: Window): boolean;
+declare const DATE_STYLES: {
+    date: {
+        dateStyle: "medium";
+    };
+    longDate: {
+        dateStyle: "long";
+    };
+    dateTime: {
+        dateStyle: "medium";
+        timeStyle: "short";
+    };
+    monthDay: {
+        month: "short";
+        day: "numeric";
+    };
+    monthDayTime: {
+        month: "short";
+        day: "numeric";
+        hour: "numeric";
+        minute: "2-digit";
+    };
+    time: {
+        timeStyle: "short";
+    };
+};
+export type DateStyle = keyof typeof DATE_STYLES;
+export type DateValue = string | number | Date | null | undefined;
+export declare function formatDate(value: DateValue, style?: DateStyle | Intl.DateTimeFormatOptions): string;
+export declare function formatNumber(value: number | null | undefined, options?: Intl.NumberFormatOptions): string;
+export declare function formatBytes(bytes: number): string;
+export declare function formatMoney(amount: number, currency: string): string;
+export declare function formatRelativeTime(value: DateValue, now?: number): string;
+export declare function formatRelativeDate(value: DateValue, now?: number): string;
+export declare class RegionDatePipe implements PipeTransform {
+    transform(value: DateValue, style?: DateStyle | Intl.DateTimeFormatOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<RegionDatePipe, "regionDate", true>;
+}
+export declare class RegionNumberPipe implements PipeTransform {
+    transform(value: number | null | undefined, options?: Intl.NumberFormatOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<RegionNumberPipe, "regionNumber", true>;
+}
+export declare class RelativeTimePipe implements PipeTransform {
+    transform(value: DateValue): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<RelativeTimePipe, "relativeTime", true>;
+}
+export declare class RelativeDatePipe implements PipeTransform {
+    transform(value: DateValue): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<RelativeDatePipe, "relativeDate", true>;
+}
+declare const LANGUAGES: {
+    en: string;
+    de: string;
+    es: string;
+    fr: string;
+};
+type Language = keyof typeof LANGUAGES;
+interface Catalog {
+    translations: Record<string, string>;
+}
+type Catalogs = Partial<Record<Exclude<Language, 'en'>, () => Promise<{
+    default: Catalog;
+}>>>;
+export declare function language(doc?: Document): Language;
+export declare function startLanguage(config: RegionalConfig, catalogs: Catalogs, win?: Window): Promise<void>;
+interface LocaleChoice {
+    label: string;
+    value: string;
+    options: readonly {
+        value: string;
+        name: string;
+        lang?: string;
+    }[];
+}
+export declare function localeChoice(config: RegionalConfig, doc?: Document): LocaleChoice;
+export declare function showsLanguage(config: RegionalConfig, choice: string, doc?: Document): boolean;
+export type { Catalog, Catalogs, Language, LocaleChoice, Region };
+
+@jagveerllc/platform/lists
+import * as i0 from "@angular/core";
+import { Signal } from "@angular/core";
+import { Announcer } from "@jagveerllc/platform/ui";
+interface Pages {
+    readonly cursor: Signal<string | null>;
+    readonly loadingMore: Signal<boolean>;
+    readonly moreError: Signal<string>;
+    readonly version: number;
+    more(): Promise<void>;
+}
+export declare class LoadMore {
+    readonly list: import("@angular/core").InputSignal<Pages>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    protected readonly words: {
+        loading: string;
+        retry: string;
+    };
+    readonly quiet: import("@angular/core").InputSignal<boolean>;
+    readonly within: import("@angular/core").InputSignal<HTMLElement | null>;
+    more(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<LoadMore, "app-load-more", never, {
+        "list": {
+            "alias": "list";
+            "required": true;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "label";
+            "required": false;
+            "isSignal": true;
+        };
+        "quiet": {
+            "alias": "quiet";
+            "required": false;
+            "isSignal": true;
+        };
+        "within": {
+            "alias": "within";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export interface Page<T> {
+    items: readonly T[];
+    nextCursor?: string | null;
+}
+export interface PagedListOptions<T> {
+    fetch: (cursor: string | undefined) => Promise<Page<T>>;
+    noun: readonly [
+        one: string,
+        many: string
+    ];
+    key?: (item: T) => string;
+}
+export interface LoadOptions {
+    keep?: boolean;
+    pages?: number;
+}
+export declare class PagedList<T> {
+    readonly items: import("@angular/core").WritableSignal<T[]>;
+    readonly cursor: import("@angular/core").WritableSignal<string | null>;
+    readonly loading: import("@angular/core").WritableSignal<boolean>;
+    readonly error: import("@angular/core").WritableSignal<string>;
+    readonly loadingMore: import("@angular/core").WritableSignal<boolean>;
+    readonly moreError: import("@angular/core").WritableSignal<string>;
+    constructor(options: PagedListOptions<T>, announcer: Announcer);
+    get pages(): number;
+    get version(): number;
+    load({ keep, pages }?: LoadOptions): Promise<boolean>;
+    more(): Promise<void>;
+    clear(): void;
+    replace(key: string, item: T | null): void;
+}
+export declare function pagedList<T>(options: PagedListOptions<T>): PagedList<T>;
+export {};
+
+@jagveerllc/platform/markdown
+import * as i0 from "@angular/core";
+type MarkdownNode = {
+    kind: 'text' | 'html' | 'code' | 'code-block';
+    text: string;
+} | {
+    kind: 'paragraph' | 'quote' | 'strong' | 'em' | 'del';
+    children: MarkdownNode[];
+} | {
+    kind: 'heading';
+    level: number;
+    children: MarkdownNode[];
+} | {
+    kind: 'list';
+    ordered: boolean;
+    start: number | null;
+    items: MarkdownItem[];
+} | {
+    kind: 'table';
+    head: MarkdownCell[];
+    rows: MarkdownCell[][];
+} | {
+    kind: 'link';
+    href: string | null;
+    address: string | null;
+    children: MarkdownNode[];
+} | {
+    kind: 'image';
+    href: string | null;
+    address: string | null;
+    alt: string;
+} | {
+    kind: 'rule' | 'break';
+};
+interface MarkdownItem {
+    done: boolean | null;
+    children: MarkdownNode[];
+}
+interface MarkdownCell {
+    align: 'left' | 'center' | 'right' | null;
+    children: MarkdownNode[];
+}
+export declare class Markdown {
+    readonly text: import("@angular/core").InputSignal<string | null>;
+    readonly allowedLinks: import("@angular/core").InputSignal<readonly string[] | null>;
+    readonly headingLevel: import("@angular/core").InputSignal<number>;
+    protected readonly words: {
+        code: string;
+        table: string;
+        image: (alt: string) => string;
+        done: string;
+        toDo: string;
+    };
+    protected readonly nodes: import("@angular/core").Signal<MarkdownNode[]>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<Markdown, "app-markdown", never, {
+        "text": {
+            "alias": "text";
+            "required": true;
+            "isSignal": true;
+        };
+        "allowedLinks": {
+            "alias": "allowedLinks";
+            "required": false;
+            "isSignal": true;
+        };
+        "headingLevel": {
+            "alias": "headingLevel";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export {};
+
+@jagveerllc/platform/notifications
+import { HomeScreen } from "@jagveerllc/platform/shell";
+import * as i0 from "@angular/core";
+import { UrlTree } from "@angular/router";
+import { initial } from "@jagveerllc/platform/ui";
+type PushState = 'none' | 'install' | 'blocked' | 'off' | 'on';
+export declare class PushDevice {
+    readonly state: import("@angular/core").Signal<PushState>;
+    constructor();
+    renew(): Promise<void>;
+    turnOn(): Promise<void>;
+    turnOff(): Promise<void>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class NotificationSettings {
+    readonly choices: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    protected readonly push: PushDevice;
+    protected readonly homeScreen: HomeScreen;
+    protected readonly homeScreenLabel: string;
+    protected readonly words: {
+        title: string;
+        show: string;
+        all: string;
+        unread: string;
+        isNew: string;
+        showNew: (count: number) => string;
+        readAll: string;
+        allRead: string;
+        loading: string;
+        loadFailed: string;
+        empty: string;
+        emptyUnread: string;
+        settings: string;
+        settingsSubtitle: string;
+        choices: string;
+        choicesFailed: string;
+        saved: (choice: string, value: string) => string;
+        email: string;
+        emailText: string;
+        emailLink: string;
+        device: string;
+        deviceStart: string;
+        deviceStop: string;
+        deviceStopped: string;
+        deviceFailed: string;
+        deviceStates: {
+            none: string;
+            off: string;
+            on: string;
+            blocked: string;
+            install: string;
+        };
+    };
+    protected readonly email: string | null;
+    protected readonly device: import("@angular/core").Signal<string>;
+    protected readonly turning: import("@angular/core").WritableSignal<boolean>;
+    protected readonly failed: import("@angular/core").WritableSignal<string>;
+    protected turn(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<NotificationSettings, "app-notification-settings", never, {
+        "choices": {
+            "alias": "choices";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class Notifications {
+    readonly count: import("@angular/core").Signal<number>;
+    watch(): void;
+    refresh(): Promise<void>;
+    seen(): Promise<void>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+interface NotificationFilter {
+    readonly id: string;
+    readonly label: string;
+    readonly kinds: readonly string[];
+}
+interface Item {
+    readonly id: string;
+    readonly text: string;
+    readonly createdAt: string;
+    readonly readAt: string | null;
+    readonly by?: string | null;
+    readonly quote?: string | null;
+    readonly place?: string | null;
+    readonly url?: string | null;
+}
+export declare class NotificationsPage {
+    readonly subtitle: import("@angular/core").InputSignal<string | undefined>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
+    readonly filters: import("@angular/core").InputSignal<readonly NotificationFilter[] | undefined>;
+    readonly show: import("@angular/core").InputSignal<string | undefined>;
+    protected readonly notifications: Notifications;
+    protected readonly words: {
+        title: string;
+        show: string;
+        all: string;
+        unread: string;
+        isNew: string;
+        showNew: (count: number) => string;
+        readAll: string;
+        allRead: string;
+        loading: string;
+        loadFailed: string;
+        empty: string;
+        emptyUnread: string;
+        settings: string;
+        settingsSubtitle: string;
+        choices: string;
+        choicesFailed: string;
+        saved: (choice: string, value: string) => string;
+        email: string;
+        emailText: string;
+        emailLink: string;
+        device: string;
+        deviceStart: string;
+        deviceStop: string;
+        deviceStopped: string;
+        deviceFailed: string;
+        deviceStates: {
+            none: string;
+            off: string;
+            on: string;
+            blocked: string;
+            install: string;
+        };
+    };
+    protected readonly settings: string | readonly string[] | undefined;
+    protected readonly failed: import("@angular/core").WritableSignal<string>;
+    protected readonly tabs: import("@angular/core").Signal<readonly NotificationFilter[]>;
+    protected readonly shown: import("@angular/core").Signal<NotificationFilter>;
+    protected readonly initial: typeof initial;
+    protected readonly bell = "M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0";
+    protected readonly list: import("@jagveerllc/platform/lists").PagedList<Item>;
+    constructor();
+    protected load(keep?: boolean): Promise<void>;
+    protected route(url: string): UrlTree;
+    protected read(item: Item): void;
+    protected readAll(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<NotificationsPage, "app-notifications-page", never, {
+        "subtitle": {
+            "alias": "subtitle";
+            "required": false;
+            "isSignal": true;
+        };
+        "emptyText": {
+            "alias": "emptyText";
+            "required": false;
+            "isSignal": true;
+        };
+        "filters": {
+            "alias": "filters";
+            "required": false;
+            "isSignal": true;
+        };
+        "show": {
+            "alias": "show";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export type { NotificationFilter, PushState };
+
+@jagveerllc/platform/palette
+import { NavItem } from "@jagveerllc/platform/shell";
+import { Params } from "@angular/router";
+import { ObservableInput } from "rxjs";
+import * as i0 from "@angular/core";
+import { AuthService } from "@jagveerllc/platform/auth";
+export interface PaletteItem {
+    key: string;
+    label: string;
+    detail?: string | null;
+    icon?: string;
+    link?: string | readonly unknown[];
+    queryParams?: Params;
+    run?: () => void;
+}
+export interface PaletteGroup {
+    name: string;
+    items: readonly PaletteItem[];
+    last?: boolean;
+}
+export interface PaletteSource<T extends object = object> {
+    groups(query: string, found: Partial<T> | null): readonly PaletteGroup[];
+    find?(query: string): {
+        [Part in keyof T]: ObservableInput<T[Part]>;
+    };
+    opened?(): void;
+}
+export declare class Palette {
+    readonly view: import("@angular/core").Signal<"palette" | "shortcuts" | null>;
+    readonly text: import("@angular/core").Signal<string>;
+    open(text?: string): void;
+    showShortcuts(): void;
+    close(): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface Shortcut {
+    label: string;
+    chords: readonly string[];
+    note?: string;
+}
+export interface ShortcutGroup {
+    title: string;
+    shortcuts: readonly Shortcut[];
+}
+export declare const paletteShortcuts: () => readonly ShortcutGroup[];
+export declare function isApplePlatform(nav?: Pick<Navigator, 'platform' | 'userAgent'> | undefined): boolean;
+export declare function chordKeys(chord: string, apple: boolean): string[];
+export declare function chordWords(chord: string, apple: boolean): string;
+export declare function platformNote(note: string, apple: boolean): string;
+export declare function isPaletteKey(event: KeyboardEvent, apple: boolean): boolean;
+export declare function takesText(target: EventTarget | null): boolean;
+export declare class CommandPalette {
+    protected readonly palette: Palette;
+    readonly nav: import("@angular/core").InputSignal<readonly NavItem[]>;
+    readonly source: import("@angular/core").InputSignal<PaletteSource<any> | undefined>;
+    readonly shortcuts: import("@angular/core").InputSignal<readonly ShortcutGroup[]>;
+    protected readonly words: {
+        title: string;
+        placeholder: string;
+        results: string;
+        searching: string;
+        noResults: string;
+        nothing: (query: string) => string;
+        incomplete: string;
+        count: (count: number) => string;
+        pages: string;
+        workspaces: string;
+        settings: string;
+        switchTo: (workspace: string) => string;
+        personal: string;
+        team: string;
+        help: string;
+        shortcuts: string;
+        close: string;
+        toMove: string;
+        toOpen: string;
+        forShortcuts: string;
+    };
+    protected readonly pageIcon = "M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3";
+    protected readonly text: import("@angular/core").WritableSignal<string>;
+    protected readonly query: import("@angular/core").Signal<string>;
+    protected readonly searching: import("@angular/core").WritableSignal<boolean>;
+    protected readonly activeKey: import("@angular/core").WritableSignal<string | null>;
+    protected readonly incomplete: import("@angular/core").Signal<boolean>;
+    protected readonly groups: import("@angular/core").Signal<{
+        name: string;
+        items: {
+            item: PaletteItem;
+            index: number;
+        }[];
+    }[]>;
+    protected readonly count: import("@angular/core").Signal<number>;
+    protected readonly activeIndex: import("@angular/core").Signal<number>;
+    protected readonly activeId: import("@angular/core").Signal<string | null>;
+    protected readonly status: import("@angular/core").Signal<string>;
+    constructor();
+    protected onInput(text: string): void;
+    protected onInputKey(event: KeyboardEvent): void;
+    protected choose(item: PaletteItem): void;
+    protected onDocumentKey(event: KeyboardEvent): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<CommandPalette, "app-command-palette", never, {
+        "nav": {
+            "alias": "nav";
+            "required": true;
+            "isSignal": true;
+        };
+        "source": {
+            "alias": "source";
+            "required": false;
+            "isSignal": true;
+        };
+        "shortcuts": {
+            "alias": "shortcuts";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare function normalize(text: string): string;
+export declare function matchRank(text: string, query: string): number | null;
+export declare function rankBy<T>(entries: readonly T[], text: (entry: T) => string, query: string): T[];
+export declare class PaletteButton {
+    protected readonly palette: Palette;
+    protected readonly auth: AuthService;
+    protected readonly words: {
+        title: string;
+        placeholder: string;
+        results: string;
+        searching: string;
+        noResults: string;
+        nothing: (query: string) => string;
+        incomplete: string;
+        count: (count: number) => string;
+        pages: string;
+        workspaces: string;
+        settings: string;
+        switchTo: (workspace: string) => string;
+        personal: string;
+        team: string;
+        help: string;
+        shortcuts: string;
+        close: string;
+        toMove: string;
+        toOpen: string;
+        forShortcuts: string;
+    };
+    protected readonly keys: string;
+    static ɵcmp: i0.ɵɵComponentDeclaration<PaletteButton, "app-palette-button", never, {}, {}, never, never, true, never>;
+}
+export declare class SingleKeys {
+    readonly on: import("@angular/core").Signal<boolean>;
+    turn(on: boolean): void;
+    pressed(event: KeyboardEvent): string | null;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class ShortcutsDialog {
+    readonly groups: import("@angular/core").InputSignal<readonly ShortcutGroup[]>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    protected readonly singleKeys: SingleKeys;
+    protected readonly apple: boolean;
+    protected readonly chordKeys: typeof chordKeys;
+    protected readonly chordWords: typeof chordWords;
+    protected readonly platformNote: typeof platformNote;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ShortcutsDialog, "app-shortcuts-dialog", never, {
+        "groups": {
+            "alias": "groups";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {
+        "closed": "closed";
+    }, never, never, true, never>;
+}
+
+@jagveerllc/platform/preferences
+import { Theme } from "@jagveerllc/platform/config";
+import * as i0 from "@angular/core";
+import { Signal } from "@angular/core";
+export interface Preference<T> {
+    readonly key: string;
+    readonly fallback: T;
+    readonly read: (kept: unknown) => T | null;
+}
+export declare function onOff(key: string, fallback: boolean): Preference<boolean>;
+export declare function oneOf<const T extends string | number>(key: string, options: readonly T[], fallback?: NoInfer<T>): Preference<T>;
+export declare function someOf<const T extends string>(key: string, options: readonly T[]): Preference<readonly T[]>;
+export declare const THEME: Preference<Theme>;
+export declare const LANGUAGE: Preference<string>;
+export declare const SINGLE_KEYS: Preference<boolean>;
+type PreferencesStatus = 'device' | 'loading' | 'ready' | 'error';
+export declare class Preferences {
+    readonly status: Signal<PreferencesStatus>;
+    readonly error: Signal<string>;
+    start(): void;
+    value<T>(preference: Preference<T>): Signal<T>;
+    set<T>(preference: Preference<T>, value: T): Promise<boolean>;
+    load(): Promise<void>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export type { PreferencesStatus };
+
+@jagveerllc/platform/profiles
+import * as i0 from "@angular/core";
+import { EnvironmentProviders } from "@angular/core";
+import { AuthService } from "@jagveerllc/platform/auth";
+import { Workspaces } from "@jagveerllc/platform/shell";
+export interface ProfileSummary {
+    id: string;
+    kind: 'person' | 'team' | 'agent';
+    handle: string | null;
+    name: string | null;
+    picture: string | null;
+}
+export interface Profile extends ProfileSummary {
+    bio: string | null;
+    links: readonly string[];
+    team: ProfileSummary | null;
+    followers: number;
+    following: number;
+    youFollow: boolean;
+    hidden: boolean;
+    editUrl: string | null;
+}
+export declare function profileName({ name, handle }: Pick<ProfileSummary, 'name' | 'handle'>): string;
+export declare function pictureUrl(picture: string | null): string | null;
+export declare class MyProfile {
+    readonly profile: import("@angular/core").Signal<ProfileSummary | null>;
+    constructor();
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare function provideProfiles(): EnvironmentProviders;
+export declare class ProfileHeader {
+    readonly handle: import("@angular/core").InputSignal<string>;
+    protected readonly words: {
+        team: string;
+        agent: string;
+        follow: string;
+        unfollow: string;
+        report: (handle: string) => string;
+    };
+    protected readonly auth: AuthService;
+    protected readonly workspaces: Workspaces<any>;
+    protected readonly page: import("@angular/common/http").HttpResourceRef<Profile | undefined>;
+    protected readonly blocked: import("@angular/core").WritableSignal<boolean>;
+    protected readonly list: import("@angular/core").WritableSignal<"followers" | "following" | null>;
+    protected readonly busy: import("@angular/core").WritableSignal<boolean>;
+    readonly profile: import("@angular/core").Signal<Profile | null>;
+    protected readonly name: import("@angular/core").Signal<string>;
+    protected readonly missing: import("@angular/core").Signal<boolean>;
+    protected readonly problem: import("@angular/core").Signal<string>;
+    protected readonly mine: import("@angular/core").Signal<boolean>;
+    protected readonly editUrl: import("@angular/core").Signal<string | null>;
+    constructor();
+    protected short(link: string): string;
+    protected follow({ youFollow, handle }: Profile): Promise<void>;
+    protected block({ handle }: Profile): Promise<void>;
+    protected unblock(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ProfileHeader, "app-profile-header", never, {
+        "handle": {
+            "alias": "handle";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "*"
+    ], true, never>;
+}
+export declare class ProfilePicture {
+    readonly profile: import("@angular/core").InputSignal<ProfileSummary>;
+    protected readonly url: import("@angular/core").Signal<string | null>;
+    protected readonly letter: import("@angular/core").Signal<string>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ProfilePicture, "app-profile-picture", never, {
+        "profile": {
+            "alias": "profile";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class ProfileName {
+    readonly profile: import("@angular/core").InputSignal<ProfileSummary>;
+    protected readonly name: import("@angular/core").Signal<string>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ProfileName, "app-profile-name", never, {
+        "profile": {
+            "alias": "profile";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+@jagveerllc/platform/settings
+import { Preference } from "@jagveerllc/platform/preferences";
+import * as i0 from "@angular/core";
+import { Route, Routes } from "@angular/router";
+interface SettingOption {
+    value: string | number | null;
+    name: string;
+    lang?: string;
+}
+export declare class SettingSelect {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly hint: import("@angular/core").InputSignal<string | undefined>;
+    readonly options: import("@angular/core").InputSignal<readonly SettingOption[]>;
+    readonly preference: import("@angular/core").InputSignal<Preference<any>>;
+    protected readonly id: string;
+    protected readonly value: import("@angular/core").Signal<any>;
+    protected choose(select: HTMLSelectElement): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<SettingSelect, "app-setting-select", never, {
+        "label": {
+            "alias": "label";
+            "required": true;
+            "isSignal": true;
+        };
+        "hint": {
+            "alias": "hint";
+            "required": false;
+            "isSignal": true;
+        };
+        "options": {
+            "alias": "options";
+            "required": true;
+            "isSignal": true;
+        };
+        "preference": {
+            "alias": "preference";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class SettingSwitch {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly hint: import("@angular/core").InputSignal<string | undefined>;
+    readonly preference: import("@angular/core").InputSignal<Preference<boolean>>;
+    protected readonly id: string;
+    protected readonly on: import("@angular/core").Signal<boolean>;
+    protected turn(box: HTMLInputElement): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<SettingSwitch, "app-setting-switch", never, {
+        "label": {
+            "alias": "label";
+            "required": true;
+            "isSignal": true;
+        };
+        "hint": {
+            "alias": "hint";
+            "required": false;
+            "isSignal": true;
+        };
+        "preference": {
+            "alias": "preference";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare function settingsPages(own?: Routes): Route;
+export declare function workspaceSettingsPages(own?: Routes): Route;
+export declare function filesPage(counts: string, storage?: string): Route;
+export type { SettingOption };
+
+@jagveerllc/platform/sharing
+import { initial } from "@jagveerllc/platform/ui";
+import { Observable } from "rxjs";
+import * as i0 from "@angular/core";
+import { OnInit } from "@angular/core";
+export interface ShareOption {
+    readonly id: string;
+    readonly label: string;
+    readonly detail?: string;
+}
+export interface ShareEntry {
+    readonly id: string;
+    readonly name: string;
+    readonly detail?: string | null;
+    readonly level: string;
+    readonly levels?: readonly ShareOption[];
+    readonly fixed?: boolean;
+    readonly removal?: string;
+}
+export interface ShareLink {
+    readonly url: string | null;
+    readonly level: string;
+    readonly expiresAt: string | null;
+    readonly opened?: number;
+}
+export interface Sharing {
+    readonly canManage: boolean;
+    readonly entries: readonly ShareEntry[];
+    readonly audience?: string;
+    readonly link?: ShareLink | null;
+    readonly note?: string | null;
+}
+export interface ShareCandidate {
+    readonly id: string;
+    readonly name: string;
+    readonly detail?: string | null;
+}
+export interface ShareAdded {
+    readonly note?: string;
+    readonly link?: string;
+}
+export interface ShareSource {
+    readonly title: string;
+    readonly description?: string;
+    readonly levels?: readonly ShareOption[];
+    readonly linkLevels?: readonly ShareOption[];
+    load(): Observable<Sharing>;
+    find?(query: string): Observable<readonly ShareCandidate[]>;
+    add?(candidate: ShareCandidate, level: string): Observable<ShareAdded | unknown>;
+    setLevel?(entry: ShareEntry, level: string): Observable<unknown>;
+    remove?(entry: ShareEntry): Observable<unknown>;
+    readonly audiences?: readonly ShareOption[];
+    setAudience?(audience: string): Observable<unknown>;
+    setLink?(link: ShareLinkChange | null): Observable<unknown>;
+}
+export interface ShareLinkChange {
+    readonly level: string;
+    readonly expiresAt: string | null;
+    readonly renew?: boolean;
+}
+export declare class PeoplePicker {
+    readonly find: import("@angular/core").InputSignal<(query: string) => Observable<readonly ShareCandidate[]>>;
+    protected readonly words: {
+        title: (item: string) => string;
+        loading: string;
+        loadFailed: string;
+        readOnly: string;
+        done: string;
+        people: string;
+        find: string;
+        findHint: string;
+        candidates: string;
+        searching: string;
+        foundCount: (count: number) => string;
+        nobodyFound: string;
+        findFailed: string;
+        newLevel: string;
+        levelOf: (name: string) => string;
+        nobody: string;
+        shared: (name: string) => string;
+        passOn: (name: string) => string;
+        passOnLink: string;
+        remove: string;
+        removeEntry: (name: string) => string;
+        removeTitle: (name: string) => string;
+        removeMessage: string;
+        removed: (name: string) => string;
+        levelChanged: (name: string, level: string) => string;
+        audience: string;
+        audienceChanged: (audience: string) => string;
+        link: string;
+        linkHelp: string;
+        linkOff: string;
+        linkAddress: string;
+        linkOn: string;
+        linkLevel: string;
+        linkEnds: string;
+        linkLost: string;
+        linkOpened: (count: number) => string;
+        linkChanged: string;
+        linkTurnedOn: string;
+        renew: string;
+        renewTitle: string;
+        renewMessage: string;
+        renewed: string;
+        turnOff: string;
+        turnOffTitle: string;
+        turnOffMessage: string;
+        turnedOff: string;
+        never: string;
+        inDays: (days: number) => string;
+        onDate: string;
+        date: string;
+        setDate: string;
+        ends: (at: string) => string;
+    };
+    readonly picked: import("@angular/core").OutputEmitterRef<ShareCandidate>;
+    protected readonly id: string;
+    protected readonly initial: typeof initial;
+    protected readonly text: import("@angular/core").WritableSignal<string>;
+    protected readonly active: import("@angular/core").WritableSignal<number>;
+    protected readonly shut: import("@angular/core").WritableSignal<boolean>;
+    protected readonly found: import("@angular/core").Signal<readonly ShareCandidate[]>;
+    protected readonly open: import("@angular/core").Signal<boolean>;
+    protected readonly status: import("@angular/core").Signal<string>;
+    constructor();
+    focus(): void;
+    clear(): void;
+    protected type(text: string): void;
+    protected onKey(event: KeyboardEvent): void;
+    protected pick(candidate: ShareCandidate): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<PeoplePicker, "app-people-picker", never, {
+        "find": {
+            "alias": "find";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {
+        "picked": "picked";
+    }, never, never, true, never>;
+}
+type Picked = {
+    id: string;
+    undo: () => void;
+};
+export declare class ShareDialog implements OnInit {
+    readonly source: import("@angular/core").InputSignal<ShareSource>;
+    protected readonly words: {
+        title: (item: string) => string;
+        loading: string;
+        loadFailed: string;
+        readOnly: string;
+        done: string;
+        people: string;
+        find: string;
+        findHint: string;
+        candidates: string;
+        searching: string;
+        foundCount: (count: number) => string;
+        nobodyFound: string;
+        findFailed: string;
+        newLevel: string;
+        levelOf: (name: string) => string;
+        nobody: string;
+        shared: (name: string) => string;
+        passOn: (name: string) => string;
+        passOnLink: string;
+        remove: string;
+        removeEntry: (name: string) => string;
+        removeTitle: (name: string) => string;
+        removeMessage: string;
+        removed: (name: string) => string;
+        levelChanged: (name: string, level: string) => string;
+        audience: string;
+        audienceChanged: (audience: string) => string;
+        link: string;
+        linkHelp: string;
+        linkOff: string;
+        linkAddress: string;
+        linkOn: string;
+        linkLevel: string;
+        linkEnds: string;
+        linkLost: string;
+        linkOpened: (count: number) => string;
+        linkChanged: string;
+        linkTurnedOn: string;
+        renew: string;
+        renewTitle: string;
+        renewMessage: string;
+        renewed: string;
+        turnOff: string;
+        turnOffTitle: string;
+        turnOffMessage: string;
+        turnedOff: string;
+        never: string;
+        inDays: (days: number) => string;
+        onDate: string;
+        date: string;
+        setDate: string;
+        ends: (at: string) => string;
+    };
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    protected readonly initial: typeof initial;
+    protected readonly tomorrow: string;
+    protected readonly sharing: import("@angular/core").WritableSignal<Sharing | null>;
+    protected readonly failed: import("@angular/core").WritableSignal<boolean>;
+    protected readonly busy: import("@angular/core").WritableSignal<boolean>;
+    protected readonly said: import("@angular/core").WritableSignal<string>;
+    protected readonly added: import("@angular/core").WritableSignal<(ShareAdded & {
+        name: string;
+    }) | null>;
+    protected readonly levels: import("@angular/core").Signal<readonly ShareOption[]>;
+    protected readonly linkLevels: import("@angular/core").Signal<readonly ShareOption[]>;
+    protected readonly chosenLevel: import("@angular/core").WritableSignal<string>;
+    protected readonly newLevel: import("@angular/core").Signal<string>;
+    protected readonly audience: import("@angular/core").Signal<ShareOption | undefined>;
+    protected readonly address: import("@angular/core").Signal<string | null>;
+    protected readonly end: import("@angular/core").Signal<string>;
+    protected readonly ends: import("@angular/core").Signal<{
+        id: string;
+        label: string;
+    }[]>;
+    protected readonly find: (query: string) => Observable<readonly ShareCandidate[]>;
+    ngOnInit(): void;
+    load(): void;
+    change<T>(request: Observable<T>, done: (answer: T) => string, undo?: () => void): void;
+    protected add(candidate: ShareCandidate): void;
+    protected setLevel(entry: ShareEntry, level: Picked): void;
+    protected remove(entry: ShareEntry): Promise<void>;
+    protected setAudience(audience: Picked): void;
+    protected turnOnLink(): void;
+    protected setLinkLevel(level: Picked): void;
+    protected setEnd(end: Picked): void;
+    protected setDate(field: HTMLInputElement): void;
+    protected renewLink(): Promise<void>;
+    protected turnOffLink(): Promise<void>;
+    protected labelOf(level: string): string;
+    protected endOf(expiresAt: string | null): string;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ShareDialog, "app-share-dialog", never, {
+        "source": {
+            "alias": "source";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {
+        "closed": "closed";
+    }, never, [
+        "*"
+    ], true, never>;
+}
+export {};
+
+@jagveerllc/platform/shell
+import { Preference } from "@jagveerllc/platform/preferences";
+import * as i0 from "@angular/core";
+import { InjectionToken, OnInit, Signal, WritableSignal } from "@angular/core";
+import { ActivatedRouteSnapshot, BaseRouteReuseStrategy, CanActivateFn, IsActiveMatchOptions, Params, Route, RouterStateSnapshot, Routes, TitleStrategy } from "@angular/router";
+import { AuthService } from "@jagveerllc/platform/auth";
+import { AccountPage, Customization, PlatformConfig, Theme } from "@jagveerllc/platform/config";
+import { BugReports } from "@jagveerllc/platform/bug-reports";
+export interface AdmissionNotice {
+    title: string;
+    detail: string;
+}
+export declare function admissionNotice(error: unknown): AdmissionNotice | null;
+export interface AiModel {
+    id: string;
+    name: string;
+    usageMultiplier: number;
+    default?: boolean;
+}
+export declare function modelLabel(model: AiModel): string;
+export declare class AiModelChoice {
+    readonly models: readonly AiModel[];
+    readonly preference: Preference<string | null>;
+    readonly selected: import("@angular/core").Signal<string | null>;
+    readonly requested: import("@angular/core").Signal<string | null>;
+    choose(id: string): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class ModelSelect {
+    protected readonly choice: AiModelChoice;
+    readonly disabled: import("@angular/core").InputSignal<boolean>;
+    protected readonly id: string;
+    protected readonly label: typeof modelLabel;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ModelSelect, "app-model-select", never, {
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare function catchInstallPrompt(window: Window): void;
+export type HomeScreenWay = 'none' | 'prompt' | 'apple' | 'android' | 'computer';
+export declare class HomeScreen {
+    readonly way: import("@angular/core").Signal<HomeScreenWay>;
+    readonly possible: import("@angular/core").Signal<boolean>;
+    readonly suggested: import("@angular/core").Signal<boolean>;
+    readonly explained: import("@angular/core").Signal<boolean>;
+    constructor();
+    add(): Promise<void>;
+    close(): void;
+    answer(): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+interface Step {
+    icon: string;
+    text: string;
+    hint?: string;
+}
+export declare class HomeScreenSteps {
+    protected readonly homeScreen: HomeScreen;
+    protected readonly heading: string;
+    protected readonly detail: string;
+    protected readonly steps: readonly Step[];
+    protected readonly note: import("@angular/core").Signal<string>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<HomeScreenSteps, "app-home-screen-steps", never, {}, {}, never, never, true, never>;
+}
+export declare class HomeScreenSuggestion {
+    protected readonly homeScreen: HomeScreen;
+    protected readonly words: {
+        add: string;
+        text: string;
+    };
+    static ɵcmp: i0.ɵɵComponentDeclaration<HomeScreenSuggestion, "app-home-screen-suggestion", never, {}, {}, never, never, true, never>;
+}
+export declare const homeScreenLabel: () => string;
+export type WorkspaceRole = 'Owner' | 'Admin' | 'Member' | 'Viewer';
+export declare function roleName(role: WorkspaceRole): string;
+export interface Workspace {
+    id: string;
+    externalId: string;
+    slug: string;
+    name: string;
+    kind: 'Personal' | 'Team';
+    role: WorkspaceRole;
+    entitlements: {
+        tier: string;
+        features: readonly string[];
+        limits: Readonly<Record<string, number | null>>;
+        included: boolean;
+    };
+}
+export type WorkspacesStatus = 'idle' | 'loading' | 'ready' | 'not-ready' | 'error';
+export declare class Workspaces<T extends Workspace = Workspace> {
+    readonly home: string;
+    readonly workspaces: import("@angular/core").Signal<readonly T[]>;
+    readonly status: import("@angular/core").Signal<WorkspacesStatus>;
+    readonly admission: import("@angular/core").Signal<AdmissionNotice | null>;
+    readonly current: import("@angular/core").Signal<T | null>;
+    readonly role: import("@angular/core").Signal<WorkspaceRole | null>;
+    readonly canEdit: import("@angular/core").Signal<boolean>;
+    readonly canManage: import("@angular/core").Signal<boolean>;
+    readonly isOwner: import("@angular/core").Signal<boolean>;
+    readonly included: import("@angular/core").Signal<boolean>;
+    hasRole(role: WorkspaceRole): boolean;
+    byId(id: string): T | null;
+    hasFeature(feature: string): boolean;
+    limit(name: string): number | null;
+    ensureLoaded(): Promise<void>;
+    reload(): Promise<void>;
+    setWorkspaces(list: readonly T[]): void;
+    clear(): void;
+    select(slug: string): boolean;
+    selectHome(): void;
+    homeSlug(): string | null;
+    destination(returnUrl: string | null): string | null;
+    findAddress(former: string): Promise<string | null>;
+    markNotReady(): void;
+    waitUntilReady(intervalMs?: number, timeoutMs?: number): Promise<boolean>;
+    accountUrl(page: AccountPage): string | null;
+    accountLink(url: string): string | null;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare function keepWorkspace(): void;
+export interface UserMenuItem {
+    label: string;
+    link: string | readonly string[];
+    icon: string;
+    testId?: string;
+}
+export interface SignedInProfile {
+    handle: string | null;
+    name: string | null;
+    picture: string | null;
+}
+export declare const SIGNED_IN_PROFILE: InjectionToken<Signal<SignedInProfile | null>>;
+export declare class UserMenu {
+    protected readonly auth: AuthService;
+    protected readonly workspaces: Workspaces<any>;
+    protected readonly homeScreen: HomeScreen;
+    protected readonly bugReports: BugReports;
+    protected readonly person: Signal<SignedInProfile | null>;
+    readonly items: import("@angular/core").InputSignal<readonly UserMenuItem[]>;
+    readonly placement: import("@angular/core").InputSignal<"below" | "above">;
+    readonly nameClass: import("@angular/core").InputSignal<string>;
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    protected readonly menuId: string;
+    protected readonly homeScreenLabel: string;
+    protected readonly bugReportLabel: string;
+    protected readonly phone = "M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3";
+    protected readonly bug = "M12 12.75c1.148 0 2.278.08 3.383.237 1.037.146 1.866.966 1.866 2.013 0 3.728-2.35 6.75-5.25 6.75S6.75 18.728 6.75 15c0-1.046.83-1.867 1.866-2.013A24.204 24.204 0 0112 12.75zm0 0c2.883 0 5.647.508 8.207 1.44a23.91 23.91 0 01-1.152 6.06M12 12.75c-2.883 0-5.647.508-8.208 1.44.125 2.104.52 4.136 1.153 6.06M12 12.75a2.25 2.25 0 002.248-2.354M12 12.75a2.25 2.25 0 01-2.248-2.354M12 8.25c.995 0 1.971-.08 2.922-.236.403-.066.74-.358.795-.762a3.778 3.778 0 00-.399-2.25M12 8.25c-.995 0-1.97-.08-2.922-.236-.402-.066-.74-.358-.795-.762a3.734 3.734 0 01.4-2.253M12 8.25a2.25 2.25 0 00-2.248 2.146M12 8.25a2.25 2.25 0 012.248 2.146M8.683 5a6.032 6.032 0 01-1.155-1.002c.07-.63.27-1.222.574-1.747m.581 2.749A3.75 3.75 0 0115.318 5m0 0c.427-.283.815-.62 1.155-.999a4.471 4.471 0 00-.575-1.752M4.921 6a24.048 24.048 0 00-.392 3.314c1.668.546 3.416.914 5.223 1.082M19.08 6c.205 1.08.337 2.187.392 3.314a23.882 23.882 0 01-5.223 1.082";
+    protected readonly outside = "M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25";
+    protected readonly leave = "M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9";
+    protected readonly handle: Signal<string | null>;
+    protected readonly shownName: Signal<string>;
+    protected readonly letter: Signal<string>;
+    protected readonly links: Signal<readonly UserMenuItem[]>;
+    protected accountPages(): {
+        page: AccountPage;
+        label: string;
+        href: string;
+    }[];
+    protected signOut(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<UserMenu, "app-user-menu", never, {
+        "items": {
+            "alias": "items";
+            "required": false;
+            "isSignal": true;
+        };
+        "placement": {
+            "alias": "placement";
+            "required": false;
+            "isSignal": true;
+        };
+        "nameClass": {
+            "alias": "nameClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+    }, never, never, true, never>;
+}
+export interface NavItem {
+    label: string;
+    link: string | readonly string[];
+    queryParams?: Params;
+    key?: string;
+    exact?: boolean;
+    badge?: number;
+    badgeLabel?: string;
+    keywords?: string;
+    testId?: string;
+}
+export declare function shownPages(config: PlatformConfig, nav: readonly NavItem[]): NavItem[];
+export declare class AppShell {
+    protected readonly auth: AuthService;
+    protected readonly workspaces: Workspaces<any>;
+    protected readonly homeScreen: HomeScreen;
+    readonly nav: import("@angular/core").InputSignal<readonly NavItem[]>;
+    readonly homeLink: import("@angular/core").InputSignal<string | readonly string[] | undefined>;
+    readonly userMenu: import("@angular/core").InputSignal<readonly UserMenuItem[]>;
+    readonly quiet: import("@angular/core").InputSignal<boolean>;
+    protected readonly app: {
+        name: string;
+        version: string;
+    };
+    protected readonly homeLabel: string;
+    protected readonly unread: string;
+    protected readonly homeScreenLabel: string;
+    protected readonly exact: IsActiveMatchOptions;
+    protected readonly menuOpen: import("@angular/core").WritableSignal<boolean>;
+    protected readonly userMenuOpen: import("@angular/core").WritableSignal<boolean>;
+    protected readonly signingIn: import("@angular/core").WritableSignal<boolean>;
+    protected readonly full: import("@angular/core").Signal<boolean>;
+    protected readonly home: import("@angular/core").Signal<string | any[] | readonly string[]>;
+    protected readonly items: import("@angular/core").Signal<NavItem[]>;
+    constructor();
+    protected signIn(): Promise<void>;
+    protected escape(): void;
+    protected closeOutside(target: EventTarget | null): void;
+    protected resized(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<AppShell, "app-shell", never, {
+        "nav": {
+            "alias": "nav";
+            "required": true;
+            "isSignal": true;
+        };
+        "homeLink": {
+            "alias": "homeLink";
+            "required": false;
+            "isSignal": true;
+        };
+        "userMenu": {
+            "alias": "userMenu";
+            "required": false;
+            "isSignal": true;
+        };
+        "quiet": {
+            "alias": "quiet";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "[appbarTools]",
+        "[pageNotice]",
+        "*"
+    ], true, never>;
+}
+export declare class ConnectPage {
+    protected readonly words: {
+        command: string;
+        url: string;
+    };
+    readonly subtitle: import("@angular/core").InputSignal<string>;
+    readonly access: import("@angular/core").InputSignal<string>;
+    readonly permissions: import("@angular/core").InputSignal<string>;
+    readonly example: import("@angular/core").InputSignal<string>;
+    protected readonly mcp: boolean;
+    protected readonly clients: readonly [
+        {
+            readonly key: "chatgpt";
+            readonly label: "ChatGPT";
+        },
+        {
+            readonly key: "claude";
+            readonly label: "Claude";
+        },
+        {
+            readonly key: "gemini";
+            readonly label: "Gemini";
+        },
+        {
+            readonly key: "codex";
+            readonly label: "Codex";
+        },
+        {
+            readonly key: "claude-code";
+            readonly label: "Claude Code";
+        }
+    ];
+    protected readonly id: string;
+    protected readonly apiKeys: boolean;
+    protected readonly client: import("@angular/core").Signal<"chatgpt" | "claude" | "gemini" | "codex" | "claude-code">;
+    protected readonly terminal: import("@angular/core").Signal<boolean>;
+    protected readonly value: import("@angular/core").Signal<string>;
+    protected readonly manage: import("@angular/core").Signal<string | null>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ConnectPage, "app-connect-page", never, {
+        "subtitle": {
+            "alias": "subtitle";
+            "required": true;
+            "isSignal": true;
+        };
+        "access": {
+            "alias": "access";
+            "required": true;
+            "isSignal": true;
+        };
+        "permissions": {
+            "alias": "permissions";
+            "required": true;
+            "isSignal": true;
+        };
+        "example": {
+            "alias": "example";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "*"
+    ], true, never>;
+}
+export declare class InstanceFooter {
+    protected readonly config: import("@jagveerllc/platform/config").Customization;
+    protected readonly links: import("@jagveerllc/platform/config").InstanceLink[];
+    protected readonly visitor: import("@angular/core").Signal<boolean>;
+    protected readonly theme: import("@angular/core").Signal<Theme>;
+    protected readonly locales: import("@jagveerllc/platform/i18n").LocaleChoice;
+    protected readonly failed: import("@angular/core").WritableSignal<boolean>;
+    protected changeLanguage(select: HTMLSelectElement): Promise<void>;
+    protected changeTheme(theme: Theme): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<InstanceFooter, "app-instance-footer", never, {}, {}, never, never, true, never>;
+}
+export declare class FeatureUnavailable {
+    static ɵcmp: i0.ɵɵComponentDeclaration<FeatureUnavailable, "app-feature-unavailable", never, {}, {}, never, never, true, never>;
+}
+export interface RoutePolicy {
+    workspace: boolean;
+    destinations: readonly string[];
+    features: Record<string, string>;
+    unavailable?: string[];
+}
+export declare function instanceRoutes(routes: Routes, settings: Customization, policy: RoutePolicy): Routes;
+export declare class LimitMeter {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly used: import("@angular/core").InputSignal<number>;
+    readonly limit: import("@angular/core").InputSignal<number | null>;
+    readonly format: import("@angular/core").InputSignal<(value: number) => string>;
+    protected readonly labelId: string;
+    protected readonly percent: import("@angular/core").Signal<number>;
+    protected readonly text: import("@angular/core").Signal<string>;
+    protected readonly color: import("@angular/core").Signal<"bg-danger" | "bg-warning" | "bg-accent">;
+    static ɵcmp: i0.ɵɵComponentDeclaration<LimitMeter, "app-limit-meter", never, {
+        "label": {
+            "alias": "label";
+            "required": true;
+            "isSignal": true;
+        };
+        "used": {
+            "alias": "used";
+            "required": true;
+            "isSignal": true;
+        };
+        "limit": {
+            "alias": "limit";
+            "required": true;
+            "isSignal": true;
+        };
+        "format": {
+            "alias": "format";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class LimitNotice {
+    protected readonly workspaces: Workspaces<any>;
+    readonly what: import("@angular/core").InputSignal<string>;
+    readonly used: import("@angular/core").InputSignal<number>;
+    readonly limit: import("@angular/core").InputSignal<number | null>;
+    readonly format: import("@angular/core").InputSignal<(value: number) => string>;
+    protected readonly level: import("@angular/core").Signal<"notice-danger" | "notice-warning" | "notice-info" | null>;
+    protected readonly text: import("@angular/core").Signal<string>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<LimitNotice, "app-limit-notice", never, {
+        "what": {
+            "alias": "what";
+            "required": true;
+            "isSignal": true;
+        };
+        "used": {
+            "alias": "used";
+            "required": true;
+            "isSignal": true;
+        };
+        "limit": {
+            "alias": "limit";
+            "required": true;
+            "isSignal": true;
+        };
+        "format": {
+            "alias": "format";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare function notFoundRoute(): Route;
+export type PageLayout = 'page' | 'full';
+export declare function pageLayout(): Signal<PageLayout>;
+export declare class PageTitle extends TitleStrategy {
+    updateTitle(snapshot: RouterStateSnapshot): void;
+    set(page: string): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare const SETTINGS_PATH = "settings";
+export interface SettingsLink {
+    label: string;
+    link: string | readonly string[];
+    exact: boolean;
+    keywords: string;
+}
+export type SettingsPart = 'person' | 'workspace';
+export declare class SettingsLinks {
+    readonly person: import("@angular/core").Signal<readonly SettingsLink[]>;
+    readonly workspace: import("@angular/core").Signal<readonly SettingsLink[]>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class SignInPage {
+    protected readonly config: import("@jagveerllc/platform/config").PlatformConfig<unknown>;
+    readonly tagline: import("@angular/core").InputSignal<string | undefined>;
+    protected readonly redirecting: import("@angular/core").WritableSignal<boolean>;
+    protected signIn(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<SignInPage, "app-sign-in-page", never, {
+        "tagline": {
+            "alias": "tagline";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare function signInRoutes(tagline: string): Routes;
+export declare const workspaceHomeGuard: CanActivateFn;
+export declare const workspaceGuard: CanActivateFn;
+export declare class WorkspaceReuse extends BaseRouteReuseStrategy {
+    shouldReuseRoute(next: ActivatedRouteSnapshot, current: ActivatedRouteSnapshot): boolean;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class WorkspaceHomePage implements OnInit {
+    protected readonly workspaces: Workspaces<any>;
+    protected readonly state: WritableSignal<'loading' | 'setting-up' | 'not-ready' | 'error' | 'empty'>;
+    ngOnInit(): Promise<void>;
+    protected retry(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<WorkspaceHomePage, "app-workspace-home-page", never, {}, {}, never, never, true, never>;
+}
+export declare class WorkspaceShell {
+    protected readonly workspaces: Workspaces<any>;
+    protected readonly app: string;
+    static ɵcmp: i0.ɵɵComponentDeclaration<WorkspaceShell, "app-workspace-shell", never, {}, {}, never, never, true, never>;
+}
+export declare class WorkspaceSwitcher {
+    protected readonly workspaces: Workspaces<any>;
+    protected readonly visible: boolean;
+    protected readonly menuId: string;
+    protected readonly open: import("@angular/core").WritableSignal<boolean>;
+    protected needsSlug(workspace: Workspace): boolean;
+    protected initial(workspace: Workspace): string;
+    protected badgeClass(workspace: Workspace): string;
+    protected label(workspace: Workspace): string;
+    protected createTeamLink(): string | null;
+    protected switchTo(workspace: Workspace): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<WorkspaceSwitcher, "app-workspace-switcher", never, {}, {}, never, never, true, never>;
+}
+export {};
+
+@jagveerllc/platform/start
+import { BugReports } from "@jagveerllc/platform/bug-reports";
+import { Announcer } from "@jagveerllc/platform/ui";
+import * as i0 from "@angular/core";
+import { ApplicationConfig, EnvironmentProviders, Provider, Type } from "@angular/core";
+import { Routes } from "@angular/router";
+import { PlatformConfig } from "@jagveerllc/platform/config";
+import { ApiErrorOptions } from "@jagveerllc/platform/http";
+import { RoutePolicy, Workspaces } from "@jagveerllc/platform/shell";
+export declare class AppRoot {
+    protected readonly announcer: Announcer;
+    protected readonly bugReports: BugReports;
+    constructor();
+    static ɵcmp: i0.ɵɵComponentDeclaration<AppRoot, "app-root", never, {}, {}, never, never, true, never>;
+}
+export interface AppOptions {
+    routes: Routes;
+    pages: RoutePolicy;
+    workspaces?: Type<Workspaces>;
+    api?: Omit<ApiErrorOptions, 'workspaces'>;
+    providers?: (Provider | EnvironmentProviders)[];
+}
+export declare function startApp<Settings = unknown>(options: (config: PlatformConfig<Settings>) => AppOptions | Promise<AppOptions>): Promise<void>;
+export declare function appConfig(config: PlatformConfig, options: AppOptions): ApplicationConfig;
+
+@jagveerllc/platform/testing
+import { EnvironmentProviders, Provider } from "@angular/core";
+import { User } from "oidc-client-ts";
+import { AuthProvider, AuthUser } from "@jagveerllc/platform/auth";
+import { Customization, PlatformConfig } from "@jagveerllc/platform/config";
+import { ApiErrorOptions } from "@jagveerllc/platform/http";
+import { Workspace } from "@jagveerllc/platform/shell";
+export declare class StubAuthProvider implements AuthProvider {
+    readonly user: import("@angular/core").WritableSignal<AuthUser | null>;
+    readonly loading: import("@angular/core").WritableSignal<boolean>;
+    readonly isAuthenticated: import("@angular/core").WritableSignal<boolean>;
+    token: string | null;
+    signIn(user?: Partial<AuthUser>): this;
+    init(): Promise<void>;
+    login(_returnUrl: string): Promise<void>;
+    logout(): Promise<void>;
+    getAccessToken(): Promise<string | null>;
+    refreshes: number;
+    refreshToken(): Promise<boolean>;
+    tokenReplaced(_token: string): Promise<boolean>;
+}
+export declare function provideStubAuth(stub: StubAuthProvider): Provider;
+export interface FakeOidcUserInit {
+    sub?: string;
+    name?: string;
+    email?: string;
+    accessToken?: string;
+    idToken?: string;
+    expired?: boolean;
+    refreshToken?: string;
+    state?: unknown;
+}
+export declare function fakeOidcUser(init?: FakeOidcUserInit): User;
+type Listener<T extends unknown[]> = (...args: T) => void;
+export interface FakeOidcScenario {
+    storedUser: User | null;
+    callbackUser: User;
+    renewedUser: User | null;
+    renewError: Error | null;
+    renewFailures: number;
+    endSessionEndpoint: string | undefined;
+}
+export declare class FakeUserManager {
+    readonly settings: Record<string, unknown>;
+    readonly loaded: Listener<[
+        User
+    ]>[];
+    readonly unloaded: Listener<[
+    ]>[];
+    readonly expiring: Listener<[
+    ]>[];
+    readonly calls: {
+        signinRedirect: unknown[];
+        signinRedirectCallback: string[];
+        signinSilent: number;
+        signoutRedirect: number;
+        removeUser: number;
+    };
+    stored: User | null;
+    readonly events: {
+        addUserLoaded: (cb: Listener<[
+            User
+        ]>) => number;
+        addUserUnloaded: (cb: Listener<[
+        ]>) => number;
+        addAccessTokenExpiring: (cb: Listener<[
+        ]>) => number;
+    };
+    readonly metadataService: {
+        getEndSessionEndpoint: () => Promise<string | undefined>;
+    };
+    constructor(settings: Record<string, unknown>, scenario: FakeOidcScenario);
+    getUser(): Promise<User | null>;
+    signinRedirect(args: unknown): Promise<void>;
+    signinRedirectCallback(url: string): Promise<User>;
+    signinSilent(): Promise<User | null>;
+    signoutRedirect(): Promise<void>;
+    removeUser(): Promise<void>;
+    clearStaleState(): Promise<void>;
+}
+export declare function createFakeOidcClient(scenario?: Partial<FakeOidcScenario>): {
+    load: () => Promise<typeof import("oidc-client-ts")>;
+    scenario: FakeOidcScenario;
+    manager: () => FakeUserManager;
+};
+type Section<T> = T extends readonly unknown[] ? T : T extends object ? Partial<T> : T;
+export type TestSettings = Partial<Omit<PlatformConfig, 'customization'>> & {
+    customization?: {
+        [K in keyof Customization]?: Section<Customization[K]>;
+    };
+};
+export declare function testConfig(overrides?: TestSettings): PlatformConfig;
+export declare function provideTestConfig(overrides?: TestSettings): Provider;
+export declare function provideTestApi(options?: ApiErrorOptions): EnvironmentProviders;
+export interface TestAppOptions {
+    config?: TestSettings;
+    auth?: StubAuthProvider;
+    api?: ApiErrorOptions;
+}
+export declare function provideTestApp(options?: TestAppOptions): EnvironmentProviders;
+export declare function testWorkspace<T extends Workspace = Workspace>(overrides?: Partial<Omit<T, 'entitlements'>> & {
+    entitlements?: Partial<T['entitlements']>;
+}): T;
+export {};
+
+@jagveerllc/platform/ui
+import * as i0 from "@angular/core";
+import { OnDestroy, Signal } from "@angular/core";
+import { HttpResponse } from "@angular/common/http";
+import { CanDeactivateFn } from "@angular/router";
+export declare class Announcer {
+    readonly message: import("@angular/core").WritableSignal<string>;
+    announce(text: string): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare function copyText(text: string): Promise<boolean>;
+export declare class ConfirmDialogComponent {
+    readonly titleId: string;
+    readonly messageId: string;
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly message: import("@angular/core").InputSignal<string>;
+    readonly confirmLabel: import("@angular/core").InputSignal<string>;
+    readonly cancelLabel: import("@angular/core").InputSignal<string>;
+    readonly alternativeLabel: import("@angular/core").InputSignal<string | null>;
+    readonly destructive: import("@angular/core").InputSignal<boolean>;
+    readonly busy: import("@angular/core").InputSignal<boolean>;
+    readonly error: import("@angular/core").InputSignal<string | null>;
+    readonly confirmed: import("@angular/core").OutputEmitterRef<void>;
+    readonly alternative: import("@angular/core").OutputEmitterRef<void>;
+    readonly cancelled: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+    cancel(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ConfirmDialogComponent, "app-confirm-dialog", never, {
+        "title": {
+            "alias": "title";
+            "required": true;
+            "isSignal": true;
+        };
+        "message": {
+            "alias": "message";
+            "required": true;
+            "isSignal": true;
+        };
+        "confirmLabel": {
+            "alias": "confirmLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "cancelLabel": {
+            "alias": "cancelLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "alternativeLabel": {
+            "alias": "alternativeLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "destructive": {
+            "alias": "destructive";
+            "required": false;
+            "isSignal": true;
+        };
+        "busy": {
+            "alias": "busy";
+            "required": false;
+            "isSignal": true;
+        };
+        "error": {
+            "alias": "error";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "confirmed": "confirmed";
+        "alternative": "alternative";
+        "cancelled": "cancelled";
+    }, never, never, true, never>;
+}
+export interface ConfirmOptions {
+    title: string;
+    message: string;
+    confirmLabel?: string;
+    cancelLabel?: string;
+    destructive?: boolean;
+}
+export type ConfirmAnswer = 'confirm' | 'alternative' | 'cancel';
+type Question = ConfirmOptions & {
+    alternativeLabel?: string;
+    resolve: (answer: ConfirmAnswer) => void;
+};
+export declare class ConfirmService {
+    readonly pending: import("@angular/core").Signal<Question | null>;
+    ask(options: ConfirmOptions): Promise<boolean>;
+    choose(options: ConfirmOptions & {
+        alternativeLabel: string;
+    }): Promise<ConfirmAnswer>;
+    answer(answer: ConfirmAnswer): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class ConfirmOutletComponent {
+    protected readonly confirm: ConfirmService;
+    protected readonly words: {
+        confirm: string;
+        cancel: string;
+    };
+    static ɵcmp: i0.ɵɵComponentDeclaration<ConfirmOutletComponent, "app-confirm-outlet", never, {}, {}, never, never, true, never>;
+}
+export declare class CopyField {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly text: import("@angular/core").InputSignal<string>;
+    readonly testId: import("@angular/core").InputSignal<string>;
+    readonly block: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly secret: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly hint: import("@angular/core").InputSignal<string | undefined>;
+    protected readonly labelId: string;
+    protected readonly copyLabel: import("@angular/core").Signal<string>;
+    protected readonly showLabel: import("@angular/core").Signal<string>;
+    protected readonly hideLabel: import("@angular/core").Signal<string>;
+    protected readonly words: {
+        copy: string;
+        copied: string;
+        show: string;
+        hide: string;
+    };
+    protected readonly shown: import("@angular/core").WritableSignal<boolean>;
+    protected readonly copied: import("@angular/core").WritableSignal<boolean>;
+    protected readonly announcement: import("@angular/core").WritableSignal<string>;
+    constructor();
+    protected copy(): Promise<void>;
+    protected select(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<CopyField, "app-copy-field", never, {
+        "label": {
+            "alias": "label";
+            "required": true;
+            "isSignal": true;
+        };
+        "text": {
+            "alias": "text";
+            "required": true;
+            "isSignal": true;
+        };
+        "testId": {
+            "alias": "testId";
+            "required": false;
+            "isSignal": true;
+        };
+        "block": {
+            "alias": "block";
+            "required": false;
+            "isSignal": true;
+        };
+        "secret": {
+            "alias": "secret";
+            "required": false;
+            "isSignal": true;
+        };
+        "hint": {
+            "alias": "hint";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class Dialog {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly detail: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly panelClass: import("@angular/core").InputSignal<string>;
+    readonly busy: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly closable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly testId: import("@angular/core").InputSignal<string | null>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    protected readonly id: string;
+    protected pressedInside: boolean;
+    protected edited: boolean;
+    protected close(): void;
+    protected clicked(event: Event): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<Dialog, "app-dialog", never, {
+        "heading": {
+            "alias": "heading";
+            "required": true;
+            "isSignal": true;
+        };
+        "detail": {
+            "alias": "detail";
+            "required": false;
+            "isSignal": true;
+        };
+        "panelClass": {
+            "alias": "panelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "busy": {
+            "alias": "busy";
+            "required": false;
+            "isSignal": true;
+        };
+        "closable": {
+            "alias": "closable";
+            "required": false;
+            "isSignal": true;
+        };
+        "testId": {
+            "alias": "testId";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "closed": "closed";
+    }, never, [
+        "*"
+    ], true, never>;
+}
+export declare class DialogFocusDirective implements OnDestroy {
+    readonly escaped: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+    onEscape(event: Event): void;
+    onKeydown(event: KeyboardEvent): void;
+    ngOnDestroy(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<DialogFocusDirective, "[appDialogFocus]", never, {}, {
+        "escaped": "escaped";
+    }, never, never, true, never>;
+}
+export declare function attachmentName(response: HttpResponse<unknown>, fallback: string): string;
+export declare function saveBlob(blob: Blob, name: string, doc?: Document): void;
+export declare function firstCharacter(text: string | null | undefined): string;
+export declare function initial(name: string | null | undefined): string;
+export interface SharedLink {
+    title: string;
+    text?: string;
+    url?: string;
+}
+export declare class LinkSharing {
+    share({ title, text, url }: SharedLink): Promise<'copied' | 'done'>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class LoadErrorComponent {
+    readonly message: import("@angular/core").InputSignal<string>;
+    readonly detail: import("@angular/core").InputSignal<string | null>;
+    readonly busy: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly compact: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly retry: import("@angular/core").OutputEmitterRef<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<LoadErrorComponent, "app-load-error", never, {
+        "message": {
+            "alias": "message";
+            "required": false;
+            "isSignal": true;
+        };
+        "detail": {
+            "alias": "detail";
+            "required": false;
+            "isSignal": true;
+        };
+        "busy": {
+            "alias": "busy";
+            "required": false;
+            "isSignal": true;
+        };
+        "compact": {
+            "alias": "compact";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "retry": "retry";
+    }, never, never, true, never>;
+}
+export declare class MenuKeysDirective {
+    readonly appMenuKeys: import("@angular/core").InputSignal<HTMLElement | null>;
+    readonly closeMenu: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+    leave(target: EventTarget | null): void;
+    onBlur(): void;
+    onResize(): void;
+    onKeydown(event: KeyboardEvent): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<MenuKeysDirective, "[appMenuKeys]", never, {
+        "appMenuKeys": {
+            "alias": "appMenuKeys";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "closeMenu": "closeMenu";
+    }, never, never, true, never>;
+}
+export declare function reducedMotion(): Signal<boolean>;
+export declare function scrollBehavior(): ScrollBehavior;
+export declare class ShareButton {
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly text: import("@angular/core").InputSignal<string | undefined>;
+    readonly url: import("@angular/core").InputSignal<string | undefined>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly buttonClass: import("@angular/core").InputSignal<string>;
+    protected readonly copied: import("@angular/core").WritableSignal<boolean>;
+    protected readonly words: {
+        copied: string;
+        said: string;
+    };
+    constructor();
+    protected share(): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ShareButton, "app-share-button", never, {
+        "title": {
+            "alias": "title";
+            "required": true;
+            "isSignal": true;
+        };
+        "text": {
+            "alias": "text";
+            "required": false;
+            "isSignal": true;
+        };
+        "url": {
+            "alias": "url";
+            "required": false;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "label";
+            "required": false;
+            "isSignal": true;
+        };
+        "buttonClass": {
+            "alias": "buttonClass";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare const MAX_SLUG_LENGTH = 80;
+export declare const SLUG_PATTERN: RegExp;
+export declare function slugify(text: string, maxLength?: number): string;
+export declare class TabListDirective {
+    readonly role: string;
+    onKeydown(event: KeyboardEvent): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<TabListDirective, "[appTabList]", never, {}, {}, never, never, true, never>;
+}
+export declare class TabDirective {
+    readonly appTab: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly controls: import("@angular/core").InputSignal<string | null>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<TabDirective, "button[appTab]", never, {
+        "appTab": {
+            "alias": "appTab";
+            "required": true;
+            "isSignal": true;
+        };
+        "controls": {
+            "alias": "controls";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export interface Toast {
+    id: string;
+    type: 'success' | 'error' | 'warning' | 'info';
+    message: string;
+    duration: number;
+    links?: ToastLink[];
+    undo?: () => void;
+}
+export interface ToastLink {
+    label: string;
+    href: string;
+}
+export declare class ToastService {
+    readonly toasts: import("@angular/core").Signal<Toast[]>;
+    pause(id: string): void;
+    resume(toast: Toast): void;
+    success(message: string, duration?: number): void;
+    error(message: string, duration?: number): void;
+    warning(message: string, duration?: number, links?: ToastLink[]): void;
+    info(message: string, duration?: number): void;
+    undo(message: string, undo: () => void, duration?: number): void;
+    remove(id: string): void;
+    clear(): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class ToastContainerComponent {
+    readonly toastService: ToastService;
+    readonly regions: {
+        role: string;
+        toasts: import("@angular/core").Signal<Toast[]>;
+    }[];
+    protected newTab(link: string): string;
+    leave(item: HTMLElement, toast: Toast, event?: FocusEvent): void;
+    iconClass(toast: Toast): string;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ToastContainerComponent, "app-toast-container", never, {}, {}, never, never, true, never>;
+}
+export interface UnsavedWork {
+    dirty: () => boolean;
+    save?: () => Promise<boolean>;
+    message?: string;
+}
+export declare class UnsavedChanges {
+    any(): boolean;
+    confirmLeave(works?: Iterable<UnsavedWork>): Promise<boolean>;
+    forget(): void;
+    add(work: UnsavedWork): () => void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare function trackUnsavedChanges(work: UnsavedWork | (() => boolean)): {
+    confirmLeave(): Promise<boolean>;
+};
+export declare const unsavedChangesGuard: CanDeactivateFn<unknown>;
+export {};

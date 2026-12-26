@@ -1,0 +1,12 @@
+@import 'tailwindcss' source(none);
+@import '@jagveerllc/design/tailwind.css';
+@import '@jagveerllc/design/instance.css';
+@source '../node_modules/@jagveerllc/platform/fesm2022/*.mjs';
+@source './*.stories.ts';
+
+:root {
+  --accent: #85e1cf;
+  --accent-hover: #a8efe0;
+  --on-accent: #0b2023;
+  --accent-fg: #85e1cf;
+}

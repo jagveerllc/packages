@@ -1,0 +1,4 @@
+{
+  "answered": "event: step\ndata: {\"label\":\"Read\\na page\"}\n\nevent: answer\ndata: {\"text\":\"<b>Yes</b>\",\"mood\":\"VeryGood\"}\n\nevent: end\ndata: {}\n\n",
+  "refusedHalfway": "event: step\ndata: {\"label\":\"Read\\na page\"}\n\nevent: problem\ndata: {\"type\":\"limit-reached\",\"title\":\"Limit reached\",\"status\":402,\"detail\":\"That was all.\",\"limit\":\"questions\",\"max\":3,\"code\":\"limit-reached\",\"links\":{\"upgrade\":\"https://account.example.org/billing?product=stories\"}}\n\n"
+}

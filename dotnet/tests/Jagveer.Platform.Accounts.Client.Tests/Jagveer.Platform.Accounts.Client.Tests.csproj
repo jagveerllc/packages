@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Jagveer.Platform.Accounts.Client/Jagveer.Platform.Accounts.Client.csproj" />
+    <None Include="../../../contracts/accounts-service-v1.json" CopyToOutputDirectory="PreserveNewest" Link="fixtures/accounts-service-v1.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Public configuration and wire contracts for Jagveer applications.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- For the tests of Accounts, which answers these: $(PkgJagveer_Platform_Contracts)/contracts, with GeneratePathProperty. -->
+    <None Include="$(MSBuildThisFileDirectory)../../../contracts/*.json" Pack="true" PackagePath="/contracts/" />
+  </ItemGroup>
+</Project>

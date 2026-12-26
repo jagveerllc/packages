@@ -1,0 +1,373 @@
+{
+  "$comment": "The settings that every app has. The app checks their values when it starts; this refuses a name it does not know.",
+  "publicUrl": {
+    "type": "string",
+    "pattern": "^(https?://[^/?#\\s]+/?)?$"
+  },
+  "accounts": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "url",
+      "apiUrl",
+      "issuer"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "pattern": "^https?://[^/?#\\s]+"
+      },
+      "apiUrl": {
+        "type": "string",
+        "pattern": "^https?://[^/?#\\s]+"
+      },
+      "issuer": {
+        "type": "string",
+        "pattern": "^https?://[^/?#\\s]+"
+      },
+      "metadataAddress": {
+        "type": "string"
+      }
+    }
+  },
+  "instance": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z]([a-z0-9-]{0,30}[a-z0-9])?$"
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "defaultLocale": {
+        "type": "string"
+      },
+      "supportedLocales": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "timeZone": {
+        "type": "string"
+      }
+    }
+  },
+  "branding": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "logo": {
+        "type": "string"
+      },
+      "favicon": {
+        "type": "string"
+      },
+      "socialImage": {
+        "type": "string"
+      },
+      "accentColor": {
+        "type": "string"
+      },
+      "theme": {
+        "enum": [
+          "dark",
+          "light",
+          "system"
+        ]
+      },
+      "allowUserTheme": {
+        "type": "boolean"
+      },
+      "fontFamily": {
+        "enum": [
+          "system",
+          "sans",
+          "serif",
+          "mono"
+        ]
+      },
+      "tagline": {
+        "type": "string"
+      }
+    }
+  },
+  "links": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "documentation": {
+        "type": "string"
+      },
+      "support": {
+        "type": "string"
+      },
+      "terms": {
+        "type": "string"
+      },
+      "privacy": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "about": {
+        "type": "string"
+      },
+      "contact": {
+        "type": "string"
+      },
+      "home": {
+        "type": "string"
+      },
+      "communityGuidelines": {
+        "type": "string"
+      }
+    }
+  },
+  "navigation": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "landingPage": {
+        "type": "string"
+      },
+      "order": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "hidden": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "showWorkspaceSwitcher": {
+        "type": "boolean"
+      },
+      "showPoweredBy": {
+        "type": "boolean"
+      },
+      "customLinks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "url"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "forwardedHeaders": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "knownNetworks": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "forwardLimit": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  },
+  "outbound": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "allowedHosts": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "rateLimits": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "address": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000
+      },
+      "agent": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000
+      },
+      "sensitive": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000
+      }
+    }
+  },
+  "ai": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "enum": [
+          "none",
+          "gemini",
+          "vertex",
+          "openai",
+          "anthropic"
+        ]
+      },
+      "model": {
+        "type": "string"
+      },
+      "thinkingLevel": {
+        "enum": [
+          "",
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      "baseUrl": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": "string"
+      },
+      "location": {
+        "type": "string"
+      },
+      "models": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "thinkingLevel": {
+              "enum": [
+                "",
+                "minimal",
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "usageMultiplier": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "outputMultiplier": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "cachedInputMultiplier": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            }
+          }
+        }
+      }
+    },
+    "required": [
+      "provider"
+    ],
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "provider": {
+              "const": "vertex"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "projectId"
+          ],
+          "properties": {
+            "projectId": {
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "provider": {
+              "const": "openai"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "baseUrl"
+          ],
+          "properties": {
+            "baseUrl": {
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "provider": {
+              "enum": [
+                "openai",
+                "anthropic"
+              ]
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "model"
+          ],
+          "properties": {
+            "model": {
+              "minLength": 1
+            }
+          }
+        }
+      }
+    ]
+  }
+}

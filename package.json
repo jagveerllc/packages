@@ -1,0 +1,73 @@
+{
+  "name": "jagveer-packages",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "workspaces": [
+    "packages/design",
+    "packages/platform"
+  ],
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0"
+  },
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "build": "ng-packagr -p packages/platform/ng-package.json -c tsconfig.lib.json",
+    "test": "npm run format:check && npm test -w @jagveerllc/design && node --test tests/*.test.mjs && npm run pack:all && npm run test:packed",
+    "test:packed": "node tests/install-packed.mjs && node tools/browser-api.mjs && npm run i18n:check && ng test --watch=false",
+    "i18n:extract": "npm run pack:all && node tests/install-packed.mjs && ng extract-i18n",
+    "i18n:check": "ng extract-i18n --output-path node_modules/.cache/i18n-extract && node shared/translated/spa/@app@/scripts/i18n-check.mjs node_modules/.cache/i18n-extract/messages.json packages/platform/i18n/locale",
+    "pack:all": "npm run build && node -e \"require('fs').mkdirSync('artifacts',{recursive:true})\" && npm pack -w @jagveerllc/design --pack-destination ./artifacts && npm pack ./dist/platform --pack-destination ./artifacts",
+    "storybook": "npm run pack:all && node tests/install-packed.mjs && storybook dev -p 6006 --no-open",
+    "storybook:build": "node tests/install-packed.mjs && tsc --noEmit -p .storybook/tsconfig.json && storybook build --disable-telemetry",
+    "lint": "eslint \"packages/platform/**/*.ts\" \"tests/**/*.ts\"",
+    "format": "prettier --write \"packages/**/*.{ts,mjs,css}\" \"tests/**/*.{ts,mjs}\" \"tools/*.mjs\"",
+    "format:check": "prettier --check \"packages/**/*.{ts,mjs,css}\" \"tests/**/*.{ts,mjs}\" \"tools/*.mjs\""
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "3.2.0",
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/localize": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
+    "@eslint/js": "10.0.1",
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/angular-vite": "11.0.7",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "22.20.8",
+    "angular-eslint": "22.8.0",
+    "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "jsdom": "30.1.3",
+    "marked": "18.4.4",
+    "ng-packagr": "22.3.0",
+    "oidc-client-ts": "3.5.0",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "rxjs": "7.8.2",
+    "storybook": "11.0.7",
+    "tailwindcss": "4.3.5",
+    "tslib": "2.9.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2",
+    "zone.js": "0.16.4"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "tabWidth": 2,
+    "useTabs": false,
+    "semi": true,
+    "bracketSpacing": true,
+    "arrowParens": "always",
+    "trailingComma": "es5"
+  }
+}

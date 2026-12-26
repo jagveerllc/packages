@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/platform",
+  "allowedNonPeerDependencies": ["modern-screenshot"],
+  "lib": { "entryFile": "public-api.ts" },
+  "assets": [
+    { "input": ".", "glob": "LICENSE", "output": "." },
+    { "input": ".", "glob": "NOTICE", "output": "." },
+    { "input": "i18n/locale", "glob": "messages.json", "output": "i18n/locale" },
+    { "input": "notifications", "glob": "push-worker.js", "output": "push" },
+    { "input": "start", "glob": "new-version.js", "output": "start" },
+    { "input": "test-accounts", "glob": "**/*", "output": "test-accounts" }
+  ]
+}

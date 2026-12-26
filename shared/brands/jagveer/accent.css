@@ -1,0 +1,18 @@
+/*
+ * Jagveer's accent: neutral. This file is a copy: change it in the shared packages' repository (shared/brands),
+ * whose tools/repos.py keeps every copy the same.
+ */
+:root {
+  --accent: #e6ebf2;
+  --accent-hover: #ffffff;
+  --on-accent: #0b0f15;
+  --accent-fg: #7cc4e0;
+}
+
+/* Text and lines in the accent colour need a darker shade on light pages. */
+:root[data-theme='light'] {
+  --accent: #121926;
+  --accent-hover: #28364e;
+  --on-accent: #ffffff;
+  --accent-fg: #3d606e;
+}

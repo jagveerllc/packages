@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "packed": {
+      "projectType": "application",
+      "root": "tests",
+      "sourceRoot": "tests",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "tests/main.ts",
+            "polyfills": ["@angular/localize/init"],
+            "tsConfig": "tests/tsconfig.spec.json"
+          },
+          "configurations": { "words": { "browser": "tests/words.ts" } }
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "buildTarget": "packed:build:words",
+            "format": "json",
+            "outputPath": "packages/platform/i18n/locale"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tests/tsconfig.spec.json",
+            "buildTarget": "packed:build",
+            "isolate": true
+          }
+        }
+      }
+    }
+  }
+}

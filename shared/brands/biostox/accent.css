@@ -1,0 +1,18 @@
+/*
+ * Biostox's accent: bioluminescent green. This file is a copy: change it in the shared packages' repository (shared/brands),
+ * whose tools/repos.py keeps every copy the same.
+ */
+:root {
+  --accent: #00d4aa;
+  --accent-hover: #2ee6bf;
+  --on-accent: #02201a;
+  --accent-fg: #34e0bb;
+}
+
+/* Text and lines in the accent colour need a darker shade on light pages. */
+:root[data-theme='light'] {
+  --accent: #006853;
+  --accent-hover: #005242;
+  --on-accent: #ffffff;
+  --accent-fg: #006853;
+}

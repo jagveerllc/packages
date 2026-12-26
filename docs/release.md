@@ -27,7 +27,8 @@ environment `release`, and gives it a login for a short time.
 3. **npmjs.com**: a [trusted publisher](https://docs.npmjs.com/trusted-publishers) for each package, with the same
    repository, workflow and environment, that may publish. npm accepts it only for a package that exists. For the first version,
    give the environment a secret `NPM_TOKEN` with a token that can only stage packages of the scope. The run stages the version,
-   an owner approves it on npmjs.com, and then the token and the secret are deleted.
+   an owner approves it on npmjs.com, and then the token and the secret are deleted. Add the trusted publisher just before the
+   second version: npm drops one that hasn't published within two days.
 
 npm links each version to the commit and the run that built it.
 

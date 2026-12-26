@@ -7,7 +7,7 @@ options:
 timeout: 1800s
 steps:
   - id: scripts-secrets-database
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
     entrypoint: bash
     args:
       - -euc
@@ -25,7 +25,7 @@ steps:
     entrypoint: bash
     args: ["tools/verify.sh", "browser"]
   - id: dotnet
-    name: mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+    name: mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60
     entrypoint: bash
     args: ["tools/verify.sh", "dotnet"]
     env: ["PLATFORM_TEST_POSTGRES=Host=ci-postgres;Port=5432;Username=postgres;Password=postgres"]

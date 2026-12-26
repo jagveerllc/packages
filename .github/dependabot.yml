@@ -59,6 +59,9 @@ updates:
       # 6.6.0 fails on a variable that holds a list (adorsys/keycloak-config-cli#1796), as the realm's redirect addresses do.
       - dependency-name: "adorsys/keycloak-config-cli"
         versions: [">= 6.6.0"]
+      # The table has three Pythons, each for what it runs: another version is chosen by hand.
+      - dependency-name: "python"
+        update-types: ["version-update:semver-minor"]
     groups:
       images:
         patterns: ["*"]

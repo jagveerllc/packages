@@ -3,7 +3,7 @@
     <ProjectReference Include="../../src/Jagveer.Platform.Runtime/Jagveer.Platform.Runtime.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <EmbeddedResource Include="../../../shared/brands/arxtic/mcp-icon.jpg" LogicalName="mcp-icon.jpg" />
     <None Include="../../../contracts/*.json" CopyToOutputDirectory="PreserveNewest" Link="fixtures/%(Filename)%(Extension)" />
   </ItemGroup>

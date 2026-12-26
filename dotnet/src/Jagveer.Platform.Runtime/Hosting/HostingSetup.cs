@@ -43,7 +43,10 @@ public static class HostingSetup
         if (!app.Environment.IsDevelopment()) app.UseHsts();
         return app.Use((context, next) =>
         {
-            if (!context.Request.Path.StartsWithSegments("/api")) return next(context);
+            // What programs ask for. An app's other addresses are pages and files, which set their own headers.
+            var path = context.Request.Path;
+            if (!path.StartsWithSegments("/api") && !path.StartsWithSegments("/mcp") && !path.StartsWithSegments("/.well-known"))
+                return next(context);
             // At the last moment: a problem clears what was set before it.
             context.Response.OnStarting(() =>
             {

@@ -12,6 +12,7 @@ Mostly fixes from an audit of all repositories.
   One that said nothing was accepted, which could have been an ID token of a provider other than Keycloak.
 - The worker for notifications opens and shows only addresses of the app itself, and so does the notice about a new version.
 - The release fetches npm by the hash in `package.json`, and nothing else from npm's registry.
+- `/mcp` and `/.well-known/` answer with the same protective headers as `/api`.
 - The web server's log has no queries and no referrers any more. Both held the codes that end a sign-in, signed links and invitations.
 - The charts' network policies keep pods away from every link-local address and from the metadata servers of Azure, Alibaba Cloud, AWS and
   Google Cloud. Without an Ingress or HTTPRoute, only the web app and the release itself reach the API.

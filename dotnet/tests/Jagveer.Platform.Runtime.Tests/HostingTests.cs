@@ -104,6 +104,9 @@ public sealed class HostingTests
                 throw new RuleException(410);
             });
             app.MapGet("/api/picture", (HttpContext context) => context.Response.Headers.CacheControl = "public, max-age=60");
+            app.MapGet("/.well-known/oauth-authorization-server", (HttpContext context) => context.Response.Headers.CacheControl = "public, max-age=300");
+            app.MapPost("/mcp", () => "{}");
+            app.MapGet("/page", () => "a page");
             app.MapGet("/api/card", (HttpContext context) => context.Response.Headers.ContentSecurityPolicy = "frame-ancestors *");
         });
         var gone = await app.SendAsync("GET /api/gone");
@@ -112,6 +115,15 @@ public sealed class HostingTests
         Assert.Equal(["DENY"], gone.Headers.GetValues("X-Frame-Options"));
         Assert.Equal("public, max-age=60", (await app.SendAsync("GET /api/picture")).Headers.CacheControl!.ToString());
         Assert.False((await app.SendAsync("GET /api/card")).Headers.Contains("X-Frame-Options"));
+        // Assistants ask at these two, outside /api.
+        foreach (var (request, kept) in new[] { ("GET /.well-known/oauth-authorization-server", "public, max-age=300"), ("POST /mcp", "no-store") })
+        {
+            var answer = await app.SendAsync(request);
+            Assert.Equal(kept, answer.Headers.CacheControl!.ToString());
+            Assert.Equal(["nosniff"], answer.Headers.GetValues("X-Content-Type-Options"));
+            Assert.Equal(["DENY"], answer.Headers.GetValues("X-Frame-Options"));
+        }
+        Assert.False((await app.SendAsync("GET /page")).Headers.Contains("X-Content-Type-Options"));
     }
 
     /// <summary>What the host of an app in this environment writes to the console when it logs.</summary>

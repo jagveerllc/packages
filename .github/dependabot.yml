@@ -34,6 +34,9 @@ updates:
       # Major upgrades are done by hand (they need code changes and review).
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # 2.5.0 needs the .NET 11 versions of Microsoft's libraries, and the applications run on .NET 10.
+      - dependency-name: "ModelContextProtocol*"
+        versions: [">= 2.5.0"]
     groups:
       nuget-minor:
         update-types: [minor, patch]

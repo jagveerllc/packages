@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
+      actions: read
       contents: read
     services:
       ci-postgres:
@@ -32,6 +33,14 @@ jobs:
       GIT_CONFIG_KEY_0: safe.directory
       GIT_CONFIG_VALUE_0: "*"
     steps:
+      # GitHub makes a missing environment by itself, and one without a reviewer lets the job below publish at once.
+      - name: The environment release needs an approval
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/release" \
+            --jq '.protection_rules | any(.type == "required_reviewers" and (.reviewers | length) > 0)' | grep -qx true ||
+            { echo "::error::Give the environment release a required reviewer (docs/release.md)"; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0

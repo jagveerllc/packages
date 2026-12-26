@@ -7,7 +7,8 @@ server. A version is published once: any change, even of one byte, is a new vers
    `dotnet/Directory.Build.props` and the locks. Give CHANGELOG.md a section for it that says what a host must do. Push to
    `main` and wait for CI.
 2. Tag that commit `vX.Y.Z`. [`release.yml`](../.github/workflows/release.yml) runs on GitHub: it refuses a tag that isn't on
-   `main`, runs every check again and keeps the archives, their manifest and the SBOM as the run's artifact `packages`.
+   `main` and an environment that needs no approval, runs every check again, and keeps the archives, their manifest and the SBOM
+   as the run's artifact `packages`.
 3. Approve the environment `release` on the run's page. A second job, which installs and builds nothing, publishes those
    archives (`tools/publish.py`). `X.Y.Z-rc.N` gets npm's tag `next`, and a final version `latest`.
 4. Download the artifact, run `python3 tools/consumers.py record DIRECTORY` and commit `releases/<version>.json`. Then

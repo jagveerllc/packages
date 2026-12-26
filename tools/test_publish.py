@@ -24,7 +24,11 @@ case "$last" in
   *) exit 22 ;;
 esac
 '''
-COMMAND = '#!/bin/bash\necho "$(basename "$0") $*" >> "$CALLS"\n'
+# A token that may only stage is refused when it publishes.
+COMMAND = '''#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+[ -z "$STAGE_ONLY" ] || [ "$3" != publish ]
+'''
 
 
 class Publish(unittest.TestCase):
@@ -86,12 +90,20 @@ class Publish(unittest.TestCase):
         self.assertIn('has another @jagveerllc/platform', self.release('1.2.0').stderr)
         self.assertEqual(self.pushed, [])
 
-    def test_the_first_version_is_staged(self):
+    def test_the_first_version_uses_a_token(self):
         result = self.release('1.2.0', NPM_TOKEN='secret')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(all(' stage publish --provenance ' in line for line in self.pushed[:2]))
+        self.assertEqual([line.split()[3] for line in self.pushed[:2]], ['publish', 'publish'])
         self.assertEqual((self.folder / 'npmrc').read_text(), '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n')
         self.assertNotIn('secret', self.calls + result.stdout)
+
+    def test_a_token_that_may_only_stage(self):
+        result = self.release('1.2.0', NPM_TOKEN='secret', STAGE_ONLY='yes')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([line.split()[3:5] for line in self.pushed[1:4:2]], [['stage', 'publish']] * 2)
+        self.assertEqual(len(self.pushed), 7)
+        self.assertNotEqual(self.release('1.2.0', STAGE_ONLY='yes').returncode, 0)
+        self.assertEqual(len(self.pushed), 1)
 
     def test_other_archives_than_the_checked_ones(self):
         self.assertIn('not v1.3.0', self.release('1.2.0', 'v1.3.0').stderr)

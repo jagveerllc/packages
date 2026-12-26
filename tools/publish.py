@@ -36,23 +36,29 @@ def fetch(address, *options, data=None):
 
 
 def publish_npm(files, version):
-    command = ['publish']
+    npm = ('npx', '--yes', json.loads((ROOT / 'package.json').read_text())['packageManager'])
     environment = dict(os.environ)
-    if environment.get('NPM_TOKEN'):
-        # npm lets a workflow publish without a key only once the package exists. The first version is staged with a token that
-        # can do nothing else, and an owner approves it on npmjs.com. npm fills in the variable itself.
-        command = ['stage', 'publish', '--provenance']
+    token = environment.get('NPM_TOKEN')
+    if token:
+        # npm fills in the variable itself.
         npmrc = Path(environment['RUNNER_TEMP']) / 'npmrc'
         npmrc.write_text(NPM.removeprefix('https:') + ':_authToken=${NPM_TOKEN}\n')
         environment['NPM_CONFIG_USERCONFIG'] = str(npmrc)
-    npm = json.loads((ROOT / 'package.json').read_text())['packageManager']
     for name in NPM_PACKAGES:
         integrity = 'sha512-' + base64.b64encode(hashlib.sha512((ARTIFACTS / files[name]).read_bytes()).digest()).decode()
         there = fetch(NPM + name.replace('/', '%2f'), 'Accept: application/json').get('versions', {}).get(version)
         if there is None:
             # A pre-release never becomes `latest`.
-            run('npx', '--yes', npm, *command, './' + files[name], '--registry', NPM, '--access', 'public',
-                '--tag', 'next' if '-' in version else 'latest', '--ignore-scripts', env=environment)
+            options = ('./' + files[name], '--registry', NPM, '--access', 'public',
+                       '--tag', 'next' if '-' in version else 'latest', '--ignore-scripts', '--provenance')
+            try:
+                run(*npm, 'publish', *options, env=environment)
+            except subprocess.CalledProcessError:
+                if not token:
+                    raise
+                # npm lets some tokens only stage a version. An owner then approves it on npmjs.com.
+                print(f'::warning::npm refused to publish {name} with this token, so it is staged for approval', flush=True)
+                run(*npm, 'stage', 'publish', *options, env=environment)
         elif there['dist']['integrity'] == integrity:
             print(name, version, 'is on npmjs.com', flush=True)
         else:

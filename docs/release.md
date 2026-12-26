@@ -25,10 +25,13 @@ environment `release`, and gives it a login for a short time.
 2. **nuget.org**: a [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) policy for this
    repository, workflow and environment, which may publish new packages and versions that match `Jagveer.Platform.*`.
 3. **npmjs.com**: a [trusted publisher](https://docs.npmjs.com/trusted-publishers) for each package, with the same
-   repository, workflow and environment, that may publish. npm accepts it only for a package that exists. For the first version,
-   give the environment a secret `NPM_TOKEN` with a token that can only stage packages of the scope. The run stages the version,
-   an owner approves it on npmjs.com, and then the token and the secret are deleted. Add the trusted publisher just before the
-   second version: npm drops one that hasn't published within two days.
+   repository, workflow and environment. Allow it to publish directly, so that nobody has to approve a version there. Add it just
+   before a release: npm drops one that hasn't published within two days.
+
+npm accepts a trusted publisher only for a package that exists. For the first version, give the environment a secret `NPM_TOKEN`:
+a granular token that may read and write the scope's packages and bypasses two-factor authentication, for one release. Delete
+the token and the secret afterwards. If npm lets the token only stage, the run stages the version, and an owner approves it on
+npmjs.com.
 
 npm links each version to the commit and the run that built it.
 

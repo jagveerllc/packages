@@ -34,7 +34,8 @@ wins. It names a pattern once. The code, or the guide linked here, has the detai
 | Taking away a column or table | In two releases, because the version before still serves while the new one starts. The first stops using it and the next drops it, with `// Safe since <the first one's version>` above the statement. A rename is a new column and a drop. A required column needs a default. `check-migrations.sh` refuses the rest. The first one runs in production before the second goes there |
 | Deleting what people made | A "Deleted" list with 30 days to restore, then a worker erases it |
 | Background work | A hosted worker that is safe to run twice: row locks, leases or idempotency keys |
-| Health | `MapHealth()`: `/health/live` and `/health/ready`, not routed publicly |
+| Health | `MapHealth()`: `/health/live` and `/health/ready`. Never routed publicly: the web app's nginx answers 404 too |
+| The web server's log | The shared `request-log.conf`: no queries and no referrers, which can hold a sign-in's code or a signed link. A path that is itself a secret has `secret-path.conf` ([shared files](../shared/README.md#the-web-servers-log)) |
 | Logs | One JSON object per line, from `AddHosting`. An error is for what somebody has to look at, and `LogEvents.CorrectByHand` for what a person has to put right ([server guide](server.md#logs)). The app's own user ID. Never a sign-in ID, email, token or what people wrote |
 | Fetching a URL someone supplied | `OutboundHttp`. Never a plain `HttpClient`. `Feed.Read` for RSS and Atom |
 | Signed links, tokens of other services | `AddAppSecret`: one setting, `App:SigningSecret`. No keys in files or tables and no certificate. API keys and invitations are stored as `SecretTokens.Hash` |

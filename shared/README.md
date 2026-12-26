@@ -41,6 +41,18 @@ new logo, make the icons with `node tools/brand-icons.mjs <product>`, and later 
 `images.Dockerfile` is the table of the images that all repositories build, test and run with. A reference anywhere is
 `name:tag@digest`, with the digest of the table. Dependabot updates the table.
 
+## The web server's log
+
+`apps/docker/nginx/snippets/` has two files for each app's `default.conf.template`:
+
+- `request-log.conf`, included at the top, defines the log `requests`: a line per request without its query and without the page it came
+  from. Both can hold what opens something: a signed link, an invitation, the code that ends a sign-in. Each `server` says
+  `access_log /var/log/nginx/access.log requests;`.
+- `secret-path.conf` goes into a `location` whose path is a secret, such as `/join/<token>`. Nothing of it is logged.
+
+A new route with a token in its path needs a location of its own. Better, put the token in a header, a form or the fragment.
+nginx's error log can't be shaped: it quotes the whole request when the API doesn't answer, so a token in a query should end soon.
+
 ## Changing something
 
 ```sh

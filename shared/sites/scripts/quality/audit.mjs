@@ -30,7 +30,7 @@
 import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createGzip } from 'node:zlib';
@@ -102,10 +102,9 @@ async function serveDist(dir, spa) {
   const isFile = (p) => existsSync(p) && statSync(p).isFile();
   // Text is gzipped, as nginx does, so page weights are close to what the image serves.
   const GZIP = /^(text\/|application\/(json|xml)|image\/svg)/;
-  let accepts = false;
-  const send = (res, status, file) => {
+  const answer = (req, res, status, file) => {
     const type = TYPES[extname(file)] ?? 'application/octet-stream';
-    if (accepts && GZIP.test(type)) {
+    if (/\bgzip\b/.test(req.headers['accept-encoding'] ?? '') && GZIP.test(type)) {
       res.writeHead(status, { 'content-type': type, 'content-encoding': 'gzip', vary: 'Accept-Encoding' });
       createReadStream(file).pipe(createGzip()).pipe(res);
     } else {
@@ -114,18 +113,18 @@ async function serveDist(dir, spa) {
     }
   };
   const server = createServer((req, res) => {
-    accepts = /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
+    const send = (...file) => answer(req, res, ...file);
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     const file = normalize(join(root, path));
-    if (!file.startsWith(root)) return res.writeHead(400).end();
-    if (path.endsWith('/') && isFile(join(file, 'index.html'))) return send(res, 200, join(file, 'index.html'));
-    if (!path.endsWith('/') && isFile(file)) return send(res, 200, file);
+    if (!file.startsWith(root + sep)) return res.writeHead(400).end();
+    if (path.endsWith('/') && isFile(join(file, 'index.html'))) return send(200, join(file, 'index.html'));
+    if (!path.endsWith('/') && isFile(file)) return send(200, file);
     if (!path.endsWith('/') && isFile(join(file, 'index.html'))) {
-      if (spa) return send(res, 200, join(file, 'index.html'));
+      if (spa) return send(200, join(file, 'index.html'));
       return res.writeHead(301, { location: `${path}/` }).end();
     }
-    for (const page of ['404.html', '404/index.html']) if (isFile(join(root, page))) return send(res, 404, join(root, page));
-    if (spa) return send(res, 200, join(root, 'index.html'));
+    for (const page of ['404.html', '404/index.html']) if (isFile(join(root, page))) return send(404, join(root, page));
+    if (spa) return send(200, join(root, 'index.html'));
     res.writeHead(404).end('not found');
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));

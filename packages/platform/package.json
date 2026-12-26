@@ -4,7 +4,7 @@
   "description": "Jagveer Angular UI, runtime configuration, sign-in and optional application integrations",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jzingh98/packages.git",
+    "url": "git+https://github.com/jagveerllc/packages.git",
     "directory": "packages/platform"
   },
   "license": "AGPL-3.0-only",

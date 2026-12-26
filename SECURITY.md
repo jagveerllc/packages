@@ -1,7 +1,7 @@
 # Security
 
 Never report a vulnerability in a public issue. Use
-[GitHub's private reporting](https://github.com/jzingh98/packages/security/advisories/new)
+[GitHub's private reporting](https://github.com/jagveerllc/packages/security/advisories/new)
 (the repository's **Security** tab, **Advisories**, **Report a vulnerability**).
 If you can't open the form, ask the operator of your installation for a private
 way to reach the maintainer, without the details. For help with signing in or

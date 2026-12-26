@@ -130,7 +130,7 @@ def inspect_nuget(file, name, version, *, check_project=False):
             require(examples <= set(package.namelist()), 'missing examples in ' + name)
             verify_dependencies(spec, name, version)
         repository = spec.find('{*}repository')
-        require(repository.get('url') == 'https://github.com/jzingh98/packages', 'NuGet repository mismatch')
+        require(repository.get('url') == 'https://github.com/jagveerllc/packages', 'NuGet repository mismatch')
         return repository.get('commit')
 
 

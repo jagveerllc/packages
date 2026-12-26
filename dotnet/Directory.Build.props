@@ -6,7 +6,7 @@
     <Version>0.1.0</Version>
     <Authors>Jagveer Technologies LLC</Authors>
     <Copyright>Copyright (c) 2026 Jagveer Technologies LLC</Copyright>
-    <RepositoryUrl>https://github.com/jzingh98/packages</RepositoryUrl>
+    <RepositoryUrl>https://github.com/jagveerllc/packages</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

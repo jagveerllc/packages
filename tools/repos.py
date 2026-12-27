@@ -128,7 +128,7 @@ def update_images(text, table):
 
     def update(match):
         reference = match[0]
-        if SKIPPED_IMAGES.search(reference) or not re.match('[a-z]', reference):
+        if SKIPPED_IMAGES.search(reference) or not re.match(r'(?!v\d)[a-z]', reference):
             return reference
         name, tag, digest = split(reference)
         tags = [known for image, known in table if image == name]

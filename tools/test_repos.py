@@ -52,7 +52,7 @@ class Images(unittest.TestCase):
 
     def test_unknown_images_and_references_that_are_not_ours_to_pin(self):
         self.assertEqual(self.update(f'redis:8@{OLD}')[1], ['redis:8 is not in the table'])
-        for reference in (f'registry.example.com/app:1@{OLD}', f'europe-docker.pkg.dev/team/images/app:1@{OLD}', f'0.13.1@{OLD}'):
+        for reference in (f'registry.example.com/app:1@{OLD}', f'europe-docker.pkg.dev/team/images/app:1@{OLD}', f'0.13.1@{OLD}', f'v2.15.0@{OLD}'):
             self.assertEqual(self.update(reference), (reference, []))
 
     def test_every_shared_file_uses_the_table(self):

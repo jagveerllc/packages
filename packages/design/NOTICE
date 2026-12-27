@@ -4,7 +4,8 @@ Copyright (c) 2026 Jagveer Technologies LLC.
 
 The application UI kit and instance styles derive from the Arxtic shared styles.
 Distributed under the GNU Affero General Public License version 3 only. See LICENSE.
-Font names refer to fonts supplied and licensed by the host. This package includes no fonts, brand assets or trademark rights.
+Font names refer to fonts supplied and licensed by the host. This package includes no fonts, brand assets or trademark rights: see
+<https://github.com/jagveerllc/packages/blob/main/TRADEMARKS.md>.
 
 Ship the license and applicable notices with each redistribution. Provide a
 prominent, free link to the complete corresponding source of the running

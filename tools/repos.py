@@ -26,12 +26,12 @@ GROUPS = {
     'releases': (*APPS, *SITES),               # that publishes the images in its cloudbuild/images.txt
     'apps': APPS,                              # the products and Accounts
     'products': tuple(app for app in APPS if app != 'accounts'),
-    'public': (*APPS, 'packages'),             # the open-source repositories
+    'public': (*APPS, 'packages', 'connectors'),  # the open-source repositories
     'sites': SITES,
     'translated': ('arxtic', 'ayrport'),       # whose pages come in several languages
     'playwright': ('arxtic', 'ayrport', 'biostox', 'caxadia', 'xygnal'),  # whose end-to-end tests are Playwright's
 }
-REPOSITORIES = (*APPS, *SITES, 'studio', 'infrastructure', 'packages')
+REPOSITORIES = (*APPS, *SITES, 'studio', 'infrastructure', 'packages', 'connectors')
 # Where each file of shared/brands/<brand> goes: repository and path. @app@ is the product's, or Accounts for Jagveer.
 BRANDS = {
     'logo.svg': (('@app@', 'spa/@app@/public/favicon.svg'), ('portfolio', 'spa/portfolio/public/favicon.svg'),
@@ -41,7 +41,8 @@ BRANDS = {
                     ('marketing', 'sites/@brand@/public/favicon.ico')),
     'apple-touch-icon.png': (('@app@', 'spa/@app@/public/apple-touch-icon.png'),
                              ('portfolio', 'spa/portfolio/public/apple-touch-icon.png'),
-                             ('marketing', 'sites/@brand@/public/apple-touch-icon.png')),
+                             ('marketing', 'sites/@brand@/public/apple-touch-icon.png'),
+                             ('connectors', 'plugins/@brand@/.claude-plugin/icon.png')),
     **{icon: (('@app@', 'spa/@app@/public/' + icon),) for icon in ('icon-192.png', 'icon-512.png', 'icon-maskable.png')},
     'mcp-icon.jpg': (('@app@', 'backend/@App@.Api/Mcp/mcp-icon.jpg'),),
     'accent.css': (('@app@', 'spa/@app@/src/accent.css'), ('accounts', 'identity/themes/@brand@/login/resources/css/accent.css'),
@@ -51,6 +52,8 @@ BRANDS = {
 WITHOUT = {
     ('accounts', 'identity/themes/caxadia/login/resources/img/logo.svg'): 'its two thin rings are on a dark tile there',
     ('marketing', 'sites/jagveer/public/products/jagveer.svg'): 'the company is not one of its products',
+    ('connectors', 'plugins/jagveer/.claude-plugin/icon.png'): 'Accounts has no plugin',
+    ('connectors', 'TRADEMARKS.md'): 'its license is Apache-2.0, and a plugin is nothing to host',
     ('accounts', 'charts/accounts/ci/base.yaml'): 'it needs Keycloak and a catalog, and not itself',
     ('chaox', 'cloudbuild/release.yaml'): 'also publishes a Python and an npm package',
     ('marketing', 'cloudbuild/publish.yaml'): 'fetches the guides of the products before its images',

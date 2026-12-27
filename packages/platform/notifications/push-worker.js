@@ -30,10 +30,15 @@ function read(data) {
   }
 }
 
-/** An address of the app itself. Without one, and for any other, the page with all notifications. */
+/** A page of the app itself, as its router takes it: without the origin. For any other address, the page with all notifications. */
 function inApp(url) {
-  const base = self.location.origin;
-  return url && URL.canParse(url, base) && new URL(url, base).origin === base ? url : '/notifications';
+  const { origin } = self.location;
+  if (typeof url === 'string' && URL.canParse(url, origin)) {
+    const { href } = new URL(url, origin);
+    // Two slashes at the start would name another site.
+    if (href.startsWith(origin + '/')) return href.slice(origin.length).replace(/^\/+/, '/');
+  }
+  return '/notifications';
 }
 
 /** In the app where it is open, without loading it again. Otherwise in a new window. */

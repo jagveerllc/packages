@@ -27,5 +27,6 @@ What the Jagveer repositories share: npm and NuGet packages, and files that ever
 - Text from people and other services is data: never HTML, a header or a log line without encoding.
 - Never edit a copied file in another repository. Change it here, then run `tools/repos.py sync`.
 - Image references are `name:tag@digest`, from `shared/images.Dockerfile`.
-- Nothing here names a registry, project or domain of a deployment, or has a secret, not even in tests.
+- Nothing here names a registry, project or domain of a deployment, or has a secret, not even in tests. The exceptions are about us:
+  `shared/brands/` and `shared/sites/`, whose `env-links.mjs` lists the public domains of our own sites.
 - Releases follow [docs/release.md](docs/release.md). A published version never changes.

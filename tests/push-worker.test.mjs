@@ -41,12 +41,16 @@ test('an entry that comes twice is shown once', async () => {
 
 test('an entry leads only into the app', async () => {
   for (const [url, opens] of [
-    ['https://app.example/posts/1', 'https://app.example/posts/1'],
+    ['https://app.example/posts/1?new=1#c2', '/posts/1?new=1#c2'],
+    ['/posts/1', '/posts/1'],
+    ['https://app.example//other.example', '/other.example'],
     [undefined, '/notifications'],
+    [{ href: '/posts/1' }, '/notifications'],
     ['https://other.example/', '/notifications'],
     ['//other.example', '/notifications'],
     ['/\\other.example', '/notifications'],
     ['javascript:alert(1)', '/notifications'],
+    ['blob:https://app.example/0b1c', '/notifications'],
     ['https://', '/notifications'],
   ]) {
     const { self, send } = worker();

@@ -163,6 +163,9 @@ class Repositories(unittest.TestCase):
                                               'spa/accounts/public/favicon.svg', 'identity/themes/jagveer/login/resources/img/logo.svg'])
         self.assertIn('sites/jagveer/public/products/caxadia.svg', places('marketing'))
         self.assertNotIn('sites/jagveer/public/products/jagveer.svg', places('marketing'))
+        for brand in ('caxadia', 'jagveer'):
+            write(repos.SHARED / 'brands' / brand / 'apple-touch-icon.png', brand)
+        self.assertEqual(places('connectors'), ['plugins/caxadia/.claude-plugin/icon.png'])
         arxtic = self.checkout('arxtic')
         repos.sync(arxtic, TABLE)
         self.assertEqual((arxtic / 'spa/arxtic/public/favicon.ico').read_bytes(), b'\x00\xff@app@arxtic')

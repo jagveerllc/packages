@@ -57,7 +57,7 @@ does nothing for it.
 An app with a page that takes what somebody shares from their phone names it: `MapConfig(…, shareTo: "/share")`. It gets `title`,
 `text` and `url` in the query.
 
-`AddAccounts` needs five tables. Call `model.AddAccountTables()` in `OnModelCreating` of the context you name, and add
+`AddAccounts` needs six tables. Call `model.AddAccountTables()` in `OnModelCreating` of the context you name, and add
 a migration.
 
 ## The database

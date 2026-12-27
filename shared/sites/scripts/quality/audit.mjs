@@ -114,7 +114,13 @@ async function serveDist(dir, spa) {
   };
   const server = createServer((req, res) => {
     const send = (...file) => answer(req, res, ...file);
-    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let path;
+    try {
+      path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    } catch {
+      // As nginx answers a link with a broken `%`.
+      return res.writeHead(400).end();
+    }
     const file = normalize(join(root, path));
     if (!file.startsWith(root + sep)) return res.writeHead(400).end();
     if (path.endsWith('/') && isFile(join(file, 'index.html'))) return send(200, join(file, 'index.html'));

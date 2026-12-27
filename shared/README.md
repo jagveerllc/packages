@@ -9,7 +9,7 @@ file here is the original. The copies are in the repositories, and `tools/repos.
 | `releases/` | the applications and the sites: they publish the images in their `cloudbuild/images.txt` |
 | `apps/` | the seven applications |
 | `products/` | the applications without Accounts |
-| `public/` | the open-source repositories: the applications and this one |
+| `public/` | the open-source repositories: the applications, this one and the connectors |
 | `sites/` | the two site repositories |
 | `translated/` | the applications whose pages come in several languages |
 | `playwright/` | the applications whose end-to-end tests are Playwright's |
@@ -35,7 +35,7 @@ the migration Job, the bundled PostgreSQL, routes, network policies and the Secr
 `brands/` has what each product looks like, once: `logo.svg`, `favicon.ico`, `apple-touch-icon.png`, the icons for a phone's home
 screen (`icon-192.png`, `icon-512.png` and `icon-maskable.png`, which Android cuts to its own shape), `mcp-icon.jpg` for assistants, the accent
 colours for the dark and the light theme in `accent.css`. `jagveer/` is the company, for Accounts, the portfolio and jagveer.com.
-The copies are in the app, on its login page in Accounts and on its site, and `BRANDS` in `tools/repos.py` says where. After a
+The copies are in the app, on its login page in Accounts, on its site and in its plugin for Claude, and `BRANDS` in `tools/repos.py` says where. After a
 new logo, make the icons with `node tools/brand-icons.mjs <product>`, and later the link pictures in marketing.
 
 `images.Dockerfile` is the table of the images that all repositories build, test and run with. A reference anywhere is
@@ -48,7 +48,9 @@ new logo, make the icons with `node tools/brand-icons.mjs <product>`, and later 
 - `request-log.conf`, included at the top, defines the log `requests`: a line per request without its query and without the page it came
   from. Both can hold what opens something: a signed link, an invitation, the code that ends a sign-in. Each `server` says
   `access_log /var/log/nginx/access.log requests;`.
-- `secret-path.conf` goes into a `location` whose path is a secret, such as `/join/<token>`. Nothing of it is logged.
+- `secret-path.conf` goes into a `location` whose path is a secret, such as `/join/<token>`. Nothing of it is logged. The location
+  ignores the case (`location ~* ^/api/feeds/`), because the API answers `/api/Feeds/<token>` as well. It goes inside
+  `location ^~ /api/`, which would otherwise win.
 
 A new route with a token in its path needs a location of its own. Better, put the token in a header, a form or the fragment.
 nginx's error log can't be shaped: it quotes the whole request when the API doesn't answer, so a token in a query should end soon.

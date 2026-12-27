@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import re
 import subprocess
 import tempfile
 import unittest
@@ -57,6 +58,11 @@ class Images(unittest.TestCase):
     def test_every_shared_file_uses_the_table(self):
         table = repos.image_table(repos.IMAGES.read_text())
         self.assertEqual([(str(file), problems) for file, _, problems in repos.image_changes(repos.SHARED.parent, table)], [])
+
+    def test_a_shared_workflow_uses_the_actions_that_dependabot_updates_here(self):
+        ours = repos.ROOT / '.github/workflows/release.yml'
+        shared = repos.SHARED / 'apps/.github/workflows/pull-request.yml'
+        self.assertLessEqual(*(set(re.findall(r'uses: (\S+@\S+)', file.read_text())) for file in (shared, ours)))
 
 
 class Brands(unittest.TestCase):

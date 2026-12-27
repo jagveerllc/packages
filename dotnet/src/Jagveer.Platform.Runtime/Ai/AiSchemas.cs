@@ -55,6 +55,13 @@ internal static class AiSchemas
         if (property["type"] is JsonValue type && type.GetValue<string>() is not "null" and var name) property["type"] = new JsonArray(name, "null");
         else if (property["type"] is JsonArray types && types.All(x => x!.GetValue<string>() != "null")) types.Add("null");
         if (property["enum"] is JsonArray values && values.All(x => x is not null)) values.Add(null);
+        if (property["anyOf"] is JsonArray options && options.All(x => x!["type"] is not JsonValue one || one.GetValue<string>() != "null")) options.Add(Null());
+        // What it refers to is shared, so the null goes beside it.
+        if (property["$ref"] is not { } reference) return;
+        property.Remove("$ref");
+        property["anyOf"] = new JsonArray(new JsonObject { ["$ref"] = reference }, Null());
+
+        static JsonObject Null() => new() { ["type"] = "null" };
     }
 
     private static JsonArray Names(JsonObject properties) => new([.. properties.Select(property => (JsonNode?)property.Key)]);

@@ -120,6 +120,7 @@ public sealed class OutboundTests : IAsyncLifetime
     [InlineData("100.100.100.200", false)]
     [InlineData("fd00:ec2::254", false)]
     [InlineData("fd20:ce::254", false)]
+    [InlineData("fd00:ec2::254%1", false)]
     [InlineData("fe80::1", false)]
     [InlineData("64:ff9b::a00:1", false)]
     [InlineData("0.0.0.0", false)]

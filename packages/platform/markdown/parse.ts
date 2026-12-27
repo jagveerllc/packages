@@ -147,7 +147,9 @@ function webAddress(address: string): string | null {
   try {
     if (address.startsWith('/')) {
       const url = new URL(address, HERE);
-      return url.origin === HERE ? url.href.slice(HERE.length) : null;
+      const path = url.href.slice(HERE.length);
+      // `/..//evil.example` stays on this origin here, and its path would name another site.
+      return url.origin === HERE && !path.startsWith('//') ? path : null;
     }
     const url = new URL(address);
     return ['http:', 'https:', 'mailto:'].includes(url.protocol) ? url.href : null;

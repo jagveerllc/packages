@@ -18,7 +18,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(open(event.notification.data.url));
+  event.waitUntil(open(inApp(event.notification.data?.url)));
 });
 
 /** What the app sent. Nothing for a message without content or with another one, such as a test of the browser's tools. */

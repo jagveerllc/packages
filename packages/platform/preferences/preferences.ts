@@ -214,7 +214,8 @@ export class Preferences {
 
   private next<T>(task: () => Promise<T>): Promise<T> {
     const done = this.queue.then(task);
-    this.queue = done;
+    // One that fails must not hold up what comes after it.
+    this.queue = done.catch(() => undefined);
     return done;
   }
 

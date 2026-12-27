@@ -85,6 +85,22 @@ public class AiTests
             sent.Body);
     }
 
+    [Fact]
+    public async Task WhatIsNotRequiredMayBeNullInOpenAIsStrictMode()
+    {
+        var http = Answers("""{"choices":[{"message":{"content":"{\"home\":null,\"size\":null}"},"finish_reason":"stop"}]}""");
+        var schema = Json("""
+            {"type":"object","properties":{"home":{"$ref":"#/$defs/place","description":"Where."},"size":{"anyOf":[{"type":"string"},{"type":"integer"}]}},
+             "$defs":{"place":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}
+            """);
+        await Client(http, Options(AiProvider.OpenAI)).AskAsync(Ask with { Schema = schema }, default);
+
+        var sent = Json(http.Requests[0].Body).GetProperty("response_format").GetProperty("json_schema").GetProperty("schema");
+        Assert.Equal(
+            """{"home":{"description":"Where.","anyOf":[{"$ref":"#/$defs/place"},{"type":"null"}]},"size":{"anyOf":[{"type":"string"},{"type":"integer"},{"type":"null"}]}}""",
+            sent.GetProperty("properties").GetRawText());
+    }
+
     [Theory]
     [InlineData(null, "}}}")]
     [InlineData(AiThinkingLevel.Minimal, """},"effort":"low"}}""")]
@@ -147,6 +163,9 @@ public class AiTests
 
         var declined = await Fail(Answers("""{"promptFeedback":{"blockReason":"SAFETY"},"usageMetadata":{"promptTokenCount":7,"totalTokenCount":7}}"""), repair: true);
         Assert.Equal((true, new AiUsage(7, 0, 0), "The model's answer can't be used: it stopped with SAFETY."), (declined.Declined, declined.Usage, declined.Message));
+        // Two calls would cost twice and end the same.
+        var stopped = await Fail(Answers("""{"candidates":[{"content":{"parts":[{"text":"Hm.","thought":null}]},"finishReason":"PROHIBITED_CONTENT"}],"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":1}}"""), repair: true);
+        Assert.Equal((true, new AiUsage(7, 0, 1), "The model's answer can't be used: it stopped with PROHIBITED_CONTENT."), (stopped.Declined, stopped.Usage, stopped.Message));
         var cut = await Fail(Answers("""{"candidates":[{"content":{"parts":[{"text":"{\"title"}]},"finishReason":"MAX_TOKENS"}]}"""));
         Assert.Equal((false, null, "The model's answer can't be used: it stopped with MAX_TOKENS."), (cut.Declined, cut.Usage, cut.Message));
         Assert.Equal(new AiUsage(1, 0, 1), (await Fail(Answers("""{"candidates":[5],"usageMetadata":{"promptTokenCount":1,"candidatesTokenCount":1}}"""))).Usage);

@@ -113,11 +113,11 @@
     },
     true
   );
-  // What the app loads later: `startApp` says so, with the address to open.
+  // What the app loads later: `startApp` says so, with the address to open. Without one, this page loads again.
   addEventListener('app-file-missing', (event) => {
-    const address = event.detail ?? '';
+    const address = event.detail ?? location.href;
     if (!URL.canParse(address, location.href)) return;
     const { href } = new URL(address, location.href);
-    if (href.startsWith(location.origin + '/') && load(event.detail)) event.preventDefault();
+    if (href.startsWith(location.origin + '/') && load(href)) event.preventDefault();
   });
 })();

@@ -224,6 +224,19 @@ it('saves the last change before the person is signed out', async () => {
   expect(app.auth.isAuthenticated()).toBe(false);
 });
 
+it('goes on after an answer that it can’t read', async () => {
+  const { preferences, backend, answer, loads, put } = setup(new StubAuthProvider().signIn());
+  await loads({ 'explore.sound': false });
+  const again = preferences.load();
+  await settle();
+  const failed = expect(again).rejects.toThrow();
+  await answer(backend.expectOne('/api/settings'), null);
+  await failed;
+  void preferences.set(SOUND, true);
+  await answer(await put('explore.sound'), {});
+  expect(preferences.value(SOUND)()).toBe(true);
+});
+
 it('works without storage', async () => {
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
     throw new Error('blocked');

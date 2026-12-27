@@ -118,9 +118,13 @@ describe('Markdown', () => {
 
   it('reads an address as the browser does before it decides', async () => {
     const page = await show(
-      '[a](https://example.com/?x=1&amp;y=2) [b](java&#115;cript:alert(1)) [c](</\t/evil.example>)'
+      '[a](https://example.com/?x=1&amp;y=2) [b](java&#115;cript:alert(1)) [c](</\t/evil.example>) ' +
+        '[d](/..//evil.example) [e](/.//evil.example) [f](/a/../b)'
     );
-    expect(page.links()).toEqual([['a', 'https://example.com/?x=1&y=2']]);
+    expect(page.links()).toEqual([
+      ['a', 'https://example.com/?x=1&y=2'],
+      ['f', '/b'],
+    ]);
   });
 
   it('leaves an address as text unless it is one of the allowed ones', async () => {

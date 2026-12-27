@@ -35,7 +35,7 @@ public sealed class ProfileTests
         new(Alan, "person", null) { Sub = "alan" },
         new(Mary, "person", "mary") { Sub = "mary" },
         new(Lab, "team", "lab") { Name = "The Lab" },
-        new(Helper, "agent", "helper") { Name = "Helper", TeamId = Lab }
+        new(Helper, "agent", "helper") { Name = "Helper", TeamId = Lab, Picture = "pic_helper" }
     }.ToDictionary(card => card.Id);
 
     private readonly List<object> _changes = [];
@@ -78,7 +78,7 @@ public sealed class ProfileTests
             var after = int.Parse(request.Line.Split("after=")[1].Split('&')[0], null);
             return Json(new { events = _changes.Skip(after), nextCursor = _changes.Count });
         }
-        if (request.Line == "GET v1/pictures/pic_ada")
+        if (request.Line is "GET v1/pictures/pic_ada" or "GET v1/pictures/pic_helper")
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([1, 2, 3]) };
         if (request.Line == "GET v1/report-decisions?after=0&limit=100")
             return Json(new
@@ -503,6 +503,11 @@ public sealed class ProfileTests
         Change(_cards[Ada] with { Hidden = true });
         await WorkAsync(app);
         Assert.Equal((404, "not-found"), await (await app.SendAsync("GET /api/pictures/pic_ada")).CodeAsync());
+
+        Assert.Equal(HttpStatusCode.OK, (await app.SendAsync("GET /api/pictures/pic_helper")).StatusCode);
+        Change(_cards[Lab] with { Hidden = true });
+        await WorkAsync(app);
+        Assert.Equal((404, "not-found"), await (await app.SendAsync("GET /api/pictures/pic_helper")).CodeAsync());
     }
 
     [Fact]

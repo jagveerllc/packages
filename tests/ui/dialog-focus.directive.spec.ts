@@ -50,6 +50,36 @@ describe('DialogFocusDirective', () => {
     }
   });
 
+  it('lets Tab go on from every control that the browser stops at', async () => {
+    TestBed.overrideTemplate(
+      Host,
+      `<div appDialogFocus>
+        <input />
+        <details><summary>Logs</summary></details>
+        <div contenteditable="true">Note</div>
+        <audio controls></audio>
+        <button>Send</button>
+      </div>`
+    );
+    const fixture = TestBed.createComponent(Host);
+    const root = fixture.nativeElement as HTMLElement;
+    document.body.append(root);
+    await fixture.whenStable();
+    const stops = [
+      ...root.querySelectorAll<HTMLElement>('input, summary, [contenteditable], audio, button'),
+    ];
+    // jsdom does not lay out elements, and doesn't focus all of these by itself.
+    for (const stop of stops) Object.defineProperty(stop, 'offsetParent', { value: root });
+    for (const stop of stops.slice(1, -1)) {
+      stop.tabIndex = -1;
+      stop.focus();
+      expect(document.activeElement).toBe(stop);
+      const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      stop.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+  });
+
   it('closes one dialog per Escape, the top one first', async () => {
     const fixture = TestBed.createComponent(Host);
     const host = fixture.componentInstance;

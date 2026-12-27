@@ -86,4 +86,6 @@ test('an entry opens in a new window when only other pages of the site are open'
   const { self, press } = worker([{ postMessage: (_, [port]) => port.close() }]);
   await press('/posts/1');
   assert.deepEqual(self.clients.openWindow.mock.calls[0].arguments, ['/posts/1']);
+  await press('https://other.example/');
+  assert.deepEqual(self.clients.openWindow.mock.calls[1].arguments, ['/notifications']);
 });

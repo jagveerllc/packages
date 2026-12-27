@@ -133,10 +133,11 @@ internal sealed class ProfileQueryHandlers(
 
     /// <summary>
     /// Pictures are loaded without signing in. Their IDs can't be guessed. One that was replaced is gone, and so is that of
-    /// someone a moderator hid.
+    /// someone a moderator hid, and of a hidden Team's agents.
     /// </summary>
     public async Task<byte[]> Handle(GetPictureQuery request, CancellationToken cancellationToken) =>
-        await _db.Set<Profile>().AnyAsync(p => p.Picture == request.Picture && !p.Hidden, cancellationToken)
+        await _db.Set<Profile>().AnyAsync(p => p.Picture == request.Picture && !p.Hidden &&
+            !_db.Set<Profile>().Any(team => team.Id == p.TeamId && team.Hidden), cancellationToken)
             ? await client.ReadPictureAsync(request.Picture, cancellationToken) ?? throw new RuleException(404)
             : throw new RuleException(404);
 

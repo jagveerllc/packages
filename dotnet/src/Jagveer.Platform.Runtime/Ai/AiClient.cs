@@ -38,7 +38,7 @@ public sealed class AiAnswerException(string message, AiUsage? usage, bool decli
 {
     public AiUsage? Usage { get; } = usage;
 
-    /// <summary>The provider's safety rules refused the question before anything was written.</summary>
+    /// <summary>The provider's safety rules refused the question or stopped the answer. Asking the same again changes nothing.</summary>
     public bool Declined { get; } = declined;
 }
 
@@ -171,6 +171,9 @@ internal sealed partial class AiClient(AiConnection connection, AiModels models,
         }
     }
 
+    /// <summary>Why Google stops an answer that breaks a rule. Its other reasons are about length and tools.</summary>
+    private static readonly string[] GoogleRefusals = ["SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "MODEL_ARMOR"];
+
     private static (string Text, string? Stopped, bool Declined) ReadGoogle(JsonElement answer)
     {
         if (!answer.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
@@ -180,7 +183,8 @@ internal sealed partial class AiClient(AiConnection connection, AiModels models,
         }
         var reason = candidates[0].TryGetProperty("finishReason", out var finish) ? finish.GetString() : null;
         var parts = candidates[0].TryGetProperty("content", out var content) && content.TryGetProperty("parts", out var list) ? list.EnumerateArray().ToList() : [];
-        return (Join(parts.Where(part => !part.TryGetProperty("thought", out var thought) || !thought.GetBoolean())), reason == "STOP" ? null : reason, false);
+        return (Join(parts.Where(part => !part.TryGetProperty("thought", out var thought) || thought.ValueKind != JsonValueKind.True)), reason == "STOP" ? null : reason,
+            GoogleRefusals.Contains(reason));
     }
 
     private static (string Text, string? Stopped, bool Declined) ReadOpenAI(JsonElement answer)

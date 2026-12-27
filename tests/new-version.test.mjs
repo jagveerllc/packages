@@ -127,6 +127,14 @@ test('the app asks for the address it could not open, and what is on the page st
   assert.equal(page.text(), 'A draft');
 });
 
+test('without an address it loads this page again', async () => {
+  const page = await open();
+  assert.equal(page.ask(undefined), true);
+  page.timers[0].run();
+  assert.equal(page.location.reload.mock.callCount(), 1);
+  assert.equal(page.location.assign.mock.callCount(), 0);
+});
+
 test('it opens addresses of the app only', async () => {
   const page = await open();
   for (const url of [

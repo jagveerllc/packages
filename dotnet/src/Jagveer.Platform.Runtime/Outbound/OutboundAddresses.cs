@@ -26,6 +26,8 @@ internal static class OutboundAddresses
     public static bool MayReach(IPAddress address, bool listed)
     {
         if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        // Without the network interface that can be named after a %: an address with one equals no other.
+        else if (address.AddressFamily == AddressFamily.InterNetworkV6) address = new IPAddress(address.GetAddressBytes());
         if (Metadata.Contains(address)) return false;
         if (Private.Any(network => network.Contains(address))) return listed;
         if (address.AddressFamily == AddressFamily.InterNetwork) return !Special.Any(network => network.Contains(address));

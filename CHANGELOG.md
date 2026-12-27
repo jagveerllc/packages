@@ -2,6 +2,24 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## 0.1.3 (2026-12-27)
+
+**Security**
+
+- A path in Markdown such as `/..//example.com` is text. As a link it led to another site.
+- The picture of an agent is gone when a moderator hides its Team, as its profile is already.
+- An address with the name of a network interface (`fd00:ec2::254%1`) can't pass as another one than a cloud's metadata server.
+
+**Fixed**
+
+- When Gemini's safety rules stop an answer, `AiAnswerException.Declined` says so, and no second call is made and paid for with `Repair`.
+- A schema for OpenAI's strict mode may leave out a property that is a `$ref` or an `anyOf`.
+- With the keyboard, nothing in a dialog after a `<summary>` could be reached: in the bug report, neither Cancel nor Send report.
+- `new-version.js` loads the page again when it is told no address. It opened `/null`.
+- After an answer that couldn't be read, `Preferences` goes on saving.
+
+Nothing to do for a host.
+
 ## 0.1.2 (2026-12-27)
 
 - The page for connecting an assistant and its guide have the steps of Gemini's new page, Customize → Connectors.

@@ -4,17 +4,11 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Report 
 [SECURITY.md](SECURITY.md) says, never in an issue. For a larger change, open an issue before you build it.
 [README.md](README.md#working-here) has the setup and the commands, and [docs/standards.md](docs/standards.md) what belongs here.
 
-Develop on a topic branch. Keep changes reviewable by feature and demonstrate
-both existing behavior and a failure the new tests detect. Use synthetic
-fixtures. Document the origin and redistribution rights of every extraction.
-Do not include operator configurations, application histories, production URLs
-or private data. Changes to published APIs need compatibility tests and migration
-notes. Review changes to identity and entitlement handling with a second
-maintainer before release.
+Work on a branch of your own. A fix comes with a test that fails without it, and a change of the public API with a line under **To do**
+in [CHANGELOG.md](CHANGELOG.md) that says what an application has to do. Tests use made-up data: no names, addresses or settings of a
+real installation belong here. Say where code or data that you didn't write comes from, and under which license.
 
-Run the package tests and verify packed output in a separate consumer.
-Do not add a project reference or a filesystem link from a consumer to a sibling
-checkout. Publication and deployment are separate approvals.
+`bash tools/verify.sh` runs what CI runs, with the packages installed as an application would install them.
 
 ## License
 

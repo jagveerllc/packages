@@ -105,18 +105,19 @@ const CLIENTS = [
                 }
                 @case ('gemini') {
                   <p i18n>
-                    In Settings → Connected Apps, choose Add a custom app. Paste the URL and choose
-                    Next. Google offers this on the web in English, to adults in the US with a
-                    personal account.
+                    In Customize → Connectors, choose + Custom. Paste the URL, choose Next, read the
+                    warning and choose Connect. If Gemini asks again after you sign in, choose
+                    Connect once more. Google offers this on the web in English, to adults in the US
+                    with a personal account and History turned on.
                   </p>
                   <a
                     class="btn btn-primary mt-3"
-                    href="https://gemini.google.com/"
+                    href="https://gemini.google.com/customize/connectors"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="assistant-link"
                     i18n
-                    >Open Gemini</a
+                    >Open Gemini Connectors</a
                   >
                 }
                 @default {

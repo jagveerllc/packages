@@ -2,8 +2,9 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
-## Not released yet
+## 0.1.2 (2026-12-27)
 
+- The page for connecting an assistant and its guide have the steps of Gemini's new page, Customize → Connectors.
 - A notification with a complete address of the app opens its page. The router took only a path.
 - The worker for notifications and the notice about a new version refuse `blob:` addresses, and a broken address is no error.
 - The pull requests of the apps are tested with the locked versions and the Node of the images (`shared/apps/`).

@@ -234,7 +234,7 @@ describe('ConnectPage', () => {
     await app.harness.fixture.whenStable();
     expect(value()).toBe(`${location.origin}/mcp`);
     expect(app.find('[data-testid="assistant-link"]').getAttribute('href')).toContain(
-      'gemini.google.com'
+      'gemini.google.com/customize/connectors'
     );
     await app.router.navigateByUrl('/connect?client=claude-code');
     await app.harness.fixture.whenStable();

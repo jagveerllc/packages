@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <Authors>Jagveer Technologies LLC</Authors>
     <Copyright>Copyright (c) 2026 Jagveer Technologies LLC</Copyright>
     <RepositoryUrl>https://github.com/jagveerllc/packages</RepositoryUrl>

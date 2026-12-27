@@ -106,9 +106,15 @@ class Library(unittest.TestCase):
 
     def test_two_steps_can_share_docker_at_once(self):
         # Subshells have the same $$, as steps do: each step is process 1 of its own container.
+        plugins = [self.folder / 'plugins' / name for name in ('docker-buildx', 'docker-compose')]
+        plugins[0].parent.mkdir()
+        for plugin in plugins:
+            plugin.write_text(plugin.name)
         together = 'cp() { command cp "$@" && sleep 0.3; }; cb_share_docker_cli & a=$!; cb_share_docker_cli & wait $! && wait $a'
-        self.passes(together)
+        self.passes(together, ANSWER='[[ "$1" != info ]] || printf "%s\\n" ' + ' '.join(map(str, plugins)))
         self.assertEqual([file.name for file in (self.folder / 'state/bin').iterdir()], ['docker'])
+        shared = self.folder / 'state/docker/cli-plugins'
+        self.assertEqual({file.name: file.read_text() for file in shared.iterdir()}, {plugin.name: plugin.name for plugin in plugins})
 
     def test_local_images(self):
         self.images()

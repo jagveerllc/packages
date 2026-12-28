@@ -1,0 +1,72 @@
+{
+  "version": "0.1.6",
+  "revision": "c18ea8a9b89411e918518a8b8abcdda9175e64ab",
+  "build": "52400141639",
+  "packages": {
+    "@jagveerllc/design": {
+      "file": "jagveerllc-design-0.1.6.tgz",
+      "sha256": "ede73da5ddd73527ba500cce84c7db336ac26cc9acd1299c0f48a7340fe2dcd8",
+      "integrity": "sha512-Wae16PrIGwmCL3LleQYVcNAxz+eklbtkQz2BsGKmjiMO0dvt0day8WyNabiLRwp0X5T6JhzUCnHhifpQoX/86A=="
+    },
+    "@jagveerllc/platform": {
+      "file": "jagveerllc-platform-0.1.6.tgz",
+      "sha256": "1d3adfd400374d6b9e727663270cf0819d57e79566b9929fcb676c64f3cbf120",
+      "integrity": "sha512-NHWQeShyUp2n8tEv/QOinU4OJ5ImVBbnJ4+0kGRKQTKz1FG+X53Uz7239RBtXb/VFB3+FAm8ushtwZ+h+aWrpw==",
+      "dependencies": {
+        "modern-screenshot": "4.7.0",
+        "tslib": "^2.9.1"
+      },
+      "peerDependencies": {
+        "@angular/common": ">=22.3.0 <23",
+        "@angular/core": ">=22.3.0 <23",
+        "@angular/forms": ">=22.3.0 <23",
+        "@angular/localize": ">=22.3.0 <23",
+        "@angular/platform-browser": ">=22.3.0 <23",
+        "@angular/router": ">=22.3.0 <23",
+        "@jagveerllc/design": "0.1.6",
+        "marked": "^18.4.4",
+        "oidc-client-ts": "^3.5.0",
+        "rxjs": "^7.8.0"
+      },
+      "peerDependenciesMeta": {
+        "@jagveerllc/design": {
+          "optional": true
+        },
+        "marked": {
+          "optional": true
+        }
+      }
+    },
+    "Jagveer.Platform.Contracts": {
+      "file": "Jagveer.Platform.Contracts.0.1.6.nupkg",
+      "sha256": "61e0d80a03d049ce5bbde179e0c672265c55c95dd902c671d2ef9817e90a4a8a",
+      "contentHash": "nuzHmK4eBmib/UcvHj3N8ye2l/0mv7n+mTxH4V7pT4CSSXKPT0F83TSV0E5wOqsLCZJKY514RpgHb+0Wttmq5A==",
+      "dependencies": {}
+    },
+    "Jagveer.Platform.Runtime": {
+      "file": "Jagveer.Platform.Runtime.0.1.6.nupkg",
+      "sha256": "6d9b9bdc6ad2f2aa288a01fc83dd788c03d1dd7688fb7e3a536a01589a5dfe36",
+      "contentHash": "zCD2uacgdJIwF5FKW6zCCe7SCADtuUD30ipUUplWfT3/55z0PUCXpsNfdT6SaY7IDbNc75C3VDuPi+dXA6JBQg==",
+      "dependencies": {
+        "Jagveer.Platform.Accounts.Client": "0.1.6",
+        "AWSSDK.S3": "4.1.100.2",
+        "FluentValidation.DependencyInjectionExtensions": "11.12.0",
+        "Google.Cloud.Storage.V1": "4.16.0",
+        "MediatR": "12.5.0",
+        "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.16",
+        "Microsoft.Bcl.Cryptography": "10.0.16",
+        "Microsoft.EntityFrameworkCore.Relational": "10.0.16",
+        "ModelContextProtocol.Core": "2.4.1",
+        "Npgsql.EntityFrameworkCore.PostgreSQL": "10.0.4"
+      }
+    },
+    "Jagveer.Platform.Accounts.Client": {
+      "file": "Jagveer.Platform.Accounts.Client.0.1.6.nupkg",
+      "sha256": "5077de30b98e1fa7806f97400b49c7e015a97bef365423b90c3916dbab5f6899",
+      "contentHash": "TRepROWo9xxSYLjBm8EoJDXoqUpa7tNc26x5p1t3p2f608SapMPRNDodf/o7On/fAu/6ErfM2Wye8NxiuGEdRw==",
+      "dependencies": {
+        "Jagveer.Platform.Contracts": "0.1.6"
+      }
+    }
+  }
+}

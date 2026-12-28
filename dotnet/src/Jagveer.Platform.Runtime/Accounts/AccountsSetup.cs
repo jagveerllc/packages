@@ -1,5 +1,6 @@
 using Jagveer.Platform.Accounts.Client;
 using Jagveer.Platform.Runtime.BugReports;
+using Jagveer.Platform.Runtime.Measurement;
 using Jagveer.Platform.Runtime.Settings;
 using Jagveer.Platform.Runtime.SignIn;
 using Microsoft.EntityFrameworkCore;
@@ -66,6 +67,7 @@ public static class AccountsSetup
         services.AddSettings();
         services.AddSingleton(provider => new BugReportClient(Transport(provider)));
         services.AddBugReports();
+        services.AddMeasurement(configuration);
 
         services.AddSingleton<UsageMeter<TContext>>();
         services.AddSingleton<IUsageMeter>(provider => provider.GetRequiredService<UsageMeter<TContext>>());

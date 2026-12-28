@@ -11,6 +11,7 @@ repository's name. @App@ in a path capitalizes the first letter. shared/brands/<
 the table of images.
 """
 import argparse
+from html import unescape
 import json
 import os
 from pathlib import Path
@@ -43,13 +44,16 @@ BRANDS = {
                              ('portfolio', 'spa/portfolio/public/apple-touch-icon.png'),
                              ('marketing', 'sites/@brand@/public/apple-touch-icon.png'),
                              ('connectors', 'plugins/@brand@/.claude-plugin/icon.png')),
-    **{icon: (('@app@', 'spa/@app@/public/' + icon),) for icon in ('icon-192.png', 'icon-512.png', 'icon-maskable.png')},
+    **{icon: (('@app@', 'spa/@app@/public/' + icon), ('marketing', 'sites/@brand@/public/' + icon))
+       for icon in ('icon-48.png', 'icon-96.png', 'icon-192.png', 'icon-512.png')},
+    'icon-maskable.png': (('@app@', 'spa/@app@/public/icon-maskable.png'),),
     'mcp-icon.jpg': (('@app@', 'backend/@App@.Api/Mcp/mcp-icon.jpg'),),
     'accent.css': (('@app@', 'spa/@app@/src/accent.css'), ('accounts', 'identity/themes/@brand@/login/resources/css/accent.css'),
                    ('marketing', 'sites/@brand@/src/styles/accent.css')),
 }
 # Copies that a repository does without, and why.
 WITHOUT = {
+    **{('accounts', f'spa/accounts/public/icon-{size}.png'): 'no installed Accounts app' for size in (48, 96, 192, 512)},
     ('accounts', 'identity/themes/caxadia/login/resources/img/logo.svg'): 'its two thin rings are on a dark tile there',
     ('marketing', 'sites/jagveer/public/products/jagveer.svg'): 'the company is not one of its products',
     ('connectors', 'plugins/jagveer/.claude-plugin/icon.png'): 'Accounts has no plugin',
@@ -213,8 +217,22 @@ def package_problems(checkout, release):
     return problems
 
 
+def branding_problems(checkout):
+    """When both are checked out, compare the app's default description to its public site."""
+    products = checkout.parent / 'marketing/packages/site-kit/src/data/products.json'
+    if checkout.name not in GROUPS['products'] or not products.is_file():
+        return []
+    index = Path('spa') / checkout.name / 'src/index.html'
+    pitches = {item['id']: item['pitch'] for item in json.loads(products.read_text())['products']}
+    head = (checkout / index).read_text() if (checkout / index).is_file() else ''
+    descriptions = re.findall(r'<meta\s+name="description"\s+content="([^"]+)"', head)
+    if len(descriptions) != 1 or unescape(descriptions[0]) != pitches.get(checkout.name):
+        return [f'{index}: description differs from the pitch in marketing products.json']
+    return []
+
+
 def check(checkout, table):
-    name, problems = checkout.name, []
+    name, problems = checkout.name, branding_problems(checkout)
     for path, content, _ in originals(name):
         file = checkout / path
         if not file.is_file():

@@ -57,6 +57,25 @@ does nothing for it.
 An app with a page that takes what somebody shares from their phone names it: `MapConfig(…, shareTo: "/share")`. It gets `title`,
 `text` and `url` in the query.
 
+## Google Analytics
+
+An installation whose own website asks people about Google Analytics can also count what they do in the app
+([settings](../shared/products/docs/shared-settings.md#google-analytics)). `AddAccounts` and `MapConfig` have all of it, off by default.
+The app says only what is worth counting, a few actions that show that somebody got something out of it:
+
+```csharp
+stories.MapPost("", Create).MeasureOnSuccess("story_created");
+// Not every answer is one.
+stories.MapPut("/{id}/publication", Publish).MeasureOnSuccess("story_published", (answer, _) => answer is StoryView { Public: true });
+// What only the browser sees. The page calls inject(BrowserActions).count('music_played').
+app.MapBrowserActions("music_played");
+```
+
+- The name is fixed. Nothing about the person, the workspace or what they made goes along. A new action belongs in the installation's privacy
+  policy first.
+- It says nothing about how much was used. That is what [usage](#usage) is for.
+- An app that refuses requests from other origins lets the website's choice through: `context.IsWebsiteChoice()`.
+
 `AddAccounts` needs six tables. Call `model.AddAccountTables()` in `OnModelCreating` of the context you name, and add
 a migration.
 

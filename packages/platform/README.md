@@ -21,6 +21,7 @@ The parts of a web page that the Jagveer applications share, for Angular 22. Eac
 | `/markdown`      | Text in Markdown, without any HTML of its own                                      |
 | `/charts`        | Columns over time                                                                  |
 | `/bug-reports`   | A report with a screenshot and what the browser logged                             |
+| `/measurement`   | Counts what only the browser sees, for people who accepted analytics                |
 | `/http`          | The API client: retries, the end of a session, failures in words                   |
 | `/lists`         | Lists that are read page by page                                                   |
 | `/ui`            | Dialogs, menus, tabs, toasts, undo, copying, sharing, unsaved work                 |

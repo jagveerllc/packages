@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Jagveer.Platform.Contracts;
 using Jagveer.Platform.Runtime.Accounts;
 using Jagveer.Platform.Runtime.BugReports;
+using Jagveer.Platform.Runtime.Measurement;
 using Jagveer.Platform.Runtime.SignIn;
 using Jagveer.Platform.Runtime.Tools;
 using Jagveer.Platform.Runtime.Workspaces;
@@ -25,7 +26,8 @@ public static class ConfigEndpoint
     /// The app's <c>index.html</c> has <c>&lt;link rel="manifest" href="/api/manifest.webmanifest" /&gt;</c>, and the app serves
     /// <c>icon-192.png</c>, <c>icon-512.png</c> and <c>icon-maskable.png</c>.
     /// And <c>GET /api/workspaces/{slug}/address</c>, which <c>workspaceGuard</c> asks about an address it doesn't know, and
-    /// <c>POST /api/bug-reports</c>, to which "Report a bug" in the person's menu sends.
+    /// <c>POST /api/bug-reports</c>, to which "Report a bug" in the person's menu sends. With <c>Analytics:Website</c> also
+    /// <c>POST /api/measurement/consent</c>, to which that website sends what a person chose.
     /// </summary>
     /// <param name="name">The product's name, for an instance without <c>Instance:Name</c>.</param>
     /// <param name="settings">The app's own settings, read on each request. No secrets, and nothing about one person.</param>
@@ -40,13 +42,19 @@ public static class ConfigEndpoint
         var signIn = new { authority = services.GetRequiredService<IOptions<AccountsOptions>>().Value.Issuer, clientId = services.GetRequiredService<AppInstance>().Id };
         var app = new { name = instance.Instance.Name ?? name, version = Version(services.GetRequiredService<IHostEnvironment>()) };
         var account = services.GetRequiredService<AccountLinks>().All;
-        var customization = instance with { Links = instance.Links.ToDictionary(link => link.Key, link => link.Value.Replace("{ref}", GitRef(app.version))) };
+        var measurement = services.GetRequiredService<IOptions<MeasurementOptions>>().Value;
+        var customization = instance with
+        {
+            Links = instance.Links.ToDictionary(link => link.Key, link => link.Value.Replace("{ref}", GitRef(app.version))),
+            Navigation = measurement.AddChoice(instance.Navigation)
+        };
         endpoints.MapGet("/api/config", async (HttpContext context, BugReportAddress bugReports) => new
         {
             app, signIn, account, customization, bugReports = await bugReports.IsSetAsync(context.RequestAborted),
             settings = settings?.Invoke(context.RequestServices) ?? new { }
         }).AllowAnonymous();
         endpoints.MapBugReports(app.version);
+        endpoints.MapMeasurement(measurement);
         var manifest = new Dictionary<string, object>
         {
             ["name"] = app.name, ["short_name"] = app.name, ["start_url"] = "/", ["display"] = "standalone",

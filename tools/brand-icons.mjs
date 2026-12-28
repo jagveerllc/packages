@@ -4,7 +4,8 @@
 //
 // favicon.ico (16, 32 and 48 px): Bing, feed readers and link unfurlers ask for it by convention.
 // apple-touch-icon.png (180 px): the app on the home screen of an iPhone. Without it, iOS shows a screenshot of the page.
-// icon-192.png, icon-512.png and icon-maskable.png (512 px), for a product's app: MapConfig() lists them in the manifest, for
+// icon-{48,96,192,512}.png for search, social metadata and the app. The 192, 512 and icon-maskable.png
+// (512 px) versions are also in the app manifest from MapConfig(), for
 // the home screen of Android. Android cuts the last one into the shape of the phone's other icons.
 // mcp-icon.jpg (96 px), for a product's app: its MCP server sends it to assistants with every answer (AddServerInfo in the .NET
 // packages), so it is a JPEG of about 3 KB.
@@ -117,10 +118,10 @@ for (const brand of brands) {
   const opaque = (size, picture) =>
     render(svg, size, { background, pad: Math.round(size * (INSETS[brand] ?? 0)), ...picture });
   writeFileSync(new URL('apple-touch-icon.png', folder), await opaque(180));
+  for (const size of [48, 96, 192, 512])
+    writeFileSync(new URL(`icon-${size}.png`, folder), await render(svg, size));
   // The company has no app of its own.
   if (brand === 'jagveer') continue;
-  for (const size of [192, 512])
-    writeFileSync(new URL(`icon-${size}.png`, folder), await render(svg, size));
   writeFileSync(
     new URL('icon-maskable.png', folder),
     await maskable(logo, 512, background, brand in TILES)

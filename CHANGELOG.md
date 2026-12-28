@@ -2,6 +2,21 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## 0.1.6 (2026-12-29)
+
+**Added**
+
+- Google Analytics 4 for an installation whose own website asks people whether they accept it (`Analytics:*`, off by default). The server
+  counts a few actions of those who said yes: `MeasureOnSuccess` on an endpoint, and `MapBrowserActions` with `BrowserActions` of
+  `@jagveerllc/platform/measurement` for what only the browser sees. The app never loads a script of Google's
+  ([server guide](docs/server.md#google-analytics)).
+- `shared/brands/` has each icon in 48 and 96 pixels too, and Jagveer's in 192 and 512. The websites get copies of them.
+
+**To do**
+
+- Say which actions count, with `MeasureOnSuccess`. An app that refuses requests from other origins lets `context.IsWebsiteChoice()` through.
+- Run `tools/repos.py sync` for the icons and `docs/shared-settings.md`.
+
 ## 0.1.5 (2026-12-28)
 
 **Added**

@@ -172,6 +172,25 @@ class Repositories(unittest.TestCase):
         write(arxtic / 'spa/arxtic/public/favicon.svg', '<svg/>')
         self.assertEqual(self.problems(arxtic), ['spa/arxtic/public/favicon.svg differs from the original'])
 
+    def test_shared_pngs_follow_the_brand_on_sites_and_installed_apps(self):
+        for brand in ('arxtic', 'jagveer'):
+            for size in (48, 96, 192, 512):
+                icon = f'icon-{size}.png'
+                write(repos.SHARED / 'brands' / brand / icon, brand)
+                self.assertIn(f'sites/{brand}/public/{icon}', [path for path, *_ in repos.originals('marketing')])
+                self.assertIn(f'spa/arxtic/public/{icon}', [path for path, *_ in repos.originals('arxtic')])
+                self.assertNotIn(f'spa/accounts/public/{icon}', [path for path, *_ in repos.originals('accounts')])
+
+    def test_app_pitch_when_the_marketing_data_is_present(self):
+        app = self.checkout('arxtic')
+        write(app / 'spa/arxtic/src/index.html', '<meta name="description" content="A &amp; B">')
+        self.assertEqual(repos.branding_problems(app), [])
+        data = self.root / 'marketing/packages/site-kit/src/data/products.json'
+        write(data, json.dumps({'products': [{'id': 'arxtic', 'pitch': 'Old'}]}))
+        self.assertIn('description differs', repos.branding_problems(app)[0])
+        write(data, json.dumps({'products': [{'id': 'arxtic', 'pitch': 'A & B'}]}))
+        self.assertEqual(repos.branding_problems(app), [])
+
     def test_the_versions_the_packages_need(self):
         arxtic = self.checkout('arxtic')
         lockfile = arxtic / 'spa/arxtic/package-lock.json'

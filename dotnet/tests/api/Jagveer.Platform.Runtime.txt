@@ -405,6 +405,10 @@ sealed class Jagveer.Platform.Runtime.Keys.NewApiKey : System.IEquatable<Jagveer
   System.Int32? ExpiresInDays { get; init; }
   System.String? Name { get; init; }
   new(System.String? Name, System.Collections.Generic.IReadOnlyList<System.String>? Scopes, System.Int32? ExpiresInDays)
+static class Jagveer.Platform.Runtime.Measurement.MeasurementSetup
+  static Microsoft.AspNetCore.Builder.RouteHandlerBuilder MeasureOnSuccess(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder endpoint, System.String action, System.Func<System.Object?, System.Collections.Generic.IList<System.Object?>, System.Boolean>? when = null)
+  static System.Boolean IsWebsiteChoice(this Microsoft.AspNetCore.Http.HttpContext context)
+  static System.Void MapBrowserActions(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints, params System.String[] actions)
 sealed class Jagveer.Platform.Runtime.Outbound.OutboundException : System.Exception
   System.Boolean MayWorkLater { get; }
   new(System.String message, System.Boolean mayWorkLater = false, System.Exception? inner = null)

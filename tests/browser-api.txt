@@ -1344,6 +1344,13 @@ export declare class Markdown {
 }
 export {};
 
+@jagveerllc/platform/measurement
+import * as i0 from "@angular/core";
+export declare class BrowserActions {
+    count(action: string): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+
 @jagveerllc/platform/notifications
 import { HomeScreen } from "@jagveerllc/platform/shell";
 import * as i0 from "@angular/core";

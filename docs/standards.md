@@ -48,6 +48,7 @@ wins. It names a pattern once. The code, or the guide linked here, has the detai
 | Notifications in the app | `NotificationsPage` at `/notifications` and the number in the bar. The app keeps the entries, and its server writes the sentences |
 | Notifications on a phone or computer | `AddPush`, with the same entries. Off until an operator turns it on |
 | Bug reports | One address in Accounts for every app. `MapConfig` and `startApp` have the rest ([browser guide](browser.md#a-bug-report)). No route, dialog or setting of an app's own |
+| Google Analytics | `MeasureOnSuccess` and `MapBrowserActions`, only for people who accepted it on the installation's website, and off by default ([server guide](server.md#google-analytics)). No script of Google's in an app, and no other analytics |
 | Reported content | One queue in Accounts, through `MapReports()`. An app only hides or shows its own content |
 | Who made something, follows, blocks | One handle and profile in Accounts, through `AddProfiles`. Everything that shows someone filters with `ProfileDirectory.VisibleTo`, and everything that publishes calls `RequirePublicAsync` first |
 | Calls to Accounts | `AddAccounts`, with the five `Accounts:*` settings. Sign-in, plans, roles, usage and the worker are the shared ones ([server guide](server.md)). No answer means no |

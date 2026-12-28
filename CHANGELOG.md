@@ -2,6 +2,19 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## 0.1.4 (2026-12-28)
+
+**Fixed**
+
+- A link to the account center comes back to the page without what follows the `#` of its address. An address that isn't `http` or `https`
+  gives no link.
+- A large file has the time to be sent to an S3-compatible store: 30 seconds, and more for its size. It was stopped after 30 seconds. A store
+  that doesn't answer is `storage-unavailable`, as everywhere else, and no longer an unexpected error.
+- The server keeps up to 16 MB of profile pictures in memory for ten minutes, instead of asking Accounts for each request. Who may be
+  seen is still checked each time.
+
+Nothing to do for a host. A page that keeps its state after a `#` opens without it when somebody comes back from the account center.
+
 ## 0.1.3 (2026-12-27)
 
 **Security**

@@ -222,12 +222,16 @@ export class Workspaces<T extends Workspace = Workspace> {
     return url ? this.accountLink(url) : null;
   }
 
-  /** An address of the account center with the current workspace and the way back. */
+  /**
+   * An address of the account center with the current workspace and the way back. The way back ends before a `#`: what comes
+   * after it can be the key of a private link, and a browser sends that to no server.
+   */
   accountLink(url: string): string | null {
     if (!URL.canParse(url)) return null;
     const link = new URL(url);
+    if (!/^https?:$/.test(link.protocol)) return null;
     link.searchParams.set('product', this.config.customization.instance.id);
-    link.searchParams.set('return', this.document.location.href);
+    link.searchParams.set('return', this.document.location.href.split('#', 1)[0]);
     const workspace = this.current()?.externalId;
     if (workspace) link.searchParams.set('workspace', workspace);
     return link.href;

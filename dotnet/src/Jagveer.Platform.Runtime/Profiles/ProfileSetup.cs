@@ -21,6 +21,7 @@ public static class ProfileSetup
     public static IServiceCollection AddProfiles<TContent>(this IServiceCollection services) where TContent : class, IPublicProfiles =>
         services.AddScoped<IPublicProfiles, TContent>()
             .AddSingleton<ProfileCopies>()
+            .AddSingleton<ProfilePictures>()
             .AddScoped(provider => new ProfileDirectory(
                 provider.GetRequiredService<AccountsDb>(), provider.GetRequiredService<IPublicProfiles>(), provider.GetRequiredService<ProfileCopies>()))
             .AddScoped<ProfileReports>()

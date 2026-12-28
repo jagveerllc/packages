@@ -99,6 +99,21 @@ public sealed class StorageTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ALargeFileHasTheTimeToBeSentAndAStoreThatDoesntAnswerIsUnavailable()
+    {
+        _bucket.Takes = TimeSpan.FromSeconds(1);
+        using var store = new S3ObjectStore(Options.Create(Settings(StorageProvider.S3)), NullLogger<S3ObjectStore>.Instance)
+        {
+            AnswerTimeout = TimeSpan.FromMilliseconds(200)
+        };
+        await store.PutAsync("files/large", new MemoryStream(new byte[2_000_000]), "text/plain", default);
+        Assert.Equal(2_000_000, _bucket.Objects["files/large"].Bytes.Length);
+
+        await Assert.ThrowsAsync<StorageUnavailableException>(() => store.PutAsync("files/small", new MemoryStream([1]), "text/plain", default));
+        await Assert.ThrowsAsync<StorageUnavailableException>(() => store.OpenReadAsync("files/large", default));
+    }
+
+    [Fact]
     public async Task GoogleCredentialsThatArentThereYetAreAskedForAgain()
     {
         var tries = 0;
@@ -178,6 +193,10 @@ public sealed class StorageTests : IAsyncLifetime
 
         /// <summary>Goes on listing what was deleted, as a store with versions or a lock may.</summary>
         public bool Holds { get; set; }
+
+        /// <summary>How long it takes to answer.</summary>
+        public TimeSpan Takes { get; set; }
+
         public string Url => _app.Urls.Single();
 
         public async Task StartAsync()
@@ -195,14 +214,14 @@ public sealed class StorageTests : IAsyncLifetime
 
         public ValueTask DisposeAsync() => _app.DisposeAsync();
 
-        private Task AnswerAsync(HttpContext http)
+        private async Task AnswerAsync(HttpContext http)
         {
+            await Task.Delay(Takes, http.RequestAborted);
             // 403 is an answer that neither SDK tries again.
-            if (Refuses) return Results.Text("secret detail", statusCode: 403).ExecuteAsync(http);
             var path = http.Request.Path.Value!;
-            return path.StartsWith("/upload/", StringComparison.Ordinal) || path.StartsWith("/storage/", StringComparison.Ordinal)
-                ? GoogleAsync(http, path)
-                : S3Async(http, path);
+            await (Refuses ? Results.Text("secret detail", statusCode: 403).ExecuteAsync(http)
+                : path.StartsWith("/upload/", StringComparison.Ordinal) || path.StartsWith("/storage/", StringComparison.Ordinal) ? GoogleAsync(http, path)
+                : S3Async(http, path));
         }
 
         private async Task GoogleAsync(HttpContext http, string path)

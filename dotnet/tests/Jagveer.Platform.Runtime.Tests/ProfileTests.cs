@@ -497,9 +497,12 @@ public sealed class ProfileTests
         var picture = await app.SendAsync("GET /api/pictures/pic_ada");
         Assert.Equal(("image/jpeg", "public, max-age=31536000, immutable"), (picture.Content.Headers.ContentType?.MediaType, picture.Headers.GetValues("Cache-Control").Single()));
         Assert.Equal([1, 2, 3], await picture.Content.ReadAsByteArrayAsync());
+        Assert.Equal([1, 2, 3], await (await app.SendAsync("GET /api/pictures/pic_ada")).Content.ReadAsByteArrayAsync());
+        Assert.Single(app.Accounts.Requests, request => request.Line == "GET v1/pictures/pic_ada"); // It stays in memory for some minutes.
         Assert.Equal((404, "not-found"), await (await app.SendAsync("GET /api/pictures/pic_other")).CodeAsync());
         Assert.DoesNotContain(app.Accounts.Requests, request => request.Line.EndsWith("pic_other", StringComparison.Ordinal));
 
+        // Who may see it is asked each time.
         Change(_cards[Ada] with { Hidden = true });
         await WorkAsync(app);
         Assert.Equal((404, "not-found"), await (await app.SendAsync("GET /api/pictures/pic_ada")).CodeAsync());

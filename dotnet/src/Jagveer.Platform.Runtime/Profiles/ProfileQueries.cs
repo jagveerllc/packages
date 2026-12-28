@@ -71,7 +71,7 @@ internal sealed record FollowCursor(DateTimeOffset Since, string Id)
 }
 
 internal sealed class ProfileQueryHandlers(
-    AccountsDb accounts, ProfileDirectory directory, ProfileCopies copies, ProfileClient client, AccountLinks links) :
+    AccountsDb accounts, ProfileDirectory directory, ProfileCopies copies, ProfilePictures pictures, AccountLinks links) :
     IRequestHandler<GetProfileQuery, ProfilePage>,
     IRequestHandler<ListFollowsQuery, ProfileList>,
     IRequestHandler<GetOwnProfileQuery, OwnProfile>,
@@ -138,7 +138,7 @@ internal sealed class ProfileQueryHandlers(
     public async Task<byte[]> Handle(GetPictureQuery request, CancellationToken cancellationToken) =>
         await _db.Set<Profile>().AnyAsync(p => p.Picture == request.Picture && !p.Hidden &&
             !_db.Set<Profile>().Any(team => team.Id == p.TeamId && team.Hidden), cancellationToken)
-            ? await client.ReadPictureAsync(request.Picture, cancellationToken) ?? throw new RuleException(404)
+            ? await pictures.ReadAsync(request.Picture, cancellationToken) ?? throw new RuleException(404)
             : throw new RuleException(404);
 
     private IQueryable<Follow> Follows(string? viewerId, string profileId, bool followers)

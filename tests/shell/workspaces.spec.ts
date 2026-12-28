@@ -180,14 +180,18 @@ describe('Workspaces', () => {
     const { workspaces } = setup();
     workspaces.setWorkspaces([team]);
     workspaces.selectHome();
+    const here = location.href;
+    history.replaceState(null, '', '?tab=2#key-of-a-private-link');
     const link = new URL(workspaces.accountUrl('billing')!);
+    history.replaceState(null, '', here);
     expect(link.origin + link.pathname).toBe('https://account.example.com/billing');
     expect(Object.fromEntries(link.searchParams)).toEqual({
       product: 'example',
-      return: location.href,
+      return: new URL('?tab=2', here).href,
       workspace: 'acme-external',
     });
     expect(workspaces.accountLink('not an address')).toBeNull();
+    expect(workspaces.accountLink('javascript:alert(1)')).toBeNull();
   });
 
   it('waits for the workspaces of a new account', async () => {

@@ -20,7 +20,7 @@ namespace Jagveer.Platform.Runtime.Downloads;
 /// that without the database. It gives back what it didn't need when a workspace has been quiet for
 /// <see cref="IdleReturn"/>, and when it stops. One that crashes loses that little for the month.
 /// </remarks>
-public sealed class DownloadMeter(IServiceScopeFactory scopes, TimeProvider clock, ILogger<DownloadMeter> logger)
+public sealed class DownloadMeter(IServiceScopeFactory scopes, VisitorShares shares, TimeProvider clock, ILogger<DownloadMeter> logger)
 {
     /// <summary>The limit's name in a plan, in MiB a month.</summary>
     public const string PlanLimit = "monthly_delivery_mb";
@@ -53,8 +53,10 @@ public sealed class DownloadMeter(IServiceScopeFactory scopes, TimeProvider cloc
     /// <param name="limitMb"><see cref="LimitOf"/> its plan.</param>
     /// <param name="member">Whether the person is in that workspace. False for a visitor and for who only has a link.</param>
     /// <exception cref="DownloadLimitException">429</exception>
+    /// <exception cref="RateLimitedException">429: the plan has no limit, and this visitor had their share (<see cref="VisitorShares"/>).</exception>
     public async Task CountAsync(string workspaceId, int? limitMb, bool member, long bytes, CancellationToken ct)
     {
+        if (!member && limitMb is null) shares.TakeWithoutLimit(workspaceId, bytes);
         var now = clock.GetUtcNow();
         if (!await TryCountAsync(workspaceId, limitMb, member, bytes, now, ct)) throw new DownloadLimitException(StartsAgain(now), now);
     }

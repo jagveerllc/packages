@@ -177,6 +177,9 @@ plan.RequireBelowLimit("projects", count);
 A plan whose time has passed counts as Free with nothing in it until Accounts has said what comes after. A limit that Accounts didn't
 name is 0, and null is unlimited.
 
+`plan.UsageUnlimited` is true for the workspaces of who runs the installation (`Operator:Unlimited` in Accounts). What an app counts itself
+to stop usage from running away, such as AI questions in an hour or model calls in a day, doesn't stop them. Limits on requests a minute do.
+
 People also leave Teams and change plans while nobody signs in. Before an API key is used, `UseAccounts` asks Accounts
 for its person's workspaces, at most every 10 minutes on each server, and gives them to the store. A job that works for
 someone does the same with `WorkspaceRefresh.RefreshAsync(sub, ct)` before it reads their role or plan. While Accounts is
@@ -489,7 +492,10 @@ await downloads.CountAsync(workspace.ExternalId, DownloadMeter.LimitOf(plan), me
   limit, so what others download never takes a workspace's own files away from it.
 - What counts is a file somebody made or uploaded: pictures, recordings, data files, games, sound. Text, JSON, the app itself and an
   export by a member don't. An app that shows a page without its pictures says why.
-- Without the limit in the plan nothing is stopped. `GET /api/workspaces/{slug}/files/usage` answers `UsageAsync` to
+- Without the limit in the plan the month has no end. Then `RateLimits:VisitorDownloadsMb` can still give each visitor a share, a
+  person or an address: that much at once, and as much again over 15 days. `CountAsync` answers 429 `rate-limited` after it. Members
+  have none. `VisitorShares` also has the share of a limit, for an app that stops a visitor before the month is used up.
+- `GET /api/workspaces/{slug}/files/usage` answers `UsageAsync` to
   members: what was used, with the storage, for the page of `filesPage()`.
 - Who erases a workspace deletes its rows of `DownloadUsage`.
 

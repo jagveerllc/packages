@@ -257,7 +257,7 @@ sealed class Jagveer.Platform.Runtime.Downloads.DownloadMeter
   System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.String, System.Int64>> ReadAsync(System.Collections.Generic.IReadOnlyCollection<System.String> workspaceIds, System.Threading.CancellationToken ct)
   const System.Int32 MemberFactor = 2
   const System.String PlanLimit = "monthly_delivery_mb"
-  new(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopes, System.TimeProvider clock, Microsoft.Extensions.Logging.ILogger<Jagveer.Platform.Runtime.Downloads.DownloadMeter> logger)
+  new(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopes, Jagveer.Platform.Runtime.Downloads.VisitorShares shares, System.TimeProvider clock, Microsoft.Extensions.Logging.ILogger<Jagveer.Platform.Runtime.Downloads.DownloadMeter> logger)
   static System.Int32? LimitOf(Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements plan)
 static class Jagveer.Platform.Runtime.Downloads.DownloadSetup
   static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDownloads(this Microsoft.Extensions.DependencyInjection.IServiceCollection services)
@@ -273,6 +273,12 @@ sealed class Jagveer.Platform.Runtime.Downloads.FilesUsage : System.IEquatable<J
   System.Int64 DownloadedBytes { get; init; }
   System.Int64 StoredBytes { get; init; }
   new(System.Int64 StoredBytes, System.Int64 DownloadedBytes, System.DateTimeOffset DownloadsResetAt)
+sealed class Jagveer.Platform.Runtime.Downloads.VisitorShares : System.IDisposable
+  System.Boolean HasLeft(System.String visitor, System.String workspaceId, System.Int32? limitMb)
+  System.Boolean TryTake(System.String visitor, System.String workspaceId, System.Int32? limitMb, System.Int64 bytes)
+  System.Void Dispose()
+  const System.Int32 LeastMb = 512
+  new(Microsoft.Extensions.Options.IOptions<Jagveer.Platform.Runtime.RateLimits.RateLimitOptions> options, Microsoft.AspNetCore.Http.IHttpContextAccessor http)
 sealed class Jagveer.Platform.Runtime.Email.Digest : System.IEquatable<Jagveer.Platform.Runtime.Email.Digest>
   Jagveer.Platform.Contracts.Accounts.EmailAction? Action { get; init; }
   System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.EmailItem> Items { get; init; }
@@ -625,6 +631,7 @@ sealed class Jagveer.Platform.Runtime.RateLimits.RateLimitOptions
   System.Int32 Address { get; set; }
   System.Int32 Agent { get; set; }
   System.Int32 Sensitive { get; set; }
+  System.Int32? VisitorDownloadsMb { get; set; }
   const System.String SectionName = "RateLimits"
   new()
 static class Jagveer.Platform.Runtime.RateLimits.RateLimitSetup
@@ -795,6 +802,7 @@ sealed class Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements : System.
   System.Boolean Allows(Jagveer.Platform.Runtime.Workspaces.WorkspaceEntitlements other)
   System.Boolean HasFeature(System.String feature)
   System.Boolean Included { get; }
+  System.Boolean UsageUnlimited { get; }
   System.Collections.Generic.IReadOnlyDictionary<System.String, System.Int32?> Limits { get; init; }
   System.Collections.Generic.IReadOnlySet<System.String> Features { get; init; }
   System.DateTimeOffset? ValidUntil { get; init; }

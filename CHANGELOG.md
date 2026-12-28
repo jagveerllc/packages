@@ -2,6 +2,20 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## 0.1.5 (2026-12-28)
+
+**Added**
+
+- `WorkspaceEntitlements.UsageUnlimited`: the workspace belongs to who runs the installation, and nothing limits what it uses
+  (`Operator:Unlimited` in Accounts 0.34.0).
+- `RateLimits:VisitorDownloadsMb` (chart `config.rateLimits.visitorDownloadsMb`): what one visitor may download from a workspace whose plan
+  has no download limit. It is off by default. `VisitorShares` counts it, and shares of a plan's limit too.
+
+**To do**
+
+- Where the app has caps of its own on what a plan bills, such as AI questions in an hour, skip them when `UsageUnlimited` is true.
+- `new DownloadMeter(...)` takes a `VisitorShares`. `AddDownloads()` adds both.
+
 ## 0.1.4 (2026-12-28)
 
 **Fixed**

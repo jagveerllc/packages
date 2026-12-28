@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Jagveer.Platform.Contracts.Accounts;
 using Jagveer.Platform.Contracts.Problems;
 
 namespace Jagveer.Platform.Runtime.Workspaces;
@@ -28,6 +29,12 @@ public sealed record WorkspaceEntitlements(
 
     /// <summary>Whether the workspace has this app at all.</summary>
     public bool Included { get; private init; } = true;
+
+    /// <summary>
+    /// Whether nothing limits what the workspace uses, because it belongs to who runs the installation (<c>Operator:Unlimited</c> in
+    /// Accounts). Then an app's own caps on that don't apply either, such as questions to a model in an hour. Limits on requests do.
+    /// </summary>
+    public bool UsageUnlimited => Limits.TryGetValue(ProductClaim.Usage, out var max) && max is null;
 
     public bool HasFeature(string feature) => Features.Contains(feature);
 

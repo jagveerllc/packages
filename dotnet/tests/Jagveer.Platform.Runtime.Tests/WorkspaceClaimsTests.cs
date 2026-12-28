@@ -36,6 +36,22 @@ public sealed class WorkspaceClaimsTests
         Assert.False(Assert.Single(WorkspaceClaims.Parse(json, "stories-west").Entries!).Entitlements.Included);
     }
 
+    [Fact]
+    public void WhoRunsTheInstallationHasNoLimitOnUsage()
+    {
+        var limits = new Dictionary<string, int> { ["members"] = 5 };
+        static WorkspaceEntitlements Plan(ProductClaim product) => Assert.Single(WorkspaceClaims.Parse(WorkspaceClaims.Serialize(
+            [new WorkspaceClaim("ws_shared", "studio", "Studio", "team", "admin", 7, new Dictionary<string, ProductClaim> { ["stories"] = product })]),
+            "stories").Entries!).Entitlements;
+
+        var plan = Plan(new("enterprise", [], limits) { Unlimited = [ProductClaim.Usage] });
+        Assert.True(plan.UsageUnlimited);
+        Assert.True(WorkspaceEntitlements.Read(plan.Serialize(), End).UsageUnlimited);
+        // Not because of the tier, or because Accounts said nothing about it.
+        Assert.False(Plan(new("enterprise", [], limits) { Unlimited = ["games"] }).UsageUnlimited);
+        Assert.False(WorkspaceEntitlements.NotIncluded.UsageUnlimited);
+    }
+
     [Theory]
     [InlineData("\"team\",\n    \"role\"", "\"personal\",\n    \"role\"")]
     [InlineData("\"kind\": \"team\"", "\"kind\": \"group\"")]

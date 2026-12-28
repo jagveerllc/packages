@@ -96,7 +96,7 @@
       "jagveer.platform.accounts.client": {
         "type": "Project",
         "dependencies": {
-          "Jagveer.Platform.Contracts": "[0.1.4, )"
+          "Jagveer.Platform.Contracts": "[0.1.5, )"
         }
       },
       "jagveer.platform.contracts": {

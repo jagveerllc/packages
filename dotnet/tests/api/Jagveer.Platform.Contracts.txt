@@ -95,6 +95,7 @@ sealed class Jagveer.Platform.Contracts.Accounts.ProductClaim : System.IEquatabl
   System.Collections.Generic.IReadOnlyList<System.String> Features { get; init; }
   System.Collections.Generic.IReadOnlyList<System.String> Unlimited { get; init; }
   System.String Tier { get; init; }
+  const System.String Usage = "usage"
   new(System.String Tier, System.Collections.Generic.IReadOnlyList<System.String> Features, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Int32> Limits)
 sealed class Jagveer.Platform.Contracts.Accounts.ProfileCard : System.IEquatable<Jagveer.Platform.Contracts.Accounts.ProfileCard>
   System.Boolean Hidden { get; init; }

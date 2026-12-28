@@ -19,5 +19,11 @@ public record WorkspaceClaim(
 /// <param name="Limits">The most of each thing. What is unlimited is in <see cref="Unlimited"/> instead.</param>
 public sealed record ProductClaim(string Tier, IReadOnlyList<string> Features, IReadOnlyDictionary<string, int> Limits)
 {
+    /// <summary>
+    /// The name in <see cref="Unlimited"/> for all that a workspace uses: it belongs to who runs the installation. No plan has a limit
+    /// of this name.
+    /// </summary>
+    public const string Usage = "usage";
+
     public IReadOnlyList<string> Unlimited { get; init; } = [];
 }

@@ -2,12 +2,14 @@ using System.Net;
 using Jagveer.Platform.Contracts.Problems;
 using Jagveer.Platform.Runtime.Accounts;
 using Jagveer.Platform.Runtime.Downloads;
+using Jagveer.Platform.Runtime.RateLimits;
 using Jagveer.Platform.Runtime.Workspaces;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace Jagveer.Platform.Runtime.Tests;
 
@@ -138,13 +140,90 @@ public sealed class DownloadTests
         Assert.InRange(limit * Mb - sent, 0, 9 * Mb);
     }
 
-    private Task<TestApp> StartAsync(Action<WebApplication>? endpoints = null) =>
-        TestApp.StartAsync(services => services.AddSingleton<TimeProvider>(_clock).AddDownloads(), endpoints);
+    [Fact]
+    public async Task AVisitorHasAShareOfWhatHasNoLimit()
+    {
+        const int all = 512;
+        await using var app = await StartAsync(routes => routes.MapGet("/file/{workspace}", async (
+            string workspace, int mb, int? limit, bool? member, DownloadMeter meter, CancellationToken ct) =>
+        {
+            await meter.CountAsync(workspace, limit, member is true, mb * Mb, ct);
+            return "sent";
+        }).AllowAnonymous(), new() { ["RateLimits:VisitorDownloadsMb"] = $"{all}" });
+        Assert.Equal(HttpStatusCode.OK, (await app.SendAsync("GET /file/ws_a?mb=500")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await app.SendAsync("GET /file/ws_a?mb=12")).StatusCode);
+        var refused = await app.SendAsync("GET /file/ws_a?mb=1");
+        Assert.Equal((429, "rate-limited"), await refused.CodeAsync());
+        Assert.InRange(refused.Headers.RetryAfter!.Delta!.Value, TimeSpan.FromSeconds(1), TimeSpan.FromHours(1));
+
+        // It is this visitor's, of this workspace, and only where the plan has no limit of its own. Nothing that was refused is counted.
+        Assert.Equal(HttpStatusCode.OK, (await app.SendAsync("GET /file/ws_a?mb=1", TestApp.Token())).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await app.SendAsync("GET /file/ws_b?mb=1")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await app.SendAsync("GET /file/ws_a?mb=1&member=true")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await app.SendAsync("GET /file/ws_a?mb=1&limit=2000")).StatusCode);
+        var meter = app.Services.GetRequiredService<DownloadMeter>();
+        await meter.GiveBackAsync(all: true, default);
+        Assert.Equal((all + 3) * Mb, (await meter.ReadAsync(["ws_a"], default))["ws_a"]);
+    }
+
+    [Fact]
+    public void AShareIsAPartOfTheMonthOrTheSettingWithoutALimit()
+    {
+        const int month = 50 * 1024;
+        using var shares = Shares(1024);
+        Assert.True(shares.TryTake("visitor", "ws_a", month, month / VisitorShares.Part * Mb));
+        Assert.False(shares.TryTake("visitor", "ws_a", month, Mb));
+        Assert.False(shares.HasLeft("visitor", "ws_a", month));
+        Assert.True(shares.TryTake("another", "ws_a", month, Mb));
+        // Without a limit it is what the setting says. A file larger than all of it can be opened once.
+        Assert.True(shares.HasLeft("visitor", "ws_a", null));
+        Assert.True(shares.TryTake("visitor", "ws_a", null, 2048 * Mb));
+        Assert.False(shares.TryTake("visitor", "ws_a", null, 1));
+        // Without the setting there is no end.
+        using var none = Shares(null);
+        for (var file = 0; file < 10; file++) Assert.True(none.TryTake("visitor", "ws_a", null, long.MaxValue / 2));
+        Assert.True(none.HasLeft("visitor", "ws_a", null));
+
+        // A small plan: enough to open any file, but not more than a quarter of its month.
+        Assert.Equal(1024 * VisitorShares.LeastMb, VisitorShares.Of(2048).TokenLimit);
+        Assert.Equal(1024 * 256, VisitorShares.Of(1024).TokenLimit);
+        Assert.Equal(1024 * VisitorShares.MostMb, VisitorShares.Of(VisitorShares.MostMb * VisitorShares.Part).TokenLimit);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1000)]
+    [InlineData(5120)]
+    [InlineData(102_400)]
+    [InlineData(int.MaxValue)]
+    public void AVisitorNeverGetsAWorkspacesWholeMonth(int limitMb)
+    {
+        var share = VisitorShares.Of(limitMb);
+        var month = 1024L * Math.Min(limitMb, 1024 * 1024);
+        var most = share.TokenLimit + 31L * (TimeSpan.FromDays(1) / share.ReplenishmentPeriod) * share.TokensPerPeriod;
+        // From one server. In a small plan the share itself is up to a quarter.
+        Assert.InRange(most, 0.15 * month, limitMb switch { < 5120 => 0.99, 5120 => 0.21, _ => 0.16 } * month);
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(VisitorShares.LeastMb, true)]
+    [InlineData(VisitorShares.MostMb, true)]
+    [InlineData(VisitorShares.LeastMb - 1, false)]
+    [InlineData(VisitorShares.MostMb + 1, false)]
+    public void TheSettingHasItsBounds(int? mb, bool valid) =>
+        Assert.Equal(valid, new RateLimitOptionsValidator().Validate(null, new RateLimitOptions { VisitorDownloadsMb = mb }).Succeeded);
+
+    private Task<TestApp> StartAsync(Action<WebApplication>? endpoints = null, Dictionary<string, string?>? settings = null) =>
+        TestApp.StartAsync(services => services.AddSingleton<TimeProvider>(_clock).AddDownloads(), endpoints, settings);
 
     private DownloadMeter Meter(TestApp app) => Meter(app.Services);
 
     private DownloadMeter Meter(IServiceProvider services) =>
-        new(services.GetRequiredService<IServiceScopeFactory>(), _clock, NullLogger<DownloadMeter>.Instance);
+        new(services.GetRequiredService<IServiceScopeFactory>(), Shares(null), _clock, NullLogger<DownloadMeter>.Instance);
+
+    private static VisitorShares Shares(int? mb) =>
+        new(Options.Create(new RateLimitOptions { VisitorDownloadsMb = mb }), new HttpContextAccessor());
 
     private sealed class DownloadDb(DbContextOptions<DownloadDb> options) : DbContext(options)
     {

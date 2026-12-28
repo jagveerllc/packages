@@ -68,9 +68,13 @@ public static class RateLimitSetup
         return new System.Net.IPAddress(bytes).ToString();
     }
 
+    /// <summary>Who asks: a person, a key without one, or an address.</summary>
+    internal static string CallerOf(HttpContext context) =>
+        context.User.FindFirstValue("sub") ?? context.User.AgentId() ?? AddressOf(context);
+
     private static RateLimitPartition<string> PerPerson(HttpContext context, int perMinute, int? atOnce = null)
     {
-        var key = context.User.FindFirstValue("sub") ?? context.User.AgentId() ?? AddressOf(context);
+        var key = CallerOf(context);
         return atOnce is not { } most
             ? PerMinute(key, perMinute)
             : RateLimitPartition.Get(key, _ => new BothLimits(

@@ -8,12 +8,14 @@ namespace Jagveer.Platform.Runtime.Downloads;
 public static class DownloadSetup
 {
     /// <summary>
-    /// Adds <see cref="DownloadMeter"/>, in every process that sends files. The context named in <c>AddAccounts</c> needs
-    /// <see cref="DownloadTables.AddDownloadTable"/>.
+    /// Adds <see cref="DownloadMeter"/> and <see cref="VisitorShares"/>, in every process that sends files. The context named in
+    /// <c>AddAccounts</c> needs <see cref="DownloadTables.AddDownloadTable"/>.
     /// </summary>
     public static IServiceCollection AddDownloads(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
+        services.AddHttpContextAccessor();
+        services.TryAddSingleton<VisitorShares>();
         services.TryAddSingleton<DownloadMeter>();
         services.AddHostedService<DownloadReturns>();
         return services;

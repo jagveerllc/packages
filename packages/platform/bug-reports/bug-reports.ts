@@ -29,6 +29,10 @@ export class BugReports {
   readonly page = this.open.asReadonly();
 
   start(): void {
+    if (this.config.textOnlyBugReports) {
+      this.open.set({ path: '/', log: '', screenshot: Promise.resolve(null) });
+      return;
+    }
     this.open.set({
       path: reportPath(this.document.location.pathname),
       // Before the picture, which can bring messages of its own.

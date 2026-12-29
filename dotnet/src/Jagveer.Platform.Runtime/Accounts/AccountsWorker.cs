@@ -97,6 +97,7 @@ public sealed class AccountsWorker<TContext>(
         await StepAsync("erase deleted accounts", EraseAccountsAsync, ct);
         await StepAsync("ask what comes after a plan", RenewPlansAsync, ct);
         await StepAsync("read decisions about reports", ReadDecisionsAsync, ct);
+        await StepAsync("read Support decisions", ReadSupportAsync, ct);
         await StepAsync("ask who the authors are", KnowAuthorsAsync, ct);
         await StepAsync("read changed profiles", ReadProfilesAsync, ct);
         if (clock.GetUtcNow() < _nextTeams) return;
@@ -195,15 +196,22 @@ public sealed class AccountsWorker<TContext>(
         }
     }
 
+    private static async Task ReadSupportAsync(IServiceProvider services, TContext db, CancellationToken ct)
+    {
+        if (services.GetService<Reports.SupportBridge>() is { Moderates: true } support)
+            await support.SyncAsync(db, services.GetRequiredService<IReportableContent>(), ct);
+    }
+
     private async Task ReadDecisionsAsync(IServiceProvider services, TContext db, CancellationToken ct)
     {
         if (services.GetService<IReportableContent>() is not { } content) return;
+        var support = services.GetService<Reports.SupportBridge>();
         var feeds = services.GetRequiredService<FeedClient>();
         // With AddProfiles, whether a profile is hidden comes with the profile.
         var profiles = services.GetService<ProfileCopies>() is not null;
         await ReadAsync(db, Decisions, feeds.ReadReportDecisionsAsync, async events =>
         {
-            foreach (var decision in events.Where(e => !profiles || !ProfileReports.Has(e.Kind))) await content.SetHiddenAsync(decision, ct);
+            foreach (var decision in events.Where(e => (!profiles || !ProfileReports.Has(e.Kind)) && support?.Handles(e.Kind) != true)) await content.SetHiddenAsync(decision, ct);
         }, ct);
     }
 

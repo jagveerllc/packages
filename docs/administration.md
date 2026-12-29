@@ -80,3 +80,48 @@ A timeout can happen after commit. Retry with the same request ID and body under
 Use 400 for invalid input, 403 for denied operations, 404 for an unavailable resource and 409 for a stale
 revision or conflicting retry. Return a receipt with `status` equal to `applied`, the matching `requestId`,
 a short message and the resulting revision only after commit. Keep bearer tokens and personal content out of logs.
+
+## Operator forms
+
+An action may declare 1–12 `fields`. Each has a unique `key`, plain-text `label`, `required` boolean,
+`type` of `text`, `textarea` or `datetime`, and `maxLength` of 1–2000. Times have a bound of 35 and
+must use UTC with the Z designator. The combined bounds cannot exceed 4000 UTF-16 units. The change
+includes a flat string map `values` for these fields. Omit the map entirely for actions without fields.
+Bind the full request body to the signature and replay receipt. Reject unknown keys and validate the
+business rules on the provider. Fields are unsuitable for credentials, evidence, uploads or scripts.
+
+## Optional Support destination
+
+Ship matching runtime and browser releases to the API and worker before opting in. The following
+section is part of the app server configuration. Do not bundle it in the web app.
+
+```json
+{
+  "AdministrationSupport": {
+    "Enabled": true,
+    "Origin": "https://operations.internal.example.org",
+    "ServiceKey": "REPLACE_WITH_A_DEDICATED_RANDOM_BASE64_KEY",
+    "ItemKinds": ["post", "space"]
+  }
+}
+```
+
+Use a different 32–64 byte secret per instance. Configure the same ID and list of kinds in the
+private Administration queue. Use an empty list for bug reports only. The built-in decision
+adapter accepts canonical lowercase nonzero UUIDs. This applies to titles, collections, posts,
+Spaces, comments, simulations and pages where the product supplies the corresponding adapter.
+Profile and agent cases use the separate Accounts integration and cannot be configured here.
+
+The browser keeps a submission ID across retries until the person edits the report. Bug reports go
+to Support with the subject, version and description. The updated client avoids taking screenshots
+or reading browser logs in this mode. The server drops additional diagnostic fields even for older
+clients. Ordinary reports require an authenticated member, a visible version and a successful
+independence check. Accounts receives no item text or reason on this path. A timeout never reroutes
+the complaint to the previous mailbox. Unmigrated kinds still follow the existing Accounts path.
+
+The worker uses an independent scope to poll Support. It validates the epoch, positions, identifiers
+and kinds before applying a page. PostgreSQL replicas recheck the cursor under a transaction lock
+before applying visibility. Acknowledgments follow the saved cursor. A lost acknowledgment is
+retried. A separate content database still requires idempotent updates and recovery testing.
+Reconcile prior decisions under a write freeze before switching sources or rolling back. Verify every
+public surface and pause the release if any hidden item becomes visible.

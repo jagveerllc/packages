@@ -49,6 +49,17 @@ export function reviewManifest(bytes, instance, expected) {
   for (const resource of data.resources) {
     unique(resource.columns, 'key');
     unique(resource.actions, 'id');
+    for (const action of resource.actions) {
+      if (!action.fields) continue;
+      unique(action.fields, 'key');
+      if (
+        action.fields.some(
+          (f) => f.label.length > 100 || (f.type === 'datetime' && f.maxLength !== 35)
+        ) ||
+        action.fields.reduce((n, f) => n + f.maxLength, 0) > 4000
+      )
+        throw new Error('Unsupported form bounds');
+    }
     // JSON Schema counts code points. The service also bounds .NET string lengths (UTF-16).
     for (const entry of [resource, ...resource.columns, ...resource.actions]) {
       if (entry.label.length > 100 || entry.description?.length > 500)

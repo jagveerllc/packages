@@ -1,0 +1,98 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Jagveer.Platform.Contracts.Accounts;
+using Jagveer.Platform.Contracts.Problems;
+using Jagveer.Platform.Runtime.Accounts;
+using Jagveer.Platform.Runtime.Reports;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+namespace Jagveer.Platform.Runtime.Tests;
+
+public sealed class SupportBridgeTests
+{
+    private sealed class Storage(DbContextOptions<Storage> options) : DbContext(options)
+    {
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<FeedCursor>().HasKey(x => x.Feed);
+            modelBuilder.Entity<FeedCursor>().Property(x => x.Position).IsConcurrencyToken();
+        }
+    }
+
+    private sealed class Visibility : IReportableContent
+    {
+        public List<ReportDecision> Changes { get; } = [];
+        public Task<ReportedItem?> CopyAsync(string kind, string id, string reporterSub, CancellationToken ct) =>
+            throw new NotSupportedException();
+        public Task SetHiddenAsync(ReportDecision decision, CancellationToken ct)
+        {
+            Changes.Add(decision);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class Handler : HttpMessageHandler
+    {
+        public Guid Epoch { get; set; } = Guid.NewGuid();
+        public bool Gap { get; set; }
+        public string ItemId { get; set; } = Guid.NewGuid().ToString("D");
+        public int Acks { get; set; }
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Assert.Equal("test", Assert.Single(request.Headers.GetValues("X-Instance-Key")));
+            var url = request.RequestUri!;
+            Assert.Equal("https://ops.test", url.GetLeftPart(UriPartial.Authority));
+            var first = url.Query == "?after=0";
+            var events = first ? new[] { new SupportBridge.Event(Gap ? 2 : 1, ItemId, "post", "v1", true, DateTimeOffset.UtcNow) } : [];
+            switch (url.AbsolutePath)
+            {
+                case "/internal/support/v1/board/decisions":
+                    if (!first) Assert.Equal("?after=1&epoch=" + Epoch, url.Query);
+                    return new(HttpStatusCode.OK) { Content = JsonContent.Create(new SupportBridge.Page(Epoch, 1, events)) };
+                case "/internal/support/v1/board/acknowledge":
+                    Assert.Equal(1, (await request.Content!.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("position").GetInt64());
+                    Acks++;
+                    return new(HttpStatusCode.OK) { Content = JsonContent.Create(new { Epoch, acknowledged = 1 }) };
+                case "/internal/support/v1/board/bugs":
+                    var payload = await request.Content!.ReadFromJsonAsync<JsonElement>(ct);
+                    Assert.Equal(4, payload.EnumerateObject().Count());
+                    Assert.DoesNotContain("private", payload.ToString());
+                    return new(HttpStatusCode.OK) { Content = JsonContent.Create(new { id = Guid.NewGuid() }) };
+                default: throw new InvalidOperationException();
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Verify_before_applying_and_ack_only_saved_visibility()
+    {
+        using var handler = new Handler { Gap = true };
+        var client = new SupportBridge(() => new HttpClient(handler, false), "https://ops.test", "board", "test", ["post"]);
+        var visibility = new Visibility();
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new Storage(new DbContextOptionsBuilder<Storage>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        await Assert.ThrowsAsync<ProblemException>(() => client.SyncAsync(db, visibility, default));
+        Assert.Empty(visibility.Changes);
+        Assert.Equal(0, handler.Acks);
+        handler.Gap = false;
+        foreach (var id in new[] { "42", Guid.Empty.ToString("D"), Guid.NewGuid().ToString("N") })
+        {
+            handler.ItemId = id;
+            await Assert.ThrowsAsync<ProblemException>(() => client.SyncAsync(db, visibility, default));
+            Assert.Empty(visibility.Changes);
+            Assert.Equal(0, handler.Acks);
+        }
+        handler.ItemId = Guid.NewGuid().ToString("D");
+        await client.SyncAsync(db, visibility, default);
+        db.ChangeTracker.Clear();
+        await client.SyncAsync(db, visibility, default);
+        Assert.True(Assert.Single(visibility.Changes).Hidden);
+        Assert.Equal(2, handler.Acks);
+        Assert.Equal(1, (await db.Set<FeedCursor>().SingleAsync()).Position);
+        await client.BugAsync(new BugReport("reporter", "Description", "/private", "1") { Log = "private" }, default);
+    }
+}

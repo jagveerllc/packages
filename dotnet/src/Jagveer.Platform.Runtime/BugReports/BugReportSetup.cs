@@ -29,13 +29,13 @@ internal static class BugReportSetup
     /// for their API keys and assistants. <c>MapConfig</c> calls it.
     /// </summary>
     public static void MapBugReports(this IEndpointRouteBuilder app, string version) =>
-        app.MapPost("/api/bug-reports", async (BugReportRequest body, HttpRequest request, ClaimsPrincipal user, [FromServices] IMediator mediator, CancellationToken ct) =>
+        app.MapPost("/api/bug-reports", async (BugReportRequest body, [FromHeader(Name = "Idempotency-Key")] Guid? requestId, HttpRequest request, ClaimsPrincipal user, [FromServices] IMediator mediator, CancellationToken ct) =>
         {
             await mediator.Send(new SendBugReportCommand(new BugReport(user.FindFirstValue("sub")!, body.Text?.Trim() ?? "", body.Path ?? "", version)
             {
                 Browser = request.Headers.UserAgent.ToString(), Window = body.Window, Language = body.Language,
                 Screenshot = body.Screenshot, Log = body.Log
-            }), ct);
+            }, requestId), ct);
             return Results.NoContent();
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequest)).RequireAuthorization().LimitSensitive().WithTags("Bug reports");
 
@@ -44,7 +44,7 @@ internal static class BugReportSetup
 }
 
 /// <summary>Sends what a person says is wrong with the app. Accounts emails it.</summary>
-internal sealed record SendBugReportCommand(BugReport Report) : IRequest;
+internal sealed record SendBugReportCommand(BugReport Report, Guid? RequestId = null) : IRequest;
 
 internal sealed class SendBugReportCommandValidator : AbstractValidator<SendBugReportCommand>
 {
@@ -54,13 +54,14 @@ internal sealed class SendBugReportCommandValidator : AbstractValidator<SendBugR
     });
 }
 
-internal sealed class SendBugReportCommandHandler(BugReportClient accounts) : IRequestHandler<SendBugReportCommand>
+internal sealed class SendBugReportCommandHandler(BugReportClient accounts, Reports.SupportBridge? support = null) : IRequestHandler<SendBugReportCommand>
 {
     public async Task Handle(SendBugReportCommand request, CancellationToken cancellationToken)
     {
         try
         {
-            await accounts.SendAsync(request.Report, cancellationToken);
+            if (support != null) await support.BugAsync(request.Report, cancellationToken, request.RequestId);
+            else await accounts.SendAsync(request.Report, cancellationToken);
         }
         catch (AccountsUnavailableException ex)
         {

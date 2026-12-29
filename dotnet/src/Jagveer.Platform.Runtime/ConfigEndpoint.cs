@@ -51,6 +51,7 @@ public static class ConfigEndpoint
         endpoints.MapGet("/api/config", async (HttpContext context, BugReportAddress bugReports) => new
         {
             app, signIn, account, customization, bugReports = await bugReports.IsSetAsync(context.RequestAborted),
+            textOnlyBugReports = bugReports.TextOnly,
             settings = settings?.Invoke(context.RequestServices) ?? new { }
         }).AllowAnonymous();
         endpoints.MapBugReports(app.version);

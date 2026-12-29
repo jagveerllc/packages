@@ -8,8 +8,13 @@ import { ToastService } from '@jagveerllc/platform/ui';
 const PICTURE = 'data:image/jpeg;base64,/9j/4A==';
 
 /** The dialog about a page, which a browser would have drawn. */
-async function open(screenshot: Promise<string | null> = Promise.resolve(PICTURE)) {
-  TestBed.configureTestingModule({ providers: [provideTestApp({ config: { bugReports: true } })] });
+async function open(
+  screenshot: Promise<string | null> = Promise.resolve(PICTURE),
+  textOnlyBugReports = false
+) {
+  TestBed.configureTestingModule({
+    providers: [provideTestApp({ config: { bugReports: true, textOnlyBugReports } })],
+  });
   const fixture = TestBed.createComponent(BugReportDialog);
   fixture.componentRef.setInput('page', { path: '/w/lab', log: '12:00 warn Slow', screenshot });
   const closed = vi.fn();
@@ -31,6 +36,22 @@ async function open(screenshot: Promise<string | null> = Promise.resolve(PICTURE
 }
 
 describe('BugReportDialog', () => {
+  it('keeps screenshots and logs out of Support and retries the same submission', async () => {
+    const { page, send } = await open(undefined, true);
+    expect(page.querySelector('input, img, pre')).toBeNull();
+    expect(page.textContent).not.toContain('/w/lab');
+    const first = await send('Broken');
+    const id = first.request.headers.get('Idempotency-Key');
+    expect(id).toBeTruthy();
+    expect(first.request.body).toEqual({ text: 'Broken', path: '/' });
+    first.flush({}, { status: 503, statusText: 'Unavailable' });
+    const retry = await send('Broken');
+    expect(retry.request.headers.get('Idempotency-Key')).toBe(id);
+    retry.flush({}, { status: 503, statusText: 'Unavailable' });
+    const changed = await send('Different');
+    expect(changed.request.headers.get('Idempotency-Key')).not.toBe(id);
+    changed.flush(null);
+  });
   it('sends what the person wrote with the picture and the log it shows', async () => {
     const { page, send, closed, fixture } = await open();
     expect(page.textContent).toContain('/w/lab');

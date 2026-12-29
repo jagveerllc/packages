@@ -26,9 +26,9 @@ public static class ReportSetup
     /// people who are signed in, not for their API keys and assistants.
     /// </summary>
     public static void MapReports(this IEndpointRouteBuilder app) =>
-        app.MapPost("/api/reports", async (ReportRequest body, ClaimsPrincipal user, IMediator mediator, CancellationToken ct) =>
+        app.MapPost("/api/reports", async (ReportRequest body, [Microsoft.AspNetCore.Mvc.FromHeader(Name = "Idempotency-Key")] Guid? requestId, ClaimsPrincipal user, IMediator mediator, CancellationToken ct) =>
         {
-            await mediator.Send(new SendReportCommand(user.FindFirstValue("sub")!, body.Kind, body.Id, body.Category, body.Reason), ct);
+            await mediator.Send(new SendReportCommand(user.FindFirstValue("sub")!, body.Kind, body.Id, body.Category, body.Reason, requestId), ct);
             return Results.NoContent();
         }).RequireAuthorization().LimitSensitive().WithTags("Reports");
 

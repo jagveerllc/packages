@@ -103,3 +103,39 @@ test('the registry refuses ambiguous, unsafe and unsupported manifest content', 
   assert.throws(() => reviewManifest(Buffer.alloc(512 * 1024 + 1), 'gallery'), /512/);
   assert.throws(() => reviewManifest(Buffer.from([255]), 'gallery'));
 });
+
+test('operator forms accept only bounded unique fields and known types', () => {
+  const form = structuredClone(manifest);
+  const action = form.resources[0].actions[0];
+  const when = {
+    key: 'starts',
+    label: 'Start time',
+    type: 'datetime',
+    required: true,
+    maxLength: 35,
+  };
+  const text = {
+    key: 'description',
+    label: 'Description',
+    type: 'textarea',
+    required: true,
+    maxLength: 2000,
+  };
+  function checkFields(fields) {
+    action.fields = fields;
+    return reviewManifest(Buffer.from(JSON.stringify(form)), 'gallery');
+  }
+  assert.match(checkFields([text, when]), /^[a-f0-9]{64}$/);
+  for (const bad of [
+    [],
+    [text, text],
+    [{ ...when, maxLength: 5 }],
+    [{ ...text, type: 'html' }],
+    [text, { ...text, key: 'other' }, when],
+    [{ ...text, key: 'constructor' }],
+  ]) {
+    assert.throws(() => checkFields(bad));
+  }
+  assert.equal(check('change', { ...execute.request, values: { description: 'Weekly' } }), true);
+  assert.equal(check('change', { ...execute.request, values: { description: ['nested'] } }), false);
+});

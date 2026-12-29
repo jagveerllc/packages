@@ -10,7 +10,7 @@ namespace Jagveer.Platform.Runtime.Reports;
 
 /// <summary>Reports something the person sees. The app copies it, and Accounts has the queue and decides.</summary>
 /// <param name="Reporter">The person's ID in Accounts.</param>
-internal sealed record SendReportCommand(string Reporter, string? Kind, string? Id, string? Category, string? Reason) : IRequest;
+internal sealed record SendReportCommand(string Reporter, string? Kind, string? Id, string? Category, string? Reason, Guid? RequestId = null) : IRequest;
 
 internal sealed class SendReportCommandValidator : AbstractValidator<SendReportCommand>
 {
@@ -24,7 +24,8 @@ internal sealed class SendReportCommandValidator : AbstractValidator<SendReportC
     }
 }
 
-internal sealed class SendReportCommandHandler(IReportableContent content, ReportClient reports, ProfileReports? profiles = null)
+internal sealed class SendReportCommandHandler(IReportableContent content, ReportClient reports, ProfileReports? profiles = null,
+    SupportBridge? support = null, AccountsTransport? transport = null)
     : IRequestHandler<SendReportCommand>
 {
     private const int MaxTitle = 200;
@@ -39,7 +40,10 @@ internal sealed class SendReportCommandHandler(IReportableContent content, Repor
         var reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim();
         try
         {
-            await reports.SendAsync(new Report(request.Reporter, request.Category!, reason, Fit(item)), cancellationToken);
+            var report = new Report(request.Reporter, request.Category!, reason, Fit(item));
+            if (support != null && support.Handles(item.Kind))
+                await support.ReportAsync(transport!, report, cancellationToken, request.RequestId);
+            else await reports.SendAsync(report, cancellationToken);
         }
         catch (AccountsUnavailableException ex)
         {

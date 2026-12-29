@@ -127,6 +127,8 @@ export class ReportDialogComponent {
   protected readonly reason = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  private last = '';
+  private requestId?: string;
   private readonly http = inject(HttpClient);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
@@ -141,8 +143,16 @@ export class ReportDialogComponent {
       category: this.category(),
       reason: this.reason().trim() || null,
     };
+    const payload = JSON.stringify(report);
+    if (!this.requestId || this.last !== payload) {
+      this.last = payload;
+      this.requestId = globalThis.crypto?.randomUUID?.();
+    }
     this.http
-      .post('/api/reports', report, inlineErrors())
+      .post('/api/reports', report, {
+        ...inlineErrors(),
+        ...(this.requestId && { headers: { 'Idempotency-Key': this.requestId } }),
+      })
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: () => {

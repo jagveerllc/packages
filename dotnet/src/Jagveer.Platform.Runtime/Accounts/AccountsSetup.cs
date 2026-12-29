@@ -66,6 +66,7 @@ public static class AccountsSetup
         services.AddSingleton(provider => new SettingsClient(Transport(provider), Product(provider)));
         services.AddSettings();
         services.AddSingleton(provider => new BugReportClient(Transport(provider)));
+        Reports.SupportBridge.Register(services, configuration);
         services.AddBugReports();
         services.AddMeasurement(configuration);
 

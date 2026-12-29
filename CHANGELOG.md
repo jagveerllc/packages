@@ -4,6 +4,10 @@ A version's section says what is new and, under **To do**, what an application h
 
 ## Unreleased
 
+- Added bounded operator forms and optional [Support routing](docs/administration.md#optional-support-destination).
+  Upgrade server, worker and browser together. Configure independent queue secrets only after verifying migration.
+  The default destination stays unchanged.
+
 - Added a [private Administration provider contract](docs/administration.md), neutral examples and an offline
   manifest checker. No client upgrade is required to keep using the existing public APIs.
 

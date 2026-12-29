@@ -27,6 +27,8 @@ export interface PlatformConfig<Settings = unknown> {
   customization: Customization;
   /** Whether people can report a bug: the installation has an address for it. */
   bugReports: boolean;
+  /** Support accepts text only. Never capture a screenshot or read logs. */
+  textOnlyBugReports?: boolean;
   /** The app's own settings. The server is trusted to write what the app's type says. */
   settings: Settings;
 }

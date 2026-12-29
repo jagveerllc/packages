@@ -612,6 +612,7 @@ export declare class BugReports {
 export declare class BugReportDialog implements OnInit {
     readonly page: import("@angular/core").InputSignal<BugReportPage>;
     readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    protected readonly textOnly: boolean;
     protected readonly words: {
         heading: string;
         detail: string;
@@ -1017,6 +1018,7 @@ export interface PlatformConfig<Settings = unknown> {
     account: Readonly<Partial<Record<AccountPage, string>>>;
     customization: Customization;
     bugReports: boolean;
+    textOnlyBugReports?: boolean;
     settings: Settings;
 }
 export declare const PLATFORM_CONFIG: InjectionToken<PlatformConfig<unknown>>;

@@ -33,7 +33,9 @@ import type { BugReportPage } from './bug-reports';
     >
       <form class="contents" (submit)="$event.preventDefault(); send()">
         <div class="dialog-body space-y-5">
-          <p class="break-all text-sm text-fg-2" dir="ltr">{{ page().path }}</p>
+          @if (!textOnly) {
+            <p class="break-all text-sm text-fg-2" dir="ltr">{{ page().path }}</p>
+          }
           <div>
             <label class="label" for="bug-report-text" i18n>What went wrong?</label>
             <textarea
@@ -48,63 +50,65 @@ import type { BugReportPage } from './bug-reports';
             ></textarea>
             <p id="bug-report-hint" class="hint" i18n>What did you do, and what happened then?</p>
           </div>
-          <div class="space-y-2">
-            <label class="flex w-fit cursor-pointer items-center gap-3 text-sm">
-              <input
-                class="checkbox"
-                type="checkbox"
-                [checked]="withScreenshot()"
-                (change)="withScreenshot.set($any($event.target).checked)"
-                data-testid="bug-report-screenshot"
-              />
-              <ng-container i18n>Include a screenshot</ng-container>
-            </label>
-            @if (withScreenshot()) {
-              @if (screenshot(); as picture) {
-                <img
-                  [src]="picture"
-                  alt="The page as it is sent"
-                  i18n-alt
-                  class="max-h-48 w-full rounded-lg border border-line bg-surface-2 object-contain"
+          @if (!textOnly) {
+            <div class="space-y-2">
+              <label class="flex w-fit cursor-pointer items-center gap-3 text-sm">
+                <input
+                  class="checkbox"
+                  type="checkbox"
+                  [checked]="withScreenshot()"
+                  (change)="withScreenshot.set($any($event.target).checked)"
+                  data-testid="bug-report-screenshot"
                 />
-              } @else {
-                <p class="flex items-center gap-2 text-sm text-fg-2" role="status">
-                  @if (screenshot() === null) {
-                    <ng-container i18n
-                      >There is no picture of this page. The rest is sent.</ng-container
-                    >
-                  } @else {
-                    <span class="spinner spinner-sm" aria-hidden="true"></span>
-                    <ng-container i18n>Taking the screenshot…</ng-container>
-                  }
-                </p>
+                <ng-container i18n>Include a screenshot</ng-container>
+              </label>
+              @if (withScreenshot()) {
+                @if (screenshot(); as picture) {
+                  <img
+                    [src]="picture"
+                    alt="The page as it is sent"
+                    i18n-alt
+                    class="max-h-48 w-full rounded-lg border border-line bg-surface-2 object-contain"
+                  />
+                } @else {
+                  <p class="flex items-center gap-2 text-sm text-fg-2" role="status">
+                    @if (screenshot() === null) {
+                      <ng-container i18n
+                        >There is no picture of this page. The rest is sent.</ng-container
+                      >
+                    } @else {
+                      <span class="spinner spinner-sm" aria-hidden="true"></span>
+                      <ng-container i18n>Taking the screenshot…</ng-container>
+                    }
+                  </p>
+                }
               }
-            }
-          </div>
-          <div class="space-y-2">
-            <label class="flex w-fit cursor-pointer items-center gap-3 text-sm">
-              <input
-                class="checkbox"
-                type="checkbox"
-                [checked]="withLog()"
-                (change)="withLog.set($any($event.target).checked)"
-                data-testid="bug-report-log"
-              />
-              <ng-container i18n>Include browser logs</ng-container>
-            </label>
-            @if (withLog()) {
-              <details class="text-sm text-fg-2">
-                <summary class="w-fit cursor-pointer" i18n>Show the logs</summary>
-                <pre
-                  class="mt-2 max-h-48 overflow-auto rounded-lg border border-line bg-surface-2 p-3 text-xs"
-                  tabindex="0"
-                  role="region"
-                  aria-label="Browser logs"
-                  i18n-aria-label
-                  >{{ page().log || words.noLog }}</pre>
-              </details>
-            }
-          </div>
+            </div>
+            <div class="space-y-2">
+              <label class="flex w-fit cursor-pointer items-center gap-3 text-sm">
+                <input
+                  class="checkbox"
+                  type="checkbox"
+                  [checked]="withLog()"
+                  (change)="withLog.set($any($event.target).checked)"
+                  data-testid="bug-report-log"
+                />
+                <ng-container i18n>Include browser logs</ng-container>
+              </label>
+              @if (withLog()) {
+                <details class="text-sm text-fg-2">
+                  <summary class="w-fit cursor-pointer" i18n>Show the logs</summary>
+                  <pre
+                    class="mt-2 max-h-48 overflow-auto rounded-lg border border-line bg-surface-2 p-3 text-xs"
+                    tabindex="0"
+                    role="region"
+                    aria-label="Browser logs"
+                    i18n-aria-label
+                    >{{ page().log || words.noLog }}</pre>
+                </details>
+              }
+            </div>
+          }
         </div>
         @if (error(); as text) {
           <p class="notice notice-danger mx-5 mt-2 mb-4 break-words" role="alert">{{ text }}</p>
@@ -136,9 +140,12 @@ export class BugReportDialog implements OnInit {
   /** The report was sent, or the person gave up. */
   readonly closed = output<void>();
 
+  protected readonly textOnly = inject(PLATFORM_CONFIG).textOnlyBugReports === true;
   protected readonly words = {
     heading: bugReportLabel(),
-    detail: $localize`It goes to the people who run ${inject(PLATFORM_CONFIG).app.name}:app:, with your email address so that they can answer.`,
+    detail: this.textOnly
+      ? $localize`Support receives your description, account ID and app version. Leave out passwords and private information.`
+      : $localize`It goes to the people who run ${inject(PLATFORM_CONFIG).app.name}:app:, with your email address so that they can answer.`,
     noLog: $localize`Nothing yet`,
   };
   protected readonly text = signal('');
@@ -149,6 +156,8 @@ export class BugReportDialog implements OnInit {
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   private readonly window = inject(DOCUMENT).defaultView!;
+  private last = '';
+  private requestId?: string;
   private readonly http = inject(HttpClient);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
@@ -163,18 +172,28 @@ export class BugReportDialog implements OnInit {
     this.error.set('');
     const { path, log, screenshot } = this.page();
     const { innerWidth, innerHeight, devicePixelRatio, navigator } = this.window;
-    const picture = this.withScreenshot() ? await screenshot : null;
-    const report = {
-      text: this.text().trim(),
-      path,
-      window: `${innerWidth} × ${innerHeight}, ${Number(devicePixelRatio.toFixed(2))}x`,
-      language: navigator.language,
-      // In base64, without what makes it an address.
-      screenshot: picture?.slice(picture.indexOf(',') + 1) ?? null,
-      log: this.withLog() ? log : null,
-    };
+    const picture = !this.textOnly && this.withScreenshot() ? await screenshot : null;
+    const report = this.textOnly
+      ? { text: this.text().trim(), path: '/' }
+      : {
+          text: this.text().trim(),
+          path,
+          window: `${innerWidth} × ${innerHeight}, ${Number(devicePixelRatio.toFixed(2))}x`,
+          language: navigator.language,
+          // In base64, without what makes it an address.
+          screenshot: picture?.slice(picture.indexOf(',') + 1) ?? null,
+          log: this.withLog() ? log : null,
+        };
+    const payload = report.text;
+    if (!this.requestId || this.last !== payload) {
+      this.last = payload;
+      this.requestId = globalThis.crypto?.randomUUID?.();
+    }
     this.http
-      .post('/api/bug-reports', report, inlineErrors())
+      .post('/api/bug-reports', report, {
+        ...inlineErrors(),
+        ...(this.requestId && { headers: { 'Idempotency-Key': this.requestId } }),
+      })
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: () => {

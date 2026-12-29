@@ -37,19 +37,23 @@ REPOSITORIES = (*SERVICES, *SITES, 'studio', 'infrastructure', 'packages', 'conn
 # Where each file of shared/brands/<brand> goes: repository and path. @app@ is the product's, or Accounts for Jagveer.
 BRANDS = {
     'logo.svg': (('@app@', 'spa/@app@/public/favicon.svg'), ('portfolio', 'spa/portfolio/public/favicon.svg'),
+                 ('administration', 'spa/administration/public/favicon.svg'),
                  ('accounts', 'identity/themes/@brand@/login/resources/img/logo.svg'),
                  ('marketing', 'sites/@brand@/public/favicon.svg'), ('marketing', 'sites/jagveer/public/products/@brand@.svg')),
     'favicon.ico': (('@app@', 'spa/@app@/public/favicon.ico'), ('portfolio', 'spa/portfolio/public/favicon.ico'),
+                    ('administration', 'spa/administration/public/favicon.ico'),
                     ('marketing', 'sites/@brand@/public/favicon.ico')),
     'apple-touch-icon.png': (('@app@', 'spa/@app@/public/apple-touch-icon.png'),
                              ('portfolio', 'spa/portfolio/public/apple-touch-icon.png'),
+                             ('administration', 'spa/administration/public/apple-touch-icon.png'),
                              ('marketing', 'sites/@brand@/public/apple-touch-icon.png'),
                              ('connectors', 'plugins/@brand@/.claude-plugin/icon.png')),
     **{icon: (('@app@', 'spa/@app@/public/' + icon), ('marketing', 'sites/@brand@/public/' + icon))
        for icon in ('icon-48.png', 'icon-96.png', 'icon-192.png', 'icon-512.png')},
     'icon-maskable.png': (('@app@', 'spa/@app@/public/icon-maskable.png'),),
     'mcp-icon.jpg': (('@app@', 'backend/@App@.Api/Mcp/mcp-icon.jpg'),),
-    'accent.css': (('@app@', 'spa/@app@/src/accent.css'), ('accounts', 'identity/themes/@brand@/login/resources/css/accent.css'),
+    'accent.css': (('@app@', 'spa/@app@/src/accent.css'), ('administration', 'spa/administration/shared/accent.css'),
+                   ('accounts', 'identity/themes/@brand@/login/resources/css/accent.css'),
                    ('marketing', 'sites/@brand@/src/styles/accent.css')),
 }
 # Copies that a repository does without, and why.
@@ -90,8 +94,9 @@ def originals(name):
         app = 'accounts' if brand == 'jagveer' else brand
         for repository, path in BRANDS[file.name]:
             path = path.replace('@app@', app).replace('@App@', app.capitalize()).replace('@brand@', brand)
-            # The portfolio has only Jagveer's.
-            if repository.replace('@app@', app) == name and (name, path) not in WITHOUT and (name != 'portfolio' or brand == 'jagveer'):
+            # The portfolio and Administration have only Jagveer's.
+            if (repository.replace('@app@', app) == name and (name, path) not in WITHOUT
+                    and (name not in ('portfolio', 'administration') or brand == 'jagveer')):
                 yield path, file.read_bytes(), False
 
 

@@ -181,7 +181,7 @@ const EXACT: IsActiveMatchOptions = {
               aria-label="Loading"
               i18n-aria-label
             ></span>
-          } @else {
+          } @else if (offerSignIn()) {
             <button
               type="button"
               class="btn btn-primary btn-sm"
@@ -306,6 +306,8 @@ export class AppShell {
   readonly userMenu = input<readonly UserMenuItem[]>([]);
   /** Leaves only the page to the keyboard and to screen readers, for a page that covers the window. */
   readonly quiet = input(false);
+  /** False for a site that also works without an account and has no sign-in here. */
+  readonly offerSignIn = input(true);
 
   protected readonly app = this.config.app;
   protected readonly homeLabel = $localize`${this.app.name}:app: home`;

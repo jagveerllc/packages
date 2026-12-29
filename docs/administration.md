@@ -36,7 +36,7 @@ Responses are limited to 512 KiB and 12 levels of nesting. The client follows no
 | Method and path | Signed capability | Result |
 | --- | --- | --- |
 | `GET /manifest` | `manifest` | The unfiltered, stable manifest of the registered instance |
-| `GET /resources/{resource}?q=` | `{resource}.read` | An `itemPage` for the current operator |
+| `GET /resources/{resource}?q=&view=&cursor=` | `{resource}.read` | An `itemPage` for the current operator |
 | `POST /resources/{resource}/actions/{action}` | `{resource}.{action}` | Apply a `change` and return its `receipt` |
 
 Resource IDs must be unique in the manifest. Column keys and action IDs must be unique within their resource.
@@ -49,6 +49,19 @@ distinct item IDs. Always send `nextCursor`, using `null` on the last page. An i
 exactly one string per declared column, each up to 2,000 characters. Its actions must be declared on that resource.
 A provider may narrow availability at any time. Recheck it on every write. For interoperability with .NET,
 apply text length limits in UTF-16 code units.
+
+## How the console arranges a resource
+
+These fields are optional. They only arrange what the console shows and grant nothing.
+
+| Field | What the console does with it |
+| --- | --- |
+| `group` of a resource | Puts the resource under this heading, such as "Creators". Resources with the same group stand together in the manifest |
+| `views` of a resource, 2 to 6 of `{id, label}` | Shows them as tabs and always sends the ID of the open one as `view`. Every record is in one view. Put what waits for a decision first |
+| `kind` of an action | `create`: a button above the list, about no record. `approve` and `reject`: the answers to a request, apart from other actions. `remove`: takes something away from people, set apart in red. Without it: an ordinary change |
+
+An action of the kind `create` sends `new` as both `itemId` and `revision`. List no record for it. Refuse a `view` that the resource
+doesn't have with 400, and answer a request without `view` with the records of all of them.
 
 ## Delegation and replay
 

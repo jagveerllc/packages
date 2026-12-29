@@ -2,6 +2,25 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## 0.1.8 (2026-12-29)
+
+**Added**
+
+- An Administration provider can say [how the console arranges its resources](docs/administration.md#how-the-console-arranges-a-resource):
+  a heading (`group`), tabs (`views`) and what an action does (`kind`). The fields are optional.
+- `offerSignIn` of `<app-shell>`, false for a site that has no sign-in, and `ProductVersion()` of an assembly.
+- `tools/repos.py` gives Administration Jagveer's logo, icons and accent.
+
+**Changed**
+
+- The report dialog leads a visitor who has a copyright notice to the instance's support link when that is a page. With an email address
+  it writes the email as before. In the footer, Support comes right before Terms and Privacy.
+
+**To do**
+
+- Nothing. A provider that sends the new fields needs an Administration that knows them (its changelog names the version), and its new
+  manifest a new pin there.
+
 ## 0.1.7 (2026-12-29)
 
 **Added**

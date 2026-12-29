@@ -51,6 +51,6 @@ public static class ServerInfo
     }
 
     /// <summary>The version in an app's assembly, without the commit after <c>+</c>.</summary>
-    internal static string ProductVersion(this Assembly assembly) =>
+    public static string ProductVersion(this Assembly assembly) =>
         assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 }

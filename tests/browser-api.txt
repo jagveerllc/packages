@@ -2340,6 +2340,7 @@ export declare class AppShell {
     readonly homeLink: import("@angular/core").InputSignal<string | readonly string[] | undefined>;
     readonly userMenu: import("@angular/core").InputSignal<readonly UserMenuItem[]>;
     readonly quiet: import("@angular/core").InputSignal<boolean>;
+    readonly offerSignIn: import("@angular/core").InputSignal<boolean>;
     protected readonly app: {
         name: string;
         version: string;
@@ -2377,6 +2378,11 @@ export declare class AppShell {
         };
         "quiet": {
             "alias": "quiet";
+            "required": false;
+            "isSignal": true;
+        };
+        "offerSignIn": {
+            "alias": "offerSignIn";
             "required": false;
             "isSignal": true;
         };

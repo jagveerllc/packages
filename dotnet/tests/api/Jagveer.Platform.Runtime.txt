@@ -755,6 +755,7 @@ sealed class Jagveer.Platform.Runtime.StreamEvent : System.IEquatable<Jagveer.Pl
   new(System.String Name, System.Object Data)
 static class Jagveer.Platform.Runtime.Tools.ServerInfo
   static Microsoft.Extensions.DependencyInjection.IServiceCollection AddServerInfo(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.String name, Jagveer.Platform.Contracts.InstanceConfiguration instance)
+  static System.String ProductVersion(this System.Reflection.Assembly assembly)
 static class Jagveer.Platform.Runtime.Tools.ToolSchema
   const System.String Draft = "https://json-schema.org/draft/2020-12/schema"
   static Jagveer.Platform.Runtime.Tools.ToolSchema+Property Opt(System.String name, System.Text.Json.Nodes.JsonObject schema)

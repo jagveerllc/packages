@@ -104,6 +104,33 @@ test('the registry refuses ambiguous, unsafe and unsupported manifest content', 
   assert.throws(() => reviewManifest(Buffer.from([255]), 'gallery'));
 });
 
+test('a manifest may say how the console arranges a resource, in fixed words only', () => {
+  const plain = structuredClone(manifest);
+  for (const resource of plain.resources) {
+    delete resource.group;
+    delete resource.views;
+    for (const action of resource.actions) delete action.kind;
+  }
+  assert.match(reviewManifest(Buffer.from(JSON.stringify(plain)), 'gallery'), /^[a-f0-9]{64}$/);
+  for (const change of [
+    (r) => (r.group = ' '),
+    (r) => (r.group = '🌍'.repeat(51)),
+    (r) => (r.views = []),
+    (r) => (r.views = [r.views[0]]),
+    (r) => (r.views[1].id = r.views[0].id),
+    (r) => (r.views[0].id = 'no/path'),
+    (r) => (r.views[0].query = 'state=waiting'),
+    (r) => (r.actions[0].kind = 'danger'),
+  ]) {
+    const candidate = structuredClone(manifest);
+    change(candidate.resources[0]);
+    assert.throws(
+      () => reviewManifest(Buffer.from(JSON.stringify(candidate)), 'gallery'),
+      String(change)
+    );
+  }
+});
+
 test('operator forms accept only bounded unique fields and known types', () => {
   const form = structuredClone(manifest);
   const action = form.resources[0].actions[0];

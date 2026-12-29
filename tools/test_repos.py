@@ -159,6 +159,7 @@ class Repositories(unittest.TestCase):
             return [path for path, _, _ in repos.originals(name) if not path.startswith(('charts/', 'cloudbuild/'))]
         self.assertEqual(places('caxadia'), ['spa/caxadia/public/favicon.ico', 'spa/caxadia/public/favicon.svg'])
         self.assertEqual(places('portfolio'), ['spa/portfolio/public/favicon.ico', 'spa/portfolio/public/favicon.svg'])
+        self.assertEqual(places('administration'), ['spa/administration/public/favicon.ico', 'spa/administration/public/favicon.svg'])
         self.assertEqual(places('accounts'), ['identity/themes/arxtic/login/resources/img/logo.svg', 'spa/accounts/public/favicon.ico',
                                               'spa/accounts/public/favicon.svg', 'identity/themes/jagveer/login/resources/img/logo.svg'])
         self.assertIn('sites/jagveer/public/products/caxadia.svg', places('marketing'))

@@ -31,6 +31,7 @@ const NAV: NavItem[] = [
     <app-shell
       [nav]="nav"
       [quiet]="quiet()"
+      [offerSignIn]="offerSignIn()"
       [userMenu]="[
         { label: 'Profile', link: '/profile', icon: 'M0 0', testId: 'user-menu-profile' },
       ]"
@@ -44,8 +45,10 @@ const NAV: NavItem[] = [
 class Layout {
   readonly nav = NAV;
   readonly quiet = quiet;
+  readonly offerSignIn = offerSignIn;
 }
 const quiet = signal(false);
+const offerSignIn = signal(true);
 
 @Component({
   imports: [ConnectPage],
@@ -114,6 +117,7 @@ async function open(
 describe('AppShell', () => {
   beforeEach(() => {
     quiet.set(false);
+    offerSignIn.set(true);
     localStorage.clear();
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -184,6 +188,13 @@ describe('AppShell', () => {
     expect(app.find('[data-testid="user-menu"]')).toBeNull();
     await app.click('[data-testid="sign-in"]');
     expect(login).toHaveBeenCalledWith('/w/ada/new');
+  });
+
+  it('has no button to sign in on a site without accounts', async () => {
+    offerSignIn.set(false);
+    const app = await open('/w/ada/new', { signedIn: false });
+    expect(app.find('[data-testid="sign-in"]')).toBeNull();
+    expect(app.items()).toContain('Files');
   });
 
   it("has the app's own items, the settings, the account and signing out in the person's menu", async () => {

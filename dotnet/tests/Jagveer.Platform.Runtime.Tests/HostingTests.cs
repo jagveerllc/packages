@@ -15,6 +15,11 @@ using ModelContextProtocol.Server;
 
 namespace Jagveer.Platform.Runtime.Tests;
 
+/// <summary>Tests that read the console, which is one for the whole process: nothing else runs beside them.</summary>
+[CollectionDefinition(nameof(ConsoleTests), DisableParallelization = true)]
+public sealed class ConsoleTests;
+
+[Collection(nameof(ConsoleTests))]
 public sealed class HostingTests
 {
     private static Task<TestApp> StartAsync(Dictionary<string, string?>? settings = null) => TestApp.StartAsync(

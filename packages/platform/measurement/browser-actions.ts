@@ -11,8 +11,8 @@ export class BrowserActions {
   private readonly document = inject(DOCUMENT);
   private readonly auth = inject(AuthService);
   // The server adds this link when it measures.
-  private readonly on = inject(PLATFORM_CONFIG).customization.navigation.customLinks.some((link) =>
-    link.url.endsWith('/?privacy=analytics')
+  private readonly on = inject(PLATFORM_CONFIG).customization.links.some(
+    (link) => link.key === 'preferences'
   );
 
   /** @param action A name that the server passed to `MapBrowserActions`. Nothing waits for it or shows that it failed. */

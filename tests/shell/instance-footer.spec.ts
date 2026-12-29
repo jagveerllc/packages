@@ -39,15 +39,26 @@ describe('InstanceFooter', () => {
     expect(root.querySelector('nav, select')).toBeNull();
   });
 
-  it("shows the instance's own links first, then its help and policies", async () => {
+  it("shows the instance's own links first, then its policies and help in a fixed order", async () => {
     const { root, links } = await render({
-      links: { support: 'mailto:help@example.com', terms: 'https://poetry.example/terms' },
+      links: {
+        source: 'https://code.example/poetry',
+        preferences: 'https://poetry.example/?privacy=analytics',
+        support: 'mailto:help@example.com',
+        documentation: '/docs',
+        privacy: '/privacy',
+        terms: 'https://poetry.example/terms',
+      },
       navigation: { customLinks: [{ label: 'Handbook', url: '/handbook' }] },
     });
     expect(links()).toEqual([
       ['Handbook', `${location.origin}/handbook`, ''],
-      ['Support', 'mailto:help@example.com', ''],
+      ['Documentation', `${location.origin}/docs`, ''],
       ['Terms', 'https://poetry.example/terms', '_blank'],
+      ['Privacy', `${location.origin}/privacy`, ''],
+      ['Support', 'mailto:help@example.com', ''],
+      ['Preferences', 'https://poetry.example/?privacy=analytics', '_blank'],
+      ['Source code', 'https://code.example/poetry', '_blank'],
     ]);
     expect(root.querySelector('nav')?.getAttribute('aria-label')).toBe('Help and policies');
   });

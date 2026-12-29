@@ -7,7 +7,7 @@ const YES =
   'theme=dark; __Host-jv-consent=v1.yes.1900000000; __Host-jv-ga=v1.G-ABC1234567.1.2.3.1900000000';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-function setup(url = 'https://example.org/?privacy=analytics') {
+function setup(key = 'preferences') {
   const auth = new StubAuthProvider().signIn();
   auth.token = 'a token';
   const page = { cookie: YES };
@@ -15,7 +15,7 @@ function setup(url = 'https://example.org/?privacy=analytics') {
     providers: [
       provideTestApp({
         auth,
-        config: { customization: { navigation: { customLinks: [{ label: 'A link', url }] } } },
+        config: { customization: { links: [{ key, label: 'A link', url: '/' }] } },
       }),
     ],
   });
@@ -68,7 +68,7 @@ describe('BrowserActions', () => {
     expect(fetch).not.toHaveBeenCalled();
 
     TestBed.resetTestingModule();
-    const off = setup('https://example.org/help');
+    const off = setup('about');
     off.actions.count('music_played');
     await settle();
     expect(off.fetch).not.toHaveBeenCalled();

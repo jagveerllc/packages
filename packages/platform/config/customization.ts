@@ -97,16 +97,18 @@ function timeZone(value: unknown): string | undefined {
   }
   return;
 }
-/** Read when a link is shown: the configuration comes before the language. */
+/** In the order of the footer. Read when a link is shown: the configuration comes before the language. */
 const labels: Record<string, () => string> = {
   home: () => $localize`Home`,
   about: () => $localize`About`,
   contact: () => $localize`Contact`,
-  support: () => $localize`Support`,
   documentation: () => $localize`Documentation`,
+  communityGuidelines: () => $localize`Community guidelines`,
   terms: () => $localize`Terms`,
   privacy: () => $localize`Privacy`,
-  communityGuidelines: () => $localize`Community guidelines`,
+  support: () => $localize`Support`,
+  // The choice about analytics on the instance's website. The server adds it when it measures.
+  preferences: () => $localize`Preferences`,
   source: () => $localize`Source code`,
 };
 
@@ -136,13 +138,14 @@ export function parseCustomization(raw: unknown): Customization {
   const requested = locale(instance['defaultLocale']);
   const customLinks = nav['customLinks'];
   const links: InstanceLink[] = [];
-  for (const [key, value] of Object.entries(record(block['links']))) {
-    const url = operatorUrl(value);
-    if (!url || !Object.hasOwn(labels, key)) continue;
+  const urls = record(block['links']);
+  for (const [key, label] of Object.entries(labels)) {
+    const url = Object.hasOwn(urls, key) ? operatorUrl(urls[key]) : undefined;
+    if (!url) continue;
     links.push({
       key,
       get label() {
-        return labels[key]();
+        return label();
       },
       url,
     });

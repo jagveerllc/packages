@@ -29,13 +29,12 @@ internal sealed partial class MeasurementOptions
 
     public bool Ready => Enabled && Secret().IsMatch(ApiSecret);
 
-    /// <summary>The menu with a link to the choice, while there is one to make.</summary>
-    public InstanceNavigation AddChoice(InstanceNavigation menu)
+    /// <summary>The footer's links with one to the choice, while there is one to make.</summary>
+    public Dictionary<string, string> AddChoice(Dictionary<string, string> links)
     {
         // BrowserActions in @jagveerllc/platform/measurement knows by this link that the app measures.
-        var url = Website + "/?privacy=analytics";
-        return !Ready || menu.CustomLinks.Any(link => link.Url == url) ? menu
-            : menu with { CustomLinks = [.. menu.CustomLinks, new NavigationLink("Analytics preferences", url)] };
+        if (Ready) links["preferences"] = Website + "/?privacy=analytics";
+        return links;
     }
 
     [GeneratedRegex(@"\AG-[A-Z0-9]{10}\z")]

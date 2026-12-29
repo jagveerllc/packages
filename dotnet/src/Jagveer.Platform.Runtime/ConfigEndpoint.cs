@@ -45,8 +45,7 @@ public static class ConfigEndpoint
         var measurement = services.GetRequiredService<IOptions<MeasurementOptions>>().Value;
         var customization = instance with
         {
-            Links = instance.Links.ToDictionary(link => link.Key, link => link.Value.Replace("{ref}", GitRef(app.version))),
-            Navigation = measurement.AddChoice(instance.Navigation)
+            Links = measurement.AddChoice(instance.Links.ToDictionary(link => link.Key, link => link.Value.Replace("{ref}", GitRef(app.version))))
         };
         endpoints.MapGet("/api/config", async (HttpContext context, BugReportAddress bugReports) => new
         {

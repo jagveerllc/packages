@@ -249,16 +249,15 @@ public sealed class MeasurementTests
     }
 
     [Fact]
-    public async Task TheMenuLeadsToTheChoice()
+    public async Task TheFooterLeadsToTheChoice()
     {
         var settings = On();
-        settings["Navigation:CustomLinks:0:Label"] = "Help";
-        settings["Navigation:CustomLinks:0:Url"] = "https://help.example.org/";
+        settings["Links:Terms"] = "/terms";
         await using var app = await StartAsync(settings);
         using var response = await app.SendAsync("GET /api/config");
-        var config = JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
-        Assert.Equal("""[{"label":"Help","url":"https://help.example.org/"},{"label":"Analytics preferences","url":"https://example.org/?privacy=analytics"}]""",
-            config.GetProperty("customization").GetProperty("navigation").GetProperty("customLinks").GetRawText());
+        var links = JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync()).GetProperty("customization").GetProperty("links");
+        Assert.Equal("/terms", links.GetProperty("terms").GetString());
+        Assert.Equal("https://example.org/?privacy=analytics", links.GetProperty("preferences").GetString());
     }
 
     [Theory]

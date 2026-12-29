@@ -14,7 +14,9 @@ A version's section says what is new and, under **To do**, what an application h
 **Changed**
 
 - The report dialog leads a visitor who has a copyright notice to the instance's support link when that is a page. With an email address
-  it writes the email as before. In the footer, Support comes right before Terms and Privacy.
+  it writes the email as before.
+- The footer's links end with Terms, Privacy, Support, Preferences and the source code, whatever the order of the settings. **Preferences** was
+  **Analytics preferences**, and can be translated now.
 
 **To do**
 

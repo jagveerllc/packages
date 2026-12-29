@@ -116,7 +116,7 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
         if (!ValidItem(item.Id)) throw Unavailable();
         var author = item.Author ?? throw Unavailable();
         if (!await IndependentAsync(accounts, report.Reporter, author, ct))
-            throw new ProblemException("own-content", 400, "Cannot report", "Check that the item belongs to another person or team.");
+            throw new ProblemException("own-content", 400, "Cannot report", "You can't report your own content or your team's.");
         // Without SendCopies only the title of the item leaves the app, no pictures, links or text. With it Support keeps
         // them apart from the conversation: only the people of the queue see them.
         var receipt = await Request<Receipt>("reports", new

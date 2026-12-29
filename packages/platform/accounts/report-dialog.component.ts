@@ -20,8 +20,8 @@ const categories = (): readonly (readonly [value: string, label: string])[] => [
 
 /**
  * Reports something to the moderators, through the app's own `POST /api/reports` (`MapReports()` on the server). The
- * page shows it, also to a visitor, and removes it on `closed`. A visitor can sign in, or send a copyright notice by
- * email. When the report can't be sent, the dialog stays open with what the person wrote.
+ * page shows it, also to a visitor, and removes it on `closed`. A visitor can sign in, or send a copyright notice.
+ * When the report can't be sent, the dialog stays open with what the person wrote.
  *
  * `<app-report-dialog heading="Report this post" kind="post" [itemId]="post.id" (closed)="reporting.set(false)" />`
  */

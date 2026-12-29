@@ -4,8 +4,8 @@ import { PLATFORM_CONFIG } from '@jagveerllc/platform/config';
 import { CopyField } from '@jagveerllc/platform/ui';
 
 /**
- * What the report dialog shows a visitor: signing in, and a copyright notice by email, which needs no account. The
- * notice goes to the instance's `support` link and is left out when that is no email address.
+ * What the report dialog shows a visitor: signing in, and a copyright notice, which needs no account. The notice goes
+ * to the instance's `support` link: by email when that is an address, otherwise on the page it opens.
  */
 @Component({
   selector: 'app-report-signed-out',
@@ -29,6 +29,22 @@ import { CopyField } from '@jagveerllc/platform/ui';
           <a class="btn btn-secondary my-3" [href]="notice()" i18n>Write the email</a>
           <app-copy-field [label]="label" [text]="address" testId="report-address" />
         </section>
+      } @else if (support) {
+        <section class="border-t border-line pt-5" aria-labelledby="report-notice">
+          <h3 id="report-notice" class="section-title text-sm" i18n>Is it a copy of your work?</h3>
+          <p class="mt-2 text-sm text-fg-2" i18n>
+            You can send a copyright notice on the support page. Say what the original work is, that
+            you may act for it, and how to reach you, and add the address of this page.
+          </p>
+          <a
+            class="btn btn-secondary mt-3"
+            [href]="support.url"
+            [attr.target]="support.url.startsWith('https:') ? '_blank' : null"
+            rel="noopener noreferrer"
+            i18n
+            >Open the support page</a
+          >
+        </section>
       }
     </div>
     <div class="dialog-footer">
@@ -43,7 +59,7 @@ export class ReportSignedOut {
 
   protected readonly auth = inject(AuthService);
   protected readonly label = $localize`Email address`;
-  private readonly support = inject(PLATFORM_CONFIG).customization.links.find(
+  protected readonly support = inject(PLATFORM_CONFIG).customization.links.find(
     (link) => link.key === 'support'
   );
   /** The server only takes a `mailto:` that is one address and nothing else. */

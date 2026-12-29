@@ -11,7 +11,7 @@ public static class InstanceConfigurationReader
     private const string Locale = @"\A[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8}){0,4}\z";
     private const string EmailLink = @"\Amailto:[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\z";
     private static readonly string[] LinkKeys =
-        ["home", "about", "contact", "support", "documentation", "terms", "privacy", "communityGuidelines", "source"];
+        ["home", "about", "contact", "documentation", "support", "terms", "privacy", "communityGuidelines", "source"];
 
     public static InstanceConfiguration ReadProduct(IConfiguration config, string productId, params string[] featureKeys)
     {

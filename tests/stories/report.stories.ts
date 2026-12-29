@@ -6,13 +6,18 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { ReportDialogComponent } from '@jagveerllc/platform/accounts';
 import { StubAuthProvider, provideTestApp } from '@jagveerllc/platform/testing';
 
-const links = [{ key: 'support', label: 'Support', url: 'mailto:help@example.com' }];
-
 /** What the app's server answers. */
-const answering = (post: HttpClient['post'], auth = new StubAuthProvider().signIn()) =>
+const answering = (
+  post: HttpClient['post'],
+  auth = new StubAuthProvider().signIn(),
+  support = 'mailto:help@example.com'
+) =>
   applicationConfig({
     providers: [
-      provideTestApp({ auth, config: { customization: { links } } }),
+      provideTestApp({
+        auth,
+        config: { customization: { links: [{ key: 'support', label: 'Support', url: support }] } },
+      }),
       provideRouter([], withDisabledInitialNavigation()),
       { provide: HttpClient, useValue: { post } },
     ],
@@ -96,6 +101,16 @@ export const SignedOut: Story = {
     await expect(canvas.getByRole('textbox')).toHaveValue('help@example.com');
     await userEvent.keyboard('{Escape}');
     await expect(args.closed).toHaveBeenCalledTimes(1);
+    canvasElement.dataset['playCompleted'] = 'true';
+  },
+};
+
+export const SignedOutWithSupportPage: Story = {
+  decorators: [answering(() => NEVER, new StubAuthProvider(), 'https://help.example.com/')],
+  async play({ canvasElement }) {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole('link', { name: 'Open the support page' })).toHaveFocus();
     canvasElement.dataset['playCompleted'] = 'true';
   },
 };

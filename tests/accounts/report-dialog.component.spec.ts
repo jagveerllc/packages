@@ -98,10 +98,20 @@ describe('ReportDialogComponent for a visitor', () => {
     expect(app.closed).toHaveBeenCalledTimes(1);
   });
 
-  it('has no email part when the instance has no address for it', async () => {
+  it('offers the support page for a copyright notice when the instance has one', async () => {
     const app = await visit([
       { key: 'support', label: 'Support', url: 'https://help.example.com/' },
     ]);
+    const link = app.el.querySelector<HTMLAnchorElement>('[aria-labelledby=report-notice] a')!;
+    expect(link.textContent.trim()).toBe('Open the support page');
+    expect(link.href).toBe('https://help.example.com/');
+    expect(link.target).toBe('_blank');
+    expect(app.el.querySelector('a[href^=mailto], app-copy-field')).toBeNull();
+    expect(button(app.el, 'Sign in to report')).toBeTruthy();
+  });
+
+  it('only offers to sign in when the instance has no support link', async () => {
+    const app = await visit();
     expect(app.el.querySelector('a, app-copy-field')).toBeNull();
     expect(button(app.el, 'Sign in to report')).toBeTruthy();
   });

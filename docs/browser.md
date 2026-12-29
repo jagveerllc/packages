@@ -278,9 +278,9 @@ image is a link to itself, so a reader's address never reaches another site. It 
 - `ConnectPage` explains how to connect an assistant, at `connect` among the settings. The app passes its four sentences.
 - `<app-report-button heading="Report this post" kind="post" [itemId]="post().id" />` from `/accounts` reports something others
   published. Don't offer it on the person's own work, which Accounts refuses. Show it to a visitor too: they can sign in, or
-  write a copyright notice by email, which needs no account. The notice goes to the instance's `support` link when that is an
-  email address, and has the page's address, `kind` and `itemId`, for a moderator to report it. `label` is for a button that is
-  too small for the heading. Where a menu item opens it, use `<app-report-dialog>` itself.
+  send a copyright notice, which needs no account. The notice goes to the instance's `support` link. When that is an email
+  address, the email has the page's address, `kind` and `itemId`, for a moderator to report it. Otherwise the dialog links to that
+  page. `label` is for a button that is too small for the heading. Where a menu item opens it, use `<app-report-dialog>` itself.
 - `<app-hidden-notice>Nobody else sees this post.</app-hidden-notice>` from `/accounts` tells someone that a moderator hid what
   they made, and leads to the decision, where they can appeal.
 

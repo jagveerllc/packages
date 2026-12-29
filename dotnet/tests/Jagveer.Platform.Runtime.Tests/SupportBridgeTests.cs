@@ -36,6 +36,52 @@ public sealed class SupportBridgeTests
             Assert.Throws<InvalidOperationException>(() => Register(invalid));
     }
 
+    [Theory]
+    [InlineData("http://ops.apps.svc.cluster.local:8081", "true", true)]
+    [InlineData("http://ops.apps.svc.cluster.local:8081", null, false)]
+    [InlineData("https://ops.test", null, true)]
+    [InlineData("ftp://ops.test", "true", false)]
+    public void Http_only_where_the_installation_says_so(string origin, string? allowed, bool starts)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["AdministrationSupport:Enabled"] = "true",
+            ["AdministrationSupport:Origin"] = origin,
+            ["AdministrationSupport:AllowPrivateHttp"] = allowed,
+            ["AdministrationSupport:ServiceKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+        }).Build();
+        var failure = Record.Exception(() => SupportBridge.Register(new ServiceCollection(), configuration));
+        Assert.Equal(starts, failure == null);
+    }
+
+    [Fact]
+    public async Task Copies_go_along_only_when_the_installation_asks_for_them()
+    {
+        foreach (var copies in new[] { false, true })
+        {
+            using var handler = new Recorder();
+            var client = new SupportBridge(() => new HttpClient(handler, false), "https://ops.test", "board", "test", ["post"], copies);
+            await client.BugAsync(new BugReport("reporter", "Description", "/page", "1") { Log = "log", Screenshot = [1, 2] }, default);
+            Assert.Equal(copies, client.SendsCopies);
+            Assert.Equal(copies, handler.Sent.TryGetProperty("copy", out var copy));
+            if (!copies) continue;
+            Assert.Equal("/page", copy.GetProperty("path").GetString());
+            Assert.Equal("log", copy.GetProperty("log").GetString());
+            Assert.Equal([1, 2], copy.GetProperty("screenshot").GetBytesFromBase64());
+            Assert.False(copy.TryGetProperty("browser", out _));
+        }
+    }
+
+    private sealed class Recorder : HttpMessageHandler
+    {
+        public JsonElement Sent { get; private set; }
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Sent = await request.Content!.ReadFromJsonAsync<JsonElement>(ct);
+            return new(HttpStatusCode.OK) { Content = JsonContent.Create(new { id = Guid.NewGuid() }) };
+        }
+    }
+
     private sealed class Storage(DbContextOptions<Storage> options) : DbContext(options)
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)

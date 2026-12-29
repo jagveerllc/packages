@@ -16,7 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Jagveer.Platform.Runtime.Reports;
 
 // Selected explicitly at installation. Once enabled an outage must never send a report to a second destination.
-internal sealed class SupportBridge(Func<HttpClient> create, string origin, string instance, string key, string[] kinds)
+internal sealed class SupportBridge(Func<HttpClient> create, string origin, string instance, string key, string[] kinds, bool copies = false)
 {
     private static readonly JsonSerializerOptions Strict = new(JsonSerializerDefaults.Web)
     {
@@ -24,6 +24,8 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
         RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true,
         NumberHandling = JsonNumberHandling.Strict, MaxDepth = 10
     };
+    private static readonly JsonSerializerOptions Sent = new(JsonSerializerDefaults.Web)
+        { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
     private sealed record Eligibility(bool Independent);
     private sealed record Receipt(Guid Id);
     private sealed record Ack(Guid Epoch, long Acknowledged);
@@ -37,7 +39,10 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
         var origin = section["Origin"];
         var key = section["ServiceKey"];
         var kinds = section.GetSection("ItemKinds").Get<string[]>() ?? [];
-        if (!Uri.TryCreate(origin, UriKind.Absolute, out var url) || url.Scheme != "https" ||
+        var copies = section.GetValue<bool>("SendCopies");
+        // Inside a cluster whose network policy admits only the apps, as for Accounts:ApiUrl.
+        var http = section.GetValue<bool>("AllowPrivateHttp");
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var url) || !(url.Scheme == "https" || http && url.Scheme == "http") ||
             url.UserInfo.Length != 0 || origin != url.GetLeftPart(UriPartial.Authority) ||
             string.IsNullOrEmpty(key) || key.Any(char.IsWhiteSpace) ||
             !Convert.TryFromBase64String(key, new byte[64], out var length) || length < 32 ||
@@ -52,10 +57,12 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
             new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false, UseProxy = false });
         services.AddSingleton(provider => new SupportBridge(
             () => provider.GetRequiredService<IHttpClientFactory>().CreateClient("administration-support"),
-            origin, provider.GetRequiredService<AppInstance>().Id, key!, kinds));
+            origin, provider.GetRequiredService<AppInstance>().Id, key!, kinds, copies));
     }
 
     public bool Moderates => kinds.Length != 0;
+    /// <summary>Whether reviewers get a copy of what was reported, and a bug report its picture and log.</summary>
+    public bool SendsCopies => copies;
     public bool Handles(string kind) => kinds.Contains(kind, StringComparer.Ordinal);
     internal bool Authenticates(string queue, string supplied) => queue == instance && supplied.Length == key.Length &&
         CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(supplied), Encoding.UTF8.GetBytes(key));
@@ -69,7 +76,7 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
         using var request = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post,
             origin + "/internal/support/v1/" + instance + "/" + path);
         request.Headers.Add("X-Instance-Key", key);
-        if (body != null) request.Content = JsonContent.Create(body);
+        if (body != null) request.Content = JsonContent.Create(body, options: Sent);
         try
         {
             using var response = await client.SendAsync(request, ct);
@@ -99,12 +106,14 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
         var author = item.Author ?? throw Unavailable();
         if (!await IndependentAsync(accounts, report.Reporter, author, ct))
             throw new ProblemException("own-content", 400, "Cannot report", "Check that the item belongs to another person or team.");
-        // No screenshots, link tokens, diagnostics or raw account data go into an ordinary ticket.
+        // Without SendCopies no pictures, links or text of the item leave the app. With it Support keeps them apart from the
+        // conversation: only the people of the queue see them.
         var receipt = await Request<Receipt>("reports", new
         {
             requestId = report.RequestId ?? Guid.NewGuid(), report.Reporter, report.Category, report.Reason, item.Kind,
             itemId = item.Id, item.Version, author = author.Sub ?? "workspace/" + author.WorkspaceId,
-            membershipChecked = true, summary = item.Title
+            membershipChecked = true, summary = item.Title,
+            copy = copies ? new { item.Url, item.Text, item.Context, item.Images } : null
         }, ct);
         if (receipt.Id == Guid.Empty) throw Unavailable();
     }
@@ -113,7 +122,8 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
     {
         var receipt = await Request<Receipt>("bugs", new
         {
-            requestId = requestId ?? Guid.NewGuid(), report.Reporter, report.Text, report.Version
+            requestId = requestId ?? Guid.NewGuid(), report.Reporter, report.Text, report.Version,
+            copy = copies ? new { report.Path, report.Browser, report.Window, report.Language, report.Log, report.Screenshot } : null
         }, ct);
         if (receipt.Id == Guid.Empty) throw Unavailable();
     }

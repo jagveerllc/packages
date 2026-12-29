@@ -4,6 +4,9 @@ A version's section says what is new and, under **To do**, what an application h
 
 ## 0.1.7
 
+- Reviewers can get a copy of what was reported, and bug reports their picture and log, with `AdministrationSupport:SendCopies`.
+  `AdministrationSupport:AllowPrivateHttp` accepts an origin inside a cluster. Both are off by default.
+
 - [Verify reported items](docs/administration.md#verify-a-reference-privately) using the private Support queue.
   Deny `/internal/` on public routes. Apps with link-based reports can implement `CopyForReviewAsync`.
 

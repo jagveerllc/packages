@@ -9,7 +9,7 @@ namespace Jagveer.Platform.Runtime.BugReports;
 /// </summary>
 internal sealed class BugReportAddress(BugReportClient accounts, TimeProvider clock, Reports.SupportBridge? support = null)
 {
-    public bool TextOnly => support != null;
+    public bool TextOnly => support is { SendsCopies: false };
     internal static readonly TimeSpan Keep = TimeSpan.FromMinutes(5);
     internal static readonly TimeSpan Retry = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(1);

@@ -117,7 +117,14 @@ UUID in `Idempotency-Key` when retrying `POST /api/reports`. The runtime passes 
 `requestId` for profiles and agents so a retry keeps its identity when forwarded. Direct callers can set
 `Report.RequestId`. Omitting it preserves the existing request shape but gives no retry guarantee.
 
-Bug reports go to Support with the subject, version and description. The updated client avoids taking
+Two more settings of this section are off unless the installation turns them on.
+
+| Setting | What it does |
+|---|---|
+| `SendCopies` | Sends what a reviewer needs to decide: the link, text, context and pictures of a reported item, and the page, browser, log and picture of a bug report. Support keeps the copy apart from the conversation, only for the people of the queue. |
+| `AllowPrivateHttp` | Accepts an `http` origin. Only inside a cluster whose network policy admits nobody but the apps, as for `Accounts:ApiUrl`. |
+
+Without `SendCopies` bug reports go to Support with the subject, version and description. The updated client avoids taking
 screenshots or reading browser logs in this mode. The server drops additional diagnostic fields even for older
 clients. Ordinary reports require an authenticated member, a visible version and a successful
 independence check. Accounts receives no item text or reason on this path. A timeout never reroutes
@@ -135,7 +142,7 @@ public surface and pause the release if any hidden item becomes visible.
 
 Only a host with `MapReports`, `AdministrationSupport:Enabled=true` and a nonempty item list maps
 `POST /internal/support/v1/{instance}/verify-item`. Deny `/internal/` at the public edge. Permit the
-private Administration service alone over TLS. Send the matching one-line `X-Instance-Key` and no
+private Administration service alone, over TLS outside a cluster. Send the matching one-line `X-Instance-Key` and no
 queries, browser headers, cookies, bearer tokens or custom product credentials. Strip extra `X-`
 headers at the private proxy. This route allows only the instance key, request ID, real IP and
 standard forwarded and original host, address, port, scheme and prefix headers.

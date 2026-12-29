@@ -88,7 +88,7 @@ public static class AccountsSetup
     /// when the app has them.
     /// </summary>
     public static IServiceCollection AddAccountsWorker<TContext>(this IServiceCollection services) where TContext : DbContext =>
-        services.AddHostedService<AccountsWorker<TContext>>();
+        services.AddHostedService<AccountsWorker<TContext>>().AddHostedService<Reports.DecisionWorker<TContext>>();
 
     private static HttpClient CreateClient(IServiceProvider services) =>
         services.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName);

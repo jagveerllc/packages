@@ -97,7 +97,6 @@ public sealed class AccountsWorker<TContext>(
         await StepAsync("erase deleted accounts", EraseAccountsAsync, ct);
         await StepAsync("ask what comes after a plan", RenewPlansAsync, ct);
         await StepAsync("read decisions about reports", ReadDecisionsAsync, ct);
-        await StepAsync("read Support decisions", ReadSupportAsync, ct);
         await StepAsync("ask who the authors are", KnowAuthorsAsync, ct);
         await StepAsync("read changed profiles", ReadProfilesAsync, ct);
         if (clock.GetUtcNow() < _nextTeams) return;
@@ -194,12 +193,6 @@ public sealed class AccountsWorker<TContext>(
             await using var scope = scopes.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<WorkspaceRefresh>().RefreshAsync(end.Subject, TimeSpan.Zero, ct);
         }
-    }
-
-    private static async Task ReadSupportAsync(IServiceProvider services, TContext db, CancellationToken ct)
-    {
-        if (services.GetService<Reports.SupportBridge>() is { Moderates: true } support)
-            await support.SyncAsync(db, services.GetRequiredService<IReportableContent>(), ct);
     }
 
     private async Task ReadDecisionsAsync(IServiceProvider services, TContext db, CancellationToken ct)

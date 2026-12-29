@@ -6,6 +6,8 @@ using Jagveer.Platform.Contracts.Problems;
 using Jagveer.Platform.Runtime.Accounts;
 using Jagveer.Platform.Runtime.Reports;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jagveer.Platform.Runtime.Tests;
@@ -63,6 +65,28 @@ public sealed class SupportBridgeTests
                 default: throw new InvalidOperationException();
             }
         }
+    }
+
+    [PostgresFact]
+    public async Task Visibility_commit_runs_inside_the_provider_execution_strategy()
+    {
+        await using var server = new PostgresDatabase();
+        using var handler = new Handler();
+        var client = new SupportBridge(() => new HttpClient(handler, false), "https://ops.test", "board", "test", ["post"]);
+        var visibility = new Visibility();
+        await using var provider = new ServiceCollection()
+            .AddDbContext<Storage>(o => o.UseNpgsql(server.Connection, n => n.EnableRetryOnFailure()))
+            .AddSingleton<IReportableContent>(visibility).BuildServiceProvider(validateScopes: true);
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<Storage>();
+        await db.Database.EnsureCreatedAsync();
+        using var worker = new DecisionWorker<Storage>(provider.GetRequiredService<IServiceScopeFactory>(),
+            NullLogger<DecisionWorker<Storage>>.Instance, client);
+        await Task.WhenAll(worker.RunAsync(default), worker.RunAsync(default));
+        await worker.RunAsync(default);
+        Assert.True(Assert.Single(visibility.Changes).Hidden);
+        Assert.Equal(1, (await db.Set<FeedCursor>().SingleAsync()).Position);
+        Assert.True(handler.Acks >= 1);
     }
 
     [Fact]

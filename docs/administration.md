@@ -119,7 +119,8 @@ clients. Ordinary reports require an authenticated member, a visible version and
 independence check. Accounts receives no item text or reason on this path. A timeout never reroutes
 the complaint to the previous mailbox. Unmigrated kinds still follow the existing Accounts path.
 
-The worker uses an independent scope to poll Support. It validates the epoch, positions, identifiers
+A separate worker checks Support every five seconds, including while billing or erasure is busy.
+On a transient database failure it retries the entire page with a fresh adapter and context. It validates the epoch, positions, identifiers
 and kinds before applying a page. PostgreSQL replicas recheck the cursor under a transaction lock
 before applying visibility. Acknowledgments follow the saved cursor. A lost acknowledgment is
 retried. A separate content database still requires idempotent updates and recovery testing.

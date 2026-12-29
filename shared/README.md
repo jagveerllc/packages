@@ -32,11 +32,27 @@ the migration Job, the bundled PostgreSQL, routes, network policies and the Secr
   ends with `finish`. `checks.sh` checks the rest, the same for all, on `ci/default-`, `ingress-` and `hosted-values.yaml`.
   An app's own values files are `ci/<what>-values.yaml`. Every one of them goes on top of `ci/base.yaml`.
 
-`brands/` has what each product looks like, once: `logo.svg`, `favicon.ico`, `apple-touch-icon.png`, the icons for a phone's home
-screen (`icon-192.png`, `icon-512.png` and `icon-maskable.png`, which Android cuts to its own shape), `mcp-icon.jpg` for assistants, the accent
-colours for the dark and the light theme in `accent.css`. `jagveer/` is the company, for Accounts, the portfolio and jagveer.com.
-The copies are in the app, on its login page in Accounts, on its site and in its plugin for Claude, and `BRANDS` in `tools/repos.py` says where. After a
-new logo, make the icons with `node tools/brand-icons.mjs <product>`, and later the link pictures in marketing.
+## Logos and icons
+
+Edit `brands/<brand>/logo.svg` and the light and dark colours in `accent.css` here.
+`jagveer/` supplies the company mark for Accounts, the portfolio and jagveer.com.
+Start with clean checkouts. From the repository root with npm dependencies installed, regenerate
+the affected brand and review the images. The following commands update Ayrport.
+
+```sh
+CHROME=/path/to/chromium node tools/brand-icons.mjs ayrport
+python3 tools/repos.py sync ayrport accounts marketing connectors
+python3 tools/repos.py check ayrport accounts marketing connectors
+```
+
+The generator creates the favicon, Apple touch icon, 48 and 96 pixel search icons and 192 and 512 pixel PNGs.
+For product brands it also creates a maskable home screen icon and a JPEG for assistants.
+`BRANDS` and `WITHOUT` in `tools/repos.py`
+select the copies for each app, login page, website and plugin. Include the portfolio when updating
+`jagveer`. Review the full diff in each checkout, as `sync` also updates shared files, image references
+and chart schemas. Regenerate social images separately in the site repositories and check the rendered pages.
+
+## Container images
 
 `images.Dockerfile` is the table of the images that all repositories build, test and run with. A reference anywhere is
 `name:tag@digest`, with the digest of the table. Dependabot updates the table.

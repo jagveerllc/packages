@@ -11,17 +11,23 @@ npm and NuGet refuse bytes that don't match the lock.
 
 ## Build an application
 
+Use the consumer's locked dependencies. This example runs from the root of the Biostox repository.
+
 ```sh
 (cd backend && dotnet restore --locked-mode && dotnet build --no-restore)
 (cd spa/biostox && npm ci && npm run build)
 docker compose build
 ```
 
-None of these changes a lock file or needs a login.
+The packages are public. These commands keep the lock files intact. There is no need to build this repository
+or copy archives into the application first. For the local database and sign-in setup, follow the application's
+own getting started guide.
 
 ## Upgrade
 
-1. Here, check out the release's revision. `releases/<version>.json` has its hashes ([Release](release.md)).
+1. In this repository, use a checkout that includes `releases/<version>.json`. The
+   [release process](release.md) records the hashes in a separate commit **after** publishing the tag.
+   A checkout of the tag alone can be missing this file.
 2. Put the consumer on a clean branch. Here, run
    `python3 tools/consumers.py upgrade VERSION ../biostox`. It accepts several
    checkouts and checks all of them before it changes a file. For each product it

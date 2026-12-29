@@ -43,14 +43,24 @@ The packages are on npmjs.com and nuget.org.
 
 ## Working here
 
-Node 22.22.3 or newer in the 22.x series (or 24.15+), npm 11, the .NET SDK in `dotnet/global.json`, Python 3.11+, OpenSSL
+Node 22.22.3+ (22.x) or 24.15+ (24.x), npm 11, the .NET SDK in `dotnet/global.json`, Python 3.11+, OpenSSL
 and Git. Everything restores from public registries.
 
+Run `bash tools/verify.sh` for the full local check. Set `CHROME` to the path of Chromium to include the Storybook
+browser tests. For the database tests, set `PLATFORM_TEST_POSTGRES` to a connection string for
+a disposable PostgreSQL server with permission to create databases. CI uses PostgreSQL 17.
+Without that variable, the PostgreSQL tests are skipped.
+
+For a shorter check, run the commands for the part you're changing from the repository root.
+
 ```sh
-bash tools/verify.sh          # everything CI runs; CHROME=<path to Chromium> for the Storybook checks
-npm run build && npm run pack:all && node tests/install-packed.mjs    # before a single test run
-npm run test:packed           # the Angular tests, against the packed library
-npm run storybook             # every component, in each product's colours
+npm ci
+npm run pack:all              # builds and packs both browser libraries
+npm run test:packed           # installs them, then checks the API, translations and Angular tests
+npm run storybook             # builds its own packages and starts the server on port 6006
+```
+
+```sh
 (cd dotnet && dotnet restore --locked-mode && dotnet test -c Release --no-restore)
 ```
 

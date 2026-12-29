@@ -19,20 +19,21 @@ import re
 import subprocess
 import xml.etree.ElementTree as ET
 
-from consumers import APPS, SITES, frontends, load, plan
+from consumers import APPS, SERVICES, SITES, frontends, load, plan
 from release import ROOT, require
 
 GROUPS = {
-    'builds': (*APPS, *SITES, 'studio'),       # every repository that builds on Cloud Build
-    'releases': (*APPS, *SITES),               # that publishes the images in its cloudbuild/images.txt
-    'apps': APPS,                              # the products and Accounts
+    'builds': (*SERVICES, *SITES, 'studio'),   # every repository that builds on Cloud Build
+    'releases': (*SERVICES, *SITES),           # that publishes the images in its cloudbuild/images.txt
+    'services': SERVICES,                      # the products, Accounts and Administration
+    'apps': APPS,                              # the products and Accounts, whose charts are alike
     'products': tuple(app for app in APPS if app != 'accounts'),
-    'public': (*APPS, 'packages', 'connectors'),  # the open-source repositories
+    'public': (*SERVICES, 'packages', 'connectors'),  # the open-source repositories
     'sites': SITES,
     'translated': ('arxtic', 'ayrport'),       # whose pages come in several languages
     'playwright': ('arxtic', 'ayrport', 'biostox', 'caxadia', 'xygnal'),  # whose end-to-end tests are Playwright's
 }
-REPOSITORIES = (*APPS, *SITES, 'studio', 'infrastructure', 'packages', 'connectors')
+REPOSITORIES = (*SERVICES, *SITES, 'studio', 'infrastructure', 'packages', 'connectors')
 # Where each file of shared/brands/<brand> goes: repository and path. @app@ is the product's, or Accounts for Jagveer.
 BRANDS = {
     'logo.svg': (('@app@', 'spa/@app@/public/favicon.svg'), ('portfolio', 'spa/portfolio/public/favicon.svg'),
@@ -242,7 +243,7 @@ def check(checkout, table):
     problems += [f'{path}: definitions.settings differs from the original' for path, _ in chart_schema(checkout)]
     for file, _, found in image_changes(checkout, table):
         problems += [f'{file.relative_to(checkout)}: {problem}' for problem in dict.fromkeys(found)]
-    if name in APPS + SITES:
+    if name in SERVICES + SITES:
         try:
             problems += package_problems(checkout, load(locked_version(checkout)))
         except ValueError as error:  # Something the upgrade tool asks a person to do first.

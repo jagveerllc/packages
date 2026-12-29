@@ -61,7 +61,7 @@ class Images(unittest.TestCase):
 
     def test_a_shared_workflow_uses_the_actions_that_dependabot_updates_here(self):
         ours = repos.ROOT / '.github/workflows/release.yml'
-        shared = repos.SHARED / 'apps/.github/workflows/pull-request.yml'
+        shared = repos.SHARED / 'services/.github/workflows/pull-request.yml'
         self.assertLessEqual(*(set(re.findall(r'uses: (\S+@\S+)', file.read_text())) for file in (shared, ours)))
 
 

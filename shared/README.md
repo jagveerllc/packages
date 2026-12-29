@@ -6,10 +6,11 @@ file here is the original. The copies are in the repositories, and `tools/repos.
 | Folder | Copied to |
 | --- | --- |
 | `builds/` | every repository that builds on Cloud Build |
-| `releases/` | the applications and the sites: they publish the images in their `cloudbuild/images.txt` |
-| `apps/` | the seven applications |
+| `services/` | the seven applications and Administration: a .NET server with an Angular app |
+| `releases/` | those and the sites: they publish the images in their `cloudbuild/images.txt` |
+| `apps/` | the seven applications, whose charts are alike |
 | `products/` | the applications without Accounts |
-| `public/` | the open-source repositories: the applications, this one and the connectors |
+| `public/` | the open-source repositories: the applications, Administration, this one and the connectors |
 | `sites/` | the two site repositories |
 | `translated/` | the applications whose pages come in several languages |
 | `playwright/` | the applications whose end-to-end tests are Playwright's |

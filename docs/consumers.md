@@ -1,6 +1,6 @@
 # Consumers
 
-The seven applications, the product sites' shared kit, jagveer.com and the portfolio each choose their own version.
+The seven applications, Administration, the product sites' shared kit, jagveer.com and the portfolio each choose their own version.
 
 | Ecosystem | From          | Declared                            | Locked                                                   |
 | --------- | ------------- | ----------------------------------- | -------------------------------------------------------- |

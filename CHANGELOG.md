@@ -2,26 +2,26 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
-## 0.1.7
+## 0.1.7 (2026-12-29)
 
-- Reviewers can get a copy of what was reported, and bug reports their picture and log, with `AdministrationSupport:SendCopies`.
-  `AdministrationSupport:AllowPrivateHttp` accepts an origin inside a cluster. Both are off by default.
+**Added**
 
-- [Verify reported items](docs/administration.md#verify-a-reference-privately) using the private Support queue.
-  Deny `/internal/` on public routes. Apps with link-based reports can implement `CopyForReviewAsync`.
+- The [contract of an Administration provider](docs/administration.md): how a service lets the people who run an installation read and
+  change what it declares. `tools/administration-manifest.mjs` checks a manifest offline.
+- `AdministrationSupport:*` sends reported content and bug reports to [Support](docs/administration.md#optional-support-destination), a part of
+  Administration, and applies what its reviewers decide. It is off by default: then reports go to Accounts as before. With `SendCopies`
+  reviewers get a copy of what was reported, and `AllowPrivateHttp` accepts an origin inside a cluster.
+- Support can [ask the app about a reported item](docs/administration.md#verify-a-reference-privately). `IReportableContent.CopyForReviewAsync` is for
+  apps whose reports name a link instead of an item.
+- `Report.RequestId`: a report that the browser sends again stays one report.
+- `tools/repos.py` and `tools/consumers.py` know the repository `administration`. What it has in common with the applications is in
+  `shared/services/`.
+- `tools/consumers.py preview` puts locally built packages into a checkout, to try them before a release.
 
-- [Preview the matched SDK locally](docs/consumers.md#preview-a-matched-build-before-publication).
-  Use one-line Base64 credentials for the optional Support integration.
+**To do**
 
-- Added optional `Report.RequestId` to preserve the browser's submission ID across Accounts and Support.
-  Deploy matching Accounts before enabling profile and agent forwarding. Existing callers may omit the ID.
-
-- Added bounded operator forms and optional [Support routing](docs/administration.md#optional-support-destination).
-  Upgrade server, worker and browser together. Configure independent queue secrets only after verifying migration.
-  The default destination stays unchanged.
-
-- Added a [private Administration provider contract](docs/administration.md), neutral examples and an offline
-  manifest checker. No client upgrade is required to keep using the existing public APIs.
+- Nothing without Support. With it, upgrade the API, the worker and the web app together, and send nothing under `/internal/` to the
+  server from outside. The addresses that every chart routes leave it out.
 
 ## 0.1.6 (2026-12-29)
 

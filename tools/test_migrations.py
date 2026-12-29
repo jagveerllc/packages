@@ -1,4 +1,4 @@
-"""The shared migration scripts (shared/apps/backend/scripts), with a stand-in for dotnet."""
+"""The shared migration scripts (shared/services/backend/scripts), with a stand-in for dotnet."""
 import os
 from pathlib import Path
 import shutil
@@ -7,7 +7,7 @@ import tempfile
 import textwrap
 import unittest
 
-SCRIPTS = Path(__file__).resolve().parents[1] / 'shared/apps/backend/scripts'
+SCRIPTS = Path(__file__).resolve().parents[1] / 'shared/services/backend/scripts'
 DOTNET = '''#!/usr/bin/env bash
 echo "$*" >> "$LOG"
 case "$*" in

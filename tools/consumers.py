@@ -27,6 +27,7 @@ from release import NPM, NUGET, ROOT, archive_name, inspect_npm, inspect_nuget, 
 
 APPS = ('accounts', 'arxtic', 'ayrport', 'biostox', 'caxadia', 'chaox', 'xygnal')
 SITES = ('marketing', 'portfolio')
+SERVICES = (*APPS, 'administration')           # with a server and a web app that use every package
 VERSION = r'\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?'
 PEERS = ('dependencies', 'peerDependencies', 'peerDependenciesMeta')
 
@@ -81,7 +82,7 @@ def frontends(checkout):
     """(install directory, workspace that declares the dependency, package names) of each npm install."""
     if checkout.name == 'marketing':
         return [(checkout, 'packages/site-kit', NPM[:1]), (checkout / 'sites/jagveer', '', NPM[:1])]
-    return [(checkout / 'spa' / checkout.name, '', NPM if checkout.name in APPS else NPM[:1])]
+    return [(checkout / 'spa' / checkout.name, '', NPM if checkout.name in SERVICES else NPM[:1])]
 
 
 def text(data, like):
@@ -223,11 +224,11 @@ def check_product_api(checkout):
 def plan(release, checkouts):
     writes = {}
     for checkout in checkouts:
-        require(checkout.name in APPS + SITES, 'unknown consumer ' + str(checkout))
+        require(checkout.name in SERVICES + SITES, 'unknown consumer ' + str(checkout))
         for install, workspace, names in frontends(checkout):
             upgrade_npm(writes, release, install, workspace, names)
-        if checkout.name in APPS:
-            if checkout.name != 'accounts':
+        if checkout.name in SERVICES:
+            if checkout.name in APPS and checkout.name != 'accounts':
                 check_product_api(checkout)
             upgrade_nuget(writes, release, checkout)
     return {file: content for file, content in writes.items() if content != file.read_text()}

@@ -1,7 +1,7 @@
 // The rules of every application, for the browser package and its stories.
 const { defineConfig } = require('eslint/config');
 
-module.exports = defineConfig(...require('./shared/apps/spa/@app@/eslint.config.js'), {
+module.exports = defineConfig(...require('./shared/services/spa/@app@/eslint.config.js'), {
   // The package comes in every language it has a catalog for: no words without a mark.
   files: ['packages/**/*.html'],
   rules: {

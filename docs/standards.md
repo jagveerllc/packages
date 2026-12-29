@@ -23,6 +23,7 @@ wins. It names a pattern once. The code, or the guide linked here, has the detai
 | Job | Standard |
 | --- | --- |
 | Projects | `Api`, `Application`, `Domain`, `Infrastructure`, `Tests` in a `.slnx` solution under `backend/` |
+| Delegated operator actions | Use the [Administration provider protocol](administration.md) with a pinned manifest and an instance-specific grant |
 | An operation | One MediatR command or query with its handler and FluentValidation validator in one file. Endpoints and assistant tools only bind, send and map |
 | Access checks | In the handler, never in an endpoint or a tool. What the caller may not know about answers 404 |
 | Refusals | `ProblemException` or `RuleException`: RFC 9457, with the stable code in both `type` and `code` and a sentence for the person in `detail`. Any other exception is a bug and answers 500 |

@@ -2,6 +2,11 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## Unreleased
+
+- Added a [private Administration provider contract](docs/administration.md), neutral examples and an offline
+  manifest checker. No client upgrade is required to keep using the existing public APIs.
+
 ## 0.1.6 (2026-12-29)
 
 **Added**

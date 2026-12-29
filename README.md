@@ -34,6 +34,7 @@ The packages are on npmjs.com and nuget.org.
 
 ## Where to start
 
+- **To expose operator actions**, see the prerelease [Administration provider protocol](docs/administration.md).
 - **To build an app**, start with [the browser guide](docs/browser.md#start) and [the server guide](docs/server.md).
 - **To move an app to a newer version**, follow [Upgrade](docs/consumers.md#upgrade). The [changelog](CHANGELOG.md) says what each
   version asks of you.

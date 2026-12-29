@@ -1,0 +1,1 @@
+{"version":1,"instanceId":"gallery","resources":[{"id":"exhibitions","label":"Exhibitions","description":"Review proposed exhibitions for the public calendar.","columns":[{"key":"name","label":"Name"},{"key":"venue","label":"Venue"}],"actions":[{"id":"approve","label":"Approve","description":"Add the exhibition to the public calendar.","requiresReason":true}]}]}

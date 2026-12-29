@@ -525,6 +525,25 @@ public sealed class ProfileTests
         Assert.Equal(HttpStatusCode.TooManyRequests, (await app.SendAsync("GET /api/profiles/ada")).StatusCode);
     }
 
+    [Theory]
+    [InlineData("profile", Ada)]
+    [InlineData("agent", Helper)]
+    public async Task AccountsReceivesTheSameSubmissionIdOnEveryRetry(string kind, string id)
+    {
+        await using var app = await StartAsync();
+        var requestId = Guid.NewGuid();
+        foreach (var attempt in new[] { requestId, requestId, Guid.NewGuid() })
+        {
+            using var reply = await app.SendAsync("POST /api/reports", TestApp.Token("grace"),
+                JsonContent.Create(new { kind, id, category = "copyright" }), attempt);
+            Assert.Equal(HttpStatusCode.NoContent, reply.StatusCode);
+            var report = JsonNode.Parse(app.Accounts.Requests.Last(request => request.Line == "POST v1/reports").Body)!;
+            Assert.Equal(attempt, report["requestId"]!.GetValue<Guid>());
+            Assert.Equal(kind, report["item"]!["kind"]!.GetValue<string>());
+        }
+        Assert.Equal(3, app.Accounts.Requests.Count(request => request.Line == "POST v1/reports"));
+    }
+
     [Fact]
     public async Task AProfileIsReportedWithWhatItShows()
     {

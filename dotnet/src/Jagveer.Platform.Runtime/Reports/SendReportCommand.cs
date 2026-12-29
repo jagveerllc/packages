@@ -16,6 +16,7 @@ internal sealed class SendReportCommandValidator : AbstractValidator<SendReportC
 {
     public SendReportCommandValidator()
     {
+        RuleFor(c => c.RequestId).Must(id => id != Guid.Empty).WithMessage("Use a nonempty request ID.");
         RuleFor(c => c.Kind).NotEmpty().MaximumLength(32);
         RuleFor(c => c.Id).NotEmpty().MaximumLength(64);
         RuleFor(c => c.Category).Must(ReportCategories.All.Contains).WithMessage("Choose what is wrong with it.");
@@ -40,9 +41,9 @@ internal sealed class SendReportCommandHandler(IReportableContent content, Repor
         var reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim();
         try
         {
-            var report = new Report(request.Reporter, request.Category!, reason, Fit(item));
+            var report = new Report(request.Reporter, request.Category!, reason, Fit(item)) { RequestId = request.RequestId };
             if (support != null && support.Handles(item.Kind))
-                await support.ReportAsync(transport!, report, cancellationToken, request.RequestId);
+                await support.ReportAsync(transport!, report, cancellationToken);
             else await reports.SendAsync(report, cancellationToken);
         }
         catch (AccountsUnavailableException ex)

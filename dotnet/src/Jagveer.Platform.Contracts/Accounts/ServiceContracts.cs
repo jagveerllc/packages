@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Jagveer.Platform.Contracts.Accounts;
 
@@ -116,7 +117,12 @@ public sealed record ReportDecision(long Id, string Kind, string ItemId, string?
 /// <param name="Reporter">The subject of the person who is signed in.</param>
 /// <param name="Category">One of <see cref="ReportCategories"/>.</param>
 /// <param name="Reason">Up to 1,000 characters. Needed for <c>other</c>.</param>
-public sealed record Report(string Reporter, string Category, string? Reason, ReportedItem Item);
+public sealed record Report(string Reporter, string Category, string? Reason, ReportedItem Item)
+{
+    /// <summary>Identifies retries of a single submission, including when Accounts forwards a profile or agent report.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? RequestId { get; init; }
+}
 
 /// <summary>
 /// The copy that moderators judge. It stays as it was when the item changes or is hidden. An app gives all of it: the

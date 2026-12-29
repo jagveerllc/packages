@@ -4,6 +4,9 @@ A version's section says what is new and, under **To do**, what an application h
 
 ## Unreleased
 
+- Added optional `Report.RequestId` to preserve the browser's submission ID across Accounts and Support.
+  Deploy matching Accounts before enabling profile and agent forwarding. Existing callers may omit the ID.
+
 - Added bounded operator forms and optional [Support routing](docs/administration.md#optional-support-destination).
   Upgrade server, worker and browser together. Configure independent queue secrets only after verifying migration.
   The default destination stays unchanged.

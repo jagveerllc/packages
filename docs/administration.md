@@ -112,9 +112,13 @@ adapter accepts canonical lowercase nonzero UUIDs. This applies to titles, colle
 Spaces, comments, simulations and pages where the product supplies the corresponding adapter.
 Profile and agent cases use the separate Accounts integration and cannot be configured here.
 
-The browser keeps a submission ID across retries until the person edits the report. Bug reports go
-to Support with the subject, version and description. The updated client avoids taking screenshots
-or reading browser logs in this mode. The server drops additional diagnostic fields even for older
+The browser keeps a submission ID across retries until the person edits the report. Send that same nonzero
+UUID in `Idempotency-Key` when retrying `POST /api/reports`. The runtime passes it to Accounts as
+`requestId` for profiles and agents so a retry keeps its identity when forwarded. Direct callers can set
+`Report.RequestId`. Omitting it preserves the existing request shape but gives no retry guarantee.
+
+Bug reports go to Support with the subject, version and description. The updated client avoids taking
+screenshots or reading browser logs in this mode. The server drops additional diagnostic fields even for older
 clients. Ordinary reports require an authenticated member, a visible version and a successful
 independence check. Accounts receives no item text or reason on this path. A timeout never reroutes
 the complaint to the previous mailbox. Unmigrated kinds still follow the existing Accounts path.

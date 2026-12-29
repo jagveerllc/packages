@@ -144,11 +144,12 @@ internal sealed class TestApp : IAsyncDisposable
     /// <summary>The person that <see cref="Key"/> acts for.</summary>
     public string? KeyOf { get; set; } = "ada";
 
-    public async Task<HttpResponseMessage> SendAsync(string request, string? token = null, HttpContent? body = null)
+    public async Task<HttpResponseMessage> SendAsync(string request, string? token = null, HttpContent? body = null, Guid? requestId = null)
     {
         var parts = request.Split(' ');
         using var message = new HttpRequestMessage(new HttpMethod(parts[0]), parts[1]) { Content = body };
         if (token is not null) message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (requestId.HasValue) message.Headers.Add("Idempotency-Key", requestId.Value.ToString("D"));
         return await _app.GetTestClient().SendAsync(message);
     }
 

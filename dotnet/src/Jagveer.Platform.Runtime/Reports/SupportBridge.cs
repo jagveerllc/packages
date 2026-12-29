@@ -80,7 +80,7 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
 
     private static bool ValidItem(string id) => Guid.TryParseExact(id, "D", out var guid) && guid != Guid.Empty && guid.ToString("D") == id;
 
-    public async Task ReportAsync(AccountsTransport accounts, Report report, CancellationToken ct, Guid? requestId = null)
+    public async Task ReportAsync(AccountsTransport accounts, Report report, CancellationToken ct)
     {
         var item = report.Item;
         if (!ValidItem(item.Id)) throw Unavailable();
@@ -92,7 +92,7 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
         // No screenshots, link tokens, diagnostics or raw account data go into an ordinary ticket.
         var receipt = await Request<Receipt>("reports", new
         {
-            requestId = requestId ?? Guid.NewGuid(), report.Reporter, report.Category, report.Reason, item.Kind,
+            requestId = report.RequestId ?? Guid.NewGuid(), report.Reporter, report.Category, report.Reason, item.Kind,
             itemId = item.Id, item.Version, author = author.Sub ?? "workspace/" + author.WorkspaceId,
             membershipChecked = true, summary = item.Title
         }, ct);

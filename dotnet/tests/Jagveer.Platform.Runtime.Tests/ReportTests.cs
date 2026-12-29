@@ -44,9 +44,20 @@ public sealed class ReportTests
 
         Assert.Equal(("post", "p1", "ada"), _content.Asked);
         var report = Sent(app)!;
+        Assert.False(report.AsObject().ContainsKey("requestId"));
         Assert.Equal(("ada", "spam", "Third time today"), ((string?)report["reporter"], (string?)report["category"], (string?)report["reason"]));
         var item = report["item"]!;
         Assert.Equal(("7", "grace", "Cheap watches."), ((string?)item["version"], (string?)item["author"]!["sub"], (string?)item["text"]));
+    }
+
+    [Fact]
+    public async Task EmptySubmissionIdIsRejectedBeforeForwarding()
+    {
+        await using var app = await StartAsync();
+        using var response = await app.SendAsync("POST /api/reports", TestApp.Token(),
+            JsonContent.Create(new { kind = "post", id = "p1", category = "spam" }), Guid.Empty);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Null(Sent(app));
     }
 
     [Fact]

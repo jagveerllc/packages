@@ -131,6 +131,7 @@ static class Jagveer.Platform.Contracts.Accounts.RelationKinds
   const System.String Follow = "follow"
 sealed class Jagveer.Platform.Contracts.Accounts.Report : System.IEquatable<Jagveer.Platform.Contracts.Accounts.Report>
   Jagveer.Platform.Contracts.Accounts.ReportedItem Item { get; init; }
+  System.Guid? RequestId { get; init; }
   System.String Category { get; init; }
   System.String Reporter { get; init; }
   System.String? Reason { get; init; }

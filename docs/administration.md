@@ -163,6 +163,8 @@ The runtime verifies the exact lowercase UUID and kind, checks the product's cur
 that reviewer and asks Accounts for independence. A personal author is a subject. Workspace authors
 use `workspace/` and the external workspace ID. The response is private, uncached and limited to those
 four fields. Product text, pictures and URLs stay in the app. Profiles and agents use Accounts.
+An installation with one reviewer (`Support:SoleReviewer` in Administration) adds `"sole":true`. Then the
+reviewer's own items are answered too, because nobody else is there to decide about them.
 A missing or ineligible item or denied request returns 404. An unavailable independence service returns
 503. Treat any failure or changed identity or revision as a stop condition. A lookup never files a report
 or changes visibility.

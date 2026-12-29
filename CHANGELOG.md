@@ -12,7 +12,7 @@ A version's section says what is new and, under **To do**, what an application h
   Administration, and applies what its reviewers decide. It is off by default: then reports go to Accounts as before. With `SendCopies`
   reviewers get a copy of what was reported, and `AllowPrivateHttp` accepts an origin inside a cluster.
 - Support can [ask the app about a reported item](docs/administration.md#verify-a-reference-privately). `IReportableContent.CopyForReviewAsync` is for
-  apps whose reports name a link instead of an item.
+  apps whose reports name a link instead of an item. An installation with one reviewer may ask about that person's own items too.
 - `Report.RequestId`: a report that the browser sends again stays one report.
 - `tools/repos.py` and `tools/consumers.py` know the repository `administration`. What it has in common with the applications is in
   `shared/services/`.

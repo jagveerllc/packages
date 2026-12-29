@@ -93,6 +93,20 @@ public sealed class ItemVerificationTests
     }
 
     [Theory]
+    [InlineData(null, "ws_team")]
+    [InlineData("curator", null)]
+    public async Task The_only_reviewer_also_decides_about_their_own_items(string? sub, string? workspace)
+    {
+        await using var app = await StartAsync();
+        app.AccountsApi = _ => FakeHttp.Reply(HttpStatusCode.OK, """{"independent":false}""");
+        _content.Item = _content.Item! with { Author = new(sub, workspace) };
+        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(app)).StatusCode);
+        using var response = await SendAsync(app, Body().Replace("}", ",\"sole\":true}"));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(sub ?? "workspace/" + workspace, await response.Content.ReadAsStringAsync());
+    }
+
+    [Theory]
     [InlineData(false, true)]
     [InlineData(true, false)]
     public async Task Disabled_or_bug_only_installations_do_not_offer_verification(bool enabled, bool items)

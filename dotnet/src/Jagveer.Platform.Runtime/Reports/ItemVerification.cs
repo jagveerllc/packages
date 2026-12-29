@@ -14,7 +14,8 @@ namespace Jagveer.Platform.Runtime.Reports;
 internal static class ItemVerification
 {
     private const int MaxBytes = 4096;
-    private sealed record Lookup(string Kind, string ItemId, string Reviewer);
+    // Sole: the installation has one reviewer, who then also decides about that person's own content.
+    private sealed record Lookup(string Kind, string ItemId, string Reviewer, bool Sole = false);
     private static readonly JsonSerializerOptions Strict = new(JsonSerializerDefaults.Web)
     {
         AllowDuplicateProperties = false, PropertyNameCaseInsensitive = false,
@@ -65,11 +66,11 @@ internal static class ItemVerification
             if (item == null || item.Kind != lookup.Kind || item.Id != lookup.ItemId || !Text(item.Version, 128) ||
                 item.Author is not { } author || (author.Sub == null) == (author.WorkspaceId == null) ||
                 author.Sub != null && (!Text(author.Sub, 255) || author.Sub.StartsWith("workspace/", StringComparison.Ordinal) ||
-                    author.Sub == lookup.Reviewer) || author.WorkspaceId != null && !Text(author.WorkspaceId, 64))
+                    author.Sub == lookup.Reviewer && !lookup.Sole) || author.WorkspaceId != null && !Text(author.WorkspaceId, 64))
                 return Results.NotFound();
 
             var accounts = context.RequestServices.GetRequiredService<AccountsTransport>();
-            if (!await SupportBridge.IndependentAsync(accounts, lookup.Reviewer, author, ct))
+            if (!lookup.Sole && !await SupportBridge.IndependentAsync(accounts, lookup.Reviewer, author, ct))
                 return Results.NotFound();
 
             return Results.Json(new

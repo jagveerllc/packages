@@ -10,10 +10,15 @@ const PICTURE = 'data:image/jpeg;base64,/9j/4A==';
 /** The dialog about a page, which a browser would have drawn. */
 async function open(
   screenshot: Promise<string | null> = Promise.resolve(PICTURE),
-  textOnlyBugReports = false
+  textOnlyBugReports = false,
+  supportAnswersBugReports = textOnlyBugReports
 ) {
   TestBed.configureTestingModule({
-    providers: [provideTestApp({ config: { bugReports: true, textOnlyBugReports } })],
+    providers: [
+      provideTestApp({
+        config: { bugReports: true, textOnlyBugReports, supportAnswersBugReports },
+      }),
+    ],
   });
   const fixture = TestBed.createComponent(BugReportDialog);
   fixture.componentRef.setInput('page', { path: '/w/lab', log: '12:00 warn Slow', screenshot });
@@ -52,6 +57,16 @@ describe('BugReportDialog', () => {
     expect(changed.request.headers.get('Idempotency-Key')).not.toBe(id);
     changed.flush(null);
   });
+
+  it('says where the answer comes', async () => {
+    const { page } = await open();
+    expect(page.textContent).toContain('with your email address');
+    TestBed.resetTestingModule();
+    const support = await open(undefined, false, true);
+    expect(support.page.textContent).toContain('with your account ID. They answer in Support.');
+    expect(support.page.querySelector('img')).not.toBeNull();
+  });
+
   it('sends what the person wrote with the picture and the log it shows', async () => {
     const { page, send, closed, fixture } = await open();
     expect(page.textContent).toContain('/w/lab');

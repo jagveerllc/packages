@@ -124,7 +124,8 @@ Two more settings of this section are off unless the installation turns them on.
 | `SendCopies` | Sends what a reviewer needs to decide: the link, text, context and pictures of a reported item, and the page, browser, log and picture of a bug report. Support keeps the copy apart from the conversation, only for the people of the queue. |
 | `AllowPrivateHttp` | Accepts an `http` origin. Only inside a cluster whose network policy admits nobody but the apps, as for `Accounts:ApiUrl`. |
 
-Without `SendCopies` bug reports go to Support with the subject, version and description. The updated client avoids taking
+Without `SendCopies` a reported item goes to Support as its kind, ID, version, title and author, with the category and
+reason of the report and the ID of the person who sent it. Bug reports go with the subject, version and description. The updated client avoids taking
 screenshots or reading browser logs in this mode. The server drops additional diagnostic fields even for older
 clients. Ordinary reports require an authenticated member, a visible version and a successful
 independence check. Accounts receives no item text or reason on this path. A timeout never reroutes

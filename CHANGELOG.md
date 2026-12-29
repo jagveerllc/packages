@@ -20,7 +20,8 @@ A version's section says what is new and, under **To do**, what an application h
 
 **To do**
 
-- Nothing without Support. With it, upgrade the API, the worker and the web app together, and send nothing under `/internal/` to the
+- Nothing without Support. With it, use an Accounts that answers `POST /v1/workspaces/independence` (its changelog names the version):
+  without that no item can be reported. Upgrade the API, the worker and the web app together, and send nothing under `/internal/` to the
   server from outside. The addresses that every chart routes leave it out.
 
 ## 0.1.6 (2026-12-29)

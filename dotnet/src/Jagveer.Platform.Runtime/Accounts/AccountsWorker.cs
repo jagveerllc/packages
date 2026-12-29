@@ -48,7 +48,8 @@ public interface IReportableContent
 
     /// <summary>
     /// Called only for an authenticated Support lookup by stable item ID. If the public report address uses
-    /// another identifier, resolve it here and apply the same visibility checks as <see cref="CopyAsync"/>.
+    /// another identifier, resolve it here and apply the same visibility checks as <see cref="CopyAsync"/>. An item that
+    /// only a decision hides may be answered too: then a reviewer can decide about it on another ground.
     /// </summary>
     Task<ReportedItem?> CopyForReviewAsync(string kind, string id, string reviewer, CancellationToken ct) =>
         CopyAsync(kind, id, reviewer, ct);

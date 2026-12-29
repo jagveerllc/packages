@@ -145,7 +145,9 @@ export class BugReportDialog implements OnInit {
     heading: bugReportLabel(),
     detail: this.textOnly
       ? $localize`Support receives your description, account ID and app version. Leave out passwords and private information.`
-      : $localize`It goes to the people who run ${inject(PLATFORM_CONFIG).app.name}:app:, with your email address so that they can answer.`,
+      : inject(PLATFORM_CONFIG).supportAnswersBugReports
+        ? $localize`It goes to the people who run ${inject(PLATFORM_CONFIG).app.name}:app:, with your account ID. They answer in Support.`
+        : $localize`It goes to the people who run ${inject(PLATFORM_CONFIG).app.name}:app:, with your email address so that they can answer.`,
     noLog: $localize`Nothing yet`,
   };
   protected readonly text = signal('');

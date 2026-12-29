@@ -72,13 +72,41 @@ public sealed class SupportBridgeTests
         }
     }
 
+    [Fact]
+    public async Task What_support_would_refuse_is_left_out_of_pasted_text()
+    {
+        using var handler = new Recorder();
+        var client = new SupportBridge(() => new HttpClient(handler, false), "https://ops.test", "board", "test", [], copies: true);
+        await client.BugAsync(new BugReport("reporter", "\u001b[31mRed\u0007\r\n\tagain", "/page", "1") { Log = "a\u0000b" }, default);
+        Assert.Equal("[31mRed\r\n\tagain", handler.Sent.GetProperty("text").GetString());
+        Assert.Equal("ab", handler.Sent.GetProperty("copy").GetProperty("log").GetString());
+    }
+
+    [Theory]
+    [InlineData(400, "report-refused", 400)]
+    [InlineData(413, "report-refused", 413)]
+    [InlineData(409, "report-received", 409)]
+    [InlineData(429, "report-limit", 429)]
+    [InlineData(404, "support-unavailable", 503)]
+    [InlineData(500, "support-unavailable", 503)]
+    public async Task The_person_learns_whether_sending_it_again_can_help(int answer, string code, int status)
+    {
+        using var handler = new Recorder { Answer = (HttpStatusCode)answer };
+        var client = new SupportBridge(() => new HttpClient(handler, false), "https://ops.test", "board", "test", []);
+        var problem = await Assert.ThrowsAsync<ProblemException>(() => client.BugAsync(new BugReport("reporter", "Text", "/", "1"), default));
+        Assert.Equal((code, status), (problem.Code, problem.Status));
+        // For the log: a wrong key and an outage look the same to the person, not to who runs the app.
+        if (status == 503) Assert.Contains($"{answer} to bugs", problem.InnerException!.Message);
+    }
+
     private sealed class Recorder : HttpMessageHandler
     {
+        public HttpStatusCode Answer { get; init; } = HttpStatusCode.OK;
         public JsonElement Sent { get; private set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Sent = await request.Content!.ReadFromJsonAsync<JsonElement>(ct);
-            return new(HttpStatusCode.OK) { Content = JsonContent.Create(new { id = Guid.NewGuid() }) };
+            return new(Answer) { Content = JsonContent.Create(new { id = Guid.NewGuid() }) };
         }
     }
 
@@ -149,7 +177,7 @@ public sealed class SupportBridgeTests
         var db = scope.ServiceProvider.GetRequiredService<Storage>();
         await db.Database.EnsureCreatedAsync();
         using var worker = new DecisionWorker<Storage>(provider.GetRequiredService<IServiceScopeFactory>(),
-            NullLogger<DecisionWorker<Storage>>.Instance, client);
+            TimeProvider.System, NullLogger<DecisionWorker<Storage>>.Instance, client);
         await Task.WhenAll(worker.RunAsync(default), worker.RunAsync(default));
         await worker.RunAsync(default);
         Assert.True(Assert.Single(visibility.Changes).Hidden);

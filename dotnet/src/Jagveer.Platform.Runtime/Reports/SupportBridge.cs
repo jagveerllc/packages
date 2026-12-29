@@ -67,8 +67,14 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
     internal bool Authenticates(string queue, string supplied) => queue == instance && supplied.Length == key.Length &&
         CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(supplied), Encoding.UTF8.GetBytes(key));
 
-    private static ProblemException Unavailable() =>
-        new("support-unavailable", 503, "Support unavailable", "Support cannot confirm the result. Try again later.");
+    // The reason is for the log. The person only learns that it didn't work.
+    private static ProblemException Unavailable(Exception? reason = null) =>
+        new("support-unavailable", 503, "Support unavailable", "Support cannot confirm the result. Try again later.", reason);
+
+    // Support refuses control characters, which a name or a pasted log can have.
+    private static string? Clean(string? text) =>
+        text == null || !text.Any(Unprintable) ? text : new string([.. text.Where(c => !Unprintable(c))]);
+    private static bool Unprintable(char c) => char.IsControl(c) && c is not ('\n' or '\r' or '\t');
 
     private async Task<T> Request<T>(string path, object? body, CancellationToken ct) where T : class
     {
@@ -82,12 +88,17 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
             using var response = await client.SendAsync(request, ct);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new ProblemException("report-limit", 429, "Report limit reached", "Use Support for urgent or legal matters.");
+            if (body != null && path is "reports" or "bugs" && response.StatusCode is HttpStatusCode.BadRequest or
+                HttpStatusCode.Conflict or HttpStatusCode.RequestEntityTooLarge)
+                throw response.StatusCode == HttpStatusCode.Conflict
+                    ? new ProblemException("report-received", 409, "Already reported", "Support has this report. Change its text to send another one.")
+                    : new ProblemException("report-refused", (int)response.StatusCode, "Report not accepted", "Shorten or change the text and send it again.");
             if (response.StatusCode != HttpStatusCode.OK || response.Content.Headers.ContentType?.MediaType != "application/json")
-                throw Unavailable();
+                throw Unavailable(new HttpRequestException($"Support answered {(int)response.StatusCode} to {path.Split('?')[0]}.", null, response.StatusCode));
             return await response.Content.ReadFromJsonAsync<T>(Strict, ct) ?? throw Unavailable();
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException || ex is OperationCanceledException && !ct.IsCancellationRequested)
-        { throw Unavailable(); }
+        { throw Unavailable(ex); }
     }
 
     internal static bool ValidItem(string id) => Guid.TryParseExact(id, "D", out var guid) && guid != Guid.Empty && guid.ToString("D") == id;
@@ -106,14 +117,14 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
         var author = item.Author ?? throw Unavailable();
         if (!await IndependentAsync(accounts, report.Reporter, author, ct))
             throw new ProblemException("own-content", 400, "Cannot report", "Check that the item belongs to another person or team.");
-        // Without SendCopies no pictures, links or text of the item leave the app. With it Support keeps them apart from the
-        // conversation: only the people of the queue see them.
+        // Without SendCopies only the title of the item leaves the app, no pictures, links or text. With it Support keeps
+        // them apart from the conversation: only the people of the queue see them.
         var receipt = await Request<Receipt>("reports", new
         {
-            requestId = report.RequestId ?? Guid.NewGuid(), report.Reporter, report.Category, report.Reason, item.Kind,
+            requestId = report.RequestId ?? Guid.NewGuid(), report.Reporter, report.Category, Reason = Clean(report.Reason), item.Kind,
             itemId = item.Id, item.Version, author = author.Sub ?? "workspace/" + author.WorkspaceId,
-            membershipChecked = true, summary = item.Title,
-            copy = copies ? new { item.Url, item.Text, item.Context, item.Images } : null
+            membershipChecked = true, summary = Clean(item.Title),
+            copy = copies ? new { item.Url, Text = Clean(item.Text), Context = Clean(item.Context), item.Images } : null
         }, ct);
         if (receipt.Id == Guid.Empty) throw Unavailable();
     }
@@ -122,8 +133,8 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
     {
         var receipt = await Request<Receipt>("bugs", new
         {
-            requestId = requestId ?? Guid.NewGuid(), report.Reporter, report.Text, report.Version,
-            copy = copies ? new { report.Path, report.Browser, report.Window, report.Language, report.Log, report.Screenshot } : null
+            requestId = requestId ?? Guid.NewGuid(), report.Reporter, Text = Clean(report.Text), report.Version,
+            copy = copies ? new { report.Path, report.Browser, report.Window, report.Language, Log = Clean(report.Log), report.Screenshot } : null
         }, ct);
         if (receipt.Id == Guid.Empty) throw Unavailable();
     }
@@ -131,11 +142,12 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
     internal void Check(Page page, Guid? epoch, long after)
     {
         if (page.Epoch == Guid.Empty || epoch != null && epoch != page.Epoch || page.Position < after ||
-            page.Events.Length != Math.Min(100, page.Position - after)) throw Unavailable();
+            page.Events.Length != Math.Min(100, page.Position - after))
+            throw Unavailable(new InvalidDataException("Support's decisions don't continue where this app stopped."));
         foreach (var entry in page.Events)
             if (entry == null || entry.Position != ++after || !Handles(entry.Kind) ||
                 !ValidItem(entry.ItemId) || entry.Version.Length is < 1 or > 128 || entry.At == default)
-                throw Unavailable();
+                throw Unavailable(new InvalidDataException($"Support's decision {after} isn't about an item of this app."));
     }
 
     public async Task SyncAsync(DbContext db, IReportableContent content, CancellationToken ct)

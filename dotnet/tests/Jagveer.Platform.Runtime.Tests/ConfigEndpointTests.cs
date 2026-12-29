@@ -32,7 +32,8 @@ public sealed class ConfigEndpointTests
         Assert.Equal("{}", config.GetProperty("settings").GetRawText());
         Assert.False(config.GetProperty("bugReports").GetBoolean());
         Assert.False(config.GetProperty("textOnlyBugReports").GetBoolean());
-        Assert.Equal(7, config.EnumerateObject().Count());
+        Assert.False(config.GetProperty("supportAnswersBugReports").GetBoolean());
+        Assert.Equal(8, config.EnumerateObject().Count());
     }
 
     [Fact]

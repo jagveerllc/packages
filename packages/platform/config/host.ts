@@ -29,6 +29,8 @@ export interface PlatformConfig<Settings = unknown> {
   bugReports: boolean;
   /** Support accepts text only. Never capture a screenshot or read logs. */
   textOnlyBugReports?: boolean;
+  /** Bug reports go to Support with the person's account ID, and it answers there instead of by email. */
+  supportAnswersBugReports?: boolean;
   /** The app's own settings. The server is trusted to write what the app's type says. */
   settings: Settings;
 }

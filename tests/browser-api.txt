@@ -1019,6 +1019,7 @@ export interface PlatformConfig<Settings = unknown> {
     customization: Customization;
     bugReports: boolean;
     textOnlyBugReports?: boolean;
+    supportAnswersBugReports?: boolean;
     settings: Settings;
 }
 export declare const PLATFORM_CONFIG: InjectionToken<PlatformConfig<unknown>>;

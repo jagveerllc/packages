@@ -23,6 +23,7 @@ export function parseConfig<Settings>(raw: unknown): PlatformConfig<Settings> {
     customization: parseCustomization(config['customization']),
     bugReports: config['bugReports'] === true,
     ...(config['textOnlyBugReports'] === true && { textOnlyBugReports: true }),
+    ...(config['supportAnswersBugReports'] === true && { supportAnswersBugReports: true }),
     settings: record(config['settings']) as Settings,
   };
 }

@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Jagveer.Platform.Accounts.Client;
@@ -55,6 +57,8 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
 
     public bool Moderates => kinds.Length != 0;
     public bool Handles(string kind) => kinds.Contains(kind, StringComparer.Ordinal);
+    internal bool Authenticates(string queue, string supplied) => queue == instance && supplied.Length == key.Length &&
+        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(supplied), Encoding.UTF8.GetBytes(key));
 
     private static ProblemException Unavailable() =>
         new("support-unavailable", 503, "Support unavailable", "Support cannot confirm the result. Try again later.");
@@ -79,16 +83,21 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
         { throw Unavailable(); }
     }
 
-    private static bool ValidItem(string id) => Guid.TryParseExact(id, "D", out var guid) && guid != Guid.Empty && guid.ToString("D") == id;
+    internal static bool ValidItem(string id) => Guid.TryParseExact(id, "D", out var guid) && guid != Guid.Empty && guid.ToString("D") == id;
+
+    internal static async Task<bool> IndependentAsync(AccountsTransport accounts, string subject, ReportedAuthor author, CancellationToken ct)
+    {
+        var fact = await accounts.SendAsync<Eligibility>(HttpMethod.Post, "v1/workspaces/independence",
+            new { subject, ownerSubject = author.Sub, author.WorkspaceId }, ct);
+        return fact.Independent;
+    }
 
     public async Task ReportAsync(AccountsTransport accounts, Report report, CancellationToken ct)
     {
         var item = report.Item;
         if (!ValidItem(item.Id)) throw Unavailable();
         var author = item.Author ?? throw Unavailable();
-        var fact = await accounts.SendAsync<Eligibility>(HttpMethod.Post, "v1/workspaces/independence",
-            new { subject = report.Reporter, ownerSubject = author.Sub, author.WorkspaceId }, ct);
-        if (!fact.Independent)
+        if (!await IndependentAsync(accounts, report.Reporter, author, ct))
             throw new ProblemException("own-content", 400, "Cannot report", "Check that the item belongs to another person or team.");
         // No screenshots, link tokens, diagnostics or raw account data go into an ordinary ticket.
         var receipt = await Request<Receipt>("reports", new

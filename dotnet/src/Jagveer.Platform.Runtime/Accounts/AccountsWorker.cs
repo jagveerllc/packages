@@ -47,6 +47,13 @@ public interface IReportableContent
     Task<ReportedItem?> CopyAsync(string kind, string id, string reporterSub, CancellationToken ct);
 
     /// <summary>
+    /// Called only for an authenticated Support lookup by stable item ID. If the public report address uses
+    /// another identifier, resolve it here and apply the same visibility checks as <see cref="CopyAsync"/>.
+    /// </summary>
+    Task<ReportedItem?> CopyForReviewAsync(string kind, string id, string reviewer, CancellationToken ct) =>
+        CopyAsync(kind, id, reviewer, ct);
+
+    /// <summary>
     /// Hides an item from everyone but its author, or puts it back as it was. The same decision can come twice, and about
     /// an item that is gone. The worker saves what it changes in the context that <c>AddAccounts</c> was given, together
     /// with how far it has read. Another context saves its own.

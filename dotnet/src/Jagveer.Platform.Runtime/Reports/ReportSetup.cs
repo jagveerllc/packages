@@ -25,12 +25,18 @@ public static class ReportSetup
     /// <c>POST /api/reports</c>, which <c>&lt;app-report-dialog&gt;</c> of <c>@jagveerllc/platform/accounts</c> calls. Only for
     /// people who are signed in, not for their API keys and assistants.
     /// </summary>
-    public static void MapReports(this IEndpointRouteBuilder app) =>
+    public static void MapReports(this IEndpointRouteBuilder app)
+    {
         app.MapPost("/api/reports", async (ReportRequest body, [Microsoft.AspNetCore.Mvc.FromHeader(Name = "Idempotency-Key")] Guid? requestId, ClaimsPrincipal user, IMediator mediator, CancellationToken ct) =>
         {
             await mediator.Send(new SendReportCommand(user.FindFirstValue("sub")!, body.Kind, body.Id, body.Category, body.Reason, requestId), ct);
             return Results.NoContent();
         }).RequireAuthorization().LimitSensitive().WithTags("Reports");
+        if (app.ServiceProvider.GetService<SupportBridge>() is { Moderates: true } bridge)
+            app.MapPost("/internal/support/v1/{instance}/verify-item",
+                (HttpContext context, string instance) => ItemVerification.VerifyAsync(context, instance, bridge))
+                .ExcludeFromDescription().LimitSensitive();
+    }
 
     private sealed record ReportRequest(string? Kind, string? Id, string? Category, string? Reason);
 }

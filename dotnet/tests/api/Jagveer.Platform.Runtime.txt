@@ -43,6 +43,7 @@ interface Jagveer.Platform.Runtime.Accounts.IDeletedAccounts
 interface Jagveer.Platform.Runtime.Accounts.IReportableContent
   abstract System.Threading.Tasks.Task SetHiddenAsync(Jagveer.Platform.Contracts.Accounts.ReportDecision decision, System.Threading.CancellationToken ct)
   abstract System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.ReportedItem?> CopyAsync(System.String kind, System.String id, System.String reporterSub, System.Threading.CancellationToken ct)
+  virtual System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.ReportedItem?> CopyForReviewAsync(System.String kind, System.String id, System.String reviewer, System.Threading.CancellationToken ct)
 interface Jagveer.Platform.Runtime.Accounts.ITeamEraser
   abstract System.Threading.Tasks.Task EraseAsync(System.String workspaceId, System.Int64? revision, System.Threading.CancellationToken ct)
   abstract System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.String>> ListAsync(System.String? after, System.Int32 limit, System.Threading.CancellationToken ct)

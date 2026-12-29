@@ -4,6 +4,9 @@ A version's section says what is new and, under **To do**, what an application h
 
 ## 0.1.7
 
+- [Verify reported items](docs/administration.md#verify-a-reference-privately) using the private Support queue.
+  Deny `/internal/` on public routes. Apps with link-based reports can implement `CopyForReviewAsync`.
+
 - [Preview the matched SDK locally](docs/consumers.md#preview-a-matched-build-before-publication).
   Use one-line Base64 credentials for the optional Support integration.
 

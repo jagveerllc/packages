@@ -130,3 +130,36 @@ before applying visibility. Acknowledgments follow the saved cursor. A lost ackn
 retried. A separate content database still requires idempotent updates and recovery testing.
 Reconcile prior decisions under a write freeze before switching sources or rolling back. Verify every
 public surface and pause the release if any hidden item becomes visible.
+
+### Verify a reference privately
+
+Only a host with `MapReports`, `AdministrationSupport:Enabled=true` and a nonempty item list maps
+`POST /internal/support/v1/{instance}/verify-item`. Deny `/internal/` at the public edge. Permit the
+private Administration service alone over TLS. Send the matching one-line `X-Instance-Key` and no
+queries, browser headers, cookies, bearer tokens or custom product credentials. Strip extra `X-`
+headers at the private proxy. This route allows only the instance key, request ID, real IP and
+standard forwarded and original host, address, port, scheme and prefix headers.
+
+The service authenticates the acting reviewer and checks their grant before sending JSON (up to 4096
+bytes). Resolve a trusted reference in the staff workflow. Never accept item identity, version or owner
+from a guest as authoritative. Example request and response for a host supporting `post` follow.
+
+```json
+{"kind":"post","itemId":"af9c83bc-e7ec-474a-aa76-38c68e79d42b","reviewer":"staff-subject"}
+```
+
+```json
+{"kind":"post","itemId":"af9c83bc-e7ec-474a-aa76-38c68e79d42b","version":"revision-3","author":"workspace/ws_team"}
+```
+
+The runtime verifies the exact lowercase UUID and kind, checks the product's current visibility for
+that reviewer and asks Accounts for independence. A personal author is a subject. Workspace authors
+use `workspace/` and the external workspace ID. The response is private, uncached and limited to those
+four fields. Product text, pictures and URLs stay in the app. Profiles and agents use Accounts.
+A missing or ineligible item or denied request returns 404. An unavailable independence service returns
+503. Treat any failure or changed identity or revision as a stop condition. A lookup never files a report
+or changes visibility.
+
+`IReportableContent.CopyForReviewAsync` delegates to `CopyAsync` by default. Products whose public
+reporting address uses a link token can override this method to resolve a current public link internally
+and apply the same checks. Keep the token private. Never enable direct ID access on the public report path.

@@ -1,6 +1,6 @@
 # Shared files
 
-What every repository has the same of, but can't install as a package: build scripts, lint rules, the apps' charts. Each
+What every repository has the same of, but can't install as a package: build scripts, lint rules, charts. Each
 file here is the original. The copies are in the repositories, and `tools/repos.py` writes and checks them.
 
 | Folder | Copied to |
@@ -19,6 +19,10 @@ A file's path below its folder is its path in the repository. `@app@`, in a path
 `GROUPS` in `tools/repos.py` has the lists, and `WITHOUT` the few copies that a repository does without, with the reason.
 
 ## The apps' charts
+
+`services/charts/@app@/` has what the chart of every service is made of: names, images, database settings and Deployments as templates
+(`_common.tpl`, `_workload.tpl`), the migration Job, and `ci/assert.sh`, what its checks are written with. Administration's chart
+has only these, and its own components.
 
 `apps/charts/@app@/` has what every app runs, Accounts included: the API, a worker when `worker.enabled` is in the chart's values, the web app,
 the migration Job, the bundled PostgreSQL, routes, network policies and the Secret. A chart adds only what is its own:

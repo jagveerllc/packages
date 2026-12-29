@@ -32,6 +32,17 @@ restart. Any script that runs on the page could read it. Two rules keep others' 
 An access token works for five minutes. A refresh token works once: when somebody uses a copy, Keycloak ends the session. Signing out
 removes both, which is what people do on a computer they share.
 
+## Google Analytics
+
+For events that only the page can observe, such as playback starting, use `BrowserActions` from
+`@jagveerllc/platform/measurement`. Register a fixed name with [`MapBrowserActions`](server.md#google-analytics)
+and call `this.browserActions.count('music_played')` when playback starts. Inject the service with
+`private readonly browserActions = inject(BrowserActions)`. If the server already counts an action, skip the browser call.
+
+The browser sends the action to the app's own API after checking sign-in and consent. The API decides whether to
+forward it. Keep Google's tag and the Measurement Protocol secret out of the app's pages. The
+[website consent flow](../shared/products/docs/shared-settings.md#connect-the-website) runs on the operator's site.
+
 ## When a new version comes
 
 While an update runs, the page can come from the new version and one of its files from the old one. A tab that stays open asks for

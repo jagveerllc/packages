@@ -71,10 +71,12 @@ stories.MapPut("/{id}/publication", Publish).MeasureOnSuccess("story_published",
 app.MapBrowserActions("music_played");
 ```
 
-- The name is fixed. Nothing about the person, the workspace or what they made goes along. A new action belongs in the installation's privacy
-  policy first.
+- Use a fixed name and count a successful action in one place. Update the app's self-hosting event list and privacy
+  notice before adding an event. The [payload](../shared/products/docs/shared-settings.md#what-reaches-google) includes
+  the instance ID and pseudonymous client and session IDs. Keep account IDs, workspace IDs and user content out.
+- For a [browser action](browser.md#google-analytics), register the same name on the API. The API checks consent again.
 - It says nothing about how much was used. That is what [usage](#usage) is for.
-- An app that refuses requests from other origins lets the website's choice through: `context.IsWebsiteChoice()`.
+- An app that refuses requests from other origins lets the website's choice through with `context.IsWebsiteChoice()`.
 
 `AddAccounts` needs six tables. Call `model.AddAccountTables()` in `OnModelCreating` of the context you name, and add
 a migration.

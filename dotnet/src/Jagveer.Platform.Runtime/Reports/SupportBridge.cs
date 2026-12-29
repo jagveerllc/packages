@@ -37,7 +37,8 @@ internal sealed class SupportBridge(Func<HttpClient> create, string origin, stri
         var kinds = section.GetSection("ItemKinds").Get<string[]>() ?? [];
         if (!Uri.TryCreate(origin, UriKind.Absolute, out var url) || url.Scheme != "https" ||
             url.UserInfo.Length != 0 || origin != url.GetLeftPart(UriPartial.Authority) ||
-            string.IsNullOrEmpty(key) || !Convert.TryFromBase64String(key, new byte[64], out var length) || length < 32 ||
+            string.IsNullOrEmpty(key) || key.Any(char.IsWhiteSpace) ||
+            !Convert.TryFromBase64String(key, new byte[64], out var length) || length < 32 ||
             kinds.Any(k => string.IsNullOrEmpty(k) || k.Length > 32 || ProfileReports.Has(k) ||
                 !k.All(c => char.IsAsciiLetterLower(c) || c == '-')))
             throw new InvalidOperationException("Invalid AdministrationSupport origin, service key or item kinds.");

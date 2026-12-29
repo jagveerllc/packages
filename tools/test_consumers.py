@@ -3,8 +3,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from consumers import load, plan, record, sha512
+from consumers import load, main, plan, preview, record, sha512
 from sources import outside_checkouts
 from release import NPM, NUGET, components
 from repos import locked_version, package_problems
@@ -77,6 +78,27 @@ class ConsumerChecks(unittest.TestCase):
                 write(self.app / 'backend/Example.Api/obj/Old.cs', f'app.{missing}();')
                 with self.assertRaisesRegex(ValueError, missing):
                     plan(release(NEW), [self.app])
+
+    def test_preview_only_stages_unpublished_current_archives(self):
+        candidate = release(NEW) | {'build': 'local-preview'}
+        write(self.root / 'package.json', {'version': NEW})
+        with patch('consumers.record', return_value=candidate) as read:
+            staged = preview(self.root, self.root)
+            self.assertEqual(plan(staged, [self.app]), plan(release(NEW), [self.app]))
+            self.assertFalse((self.root / 'releases').exists())
+            with patch('sys.argv', ['consumers.py', 'record', str(self.root)]), self.assertRaisesRegex(ValueError, 'local previews'):
+                main()
+            read.return_value = release(NEW)
+            with self.assertRaisesRegex(ValueError, 'local-preview'):
+                preview(self.root, self.root)
+            read.return_value = candidate
+            write(self.root / 'package.json', {'version': OLD})
+            with self.assertRaisesRegex(ValueError, 'current version'):
+                preview(self.root, self.root)
+            write(self.root / 'package.json', {'version': NEW})
+            write(self.root / 'releases' / (NEW + '.json'), release(NEW))
+            with self.assertRaisesRegex(ValueError, 'already recorded'):
+                preview(self.root, self.root)
 
     def git(self, checkout, *args):
         return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', *args], cwd=checkout,

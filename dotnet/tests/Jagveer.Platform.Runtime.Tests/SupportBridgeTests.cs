@@ -1,11 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Jagveer.Platform.Contracts.Accounts;
 using Jagveer.Platform.Contracts.Problems;
 using Jagveer.Platform.Runtime.Accounts;
 using Jagveer.Platform.Runtime.Reports;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +16,26 @@ namespace Jagveer.Platform.Runtime.Tests;
 
 public sealed class SupportBridgeTests
 {
+    [Fact]
+    public void Reject_whitespace_in_the_service_header_before_startup()
+    {
+        static void Register(string key)
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["AdministrationSupport:Enabled"] = "true",
+                ["AdministrationSupport:Origin"] = "https://ops.test",
+                ["AdministrationSupport:ServiceKey"] = key
+            }).Build();
+            SupportBridge.Register(new ServiceCollection(), configuration);
+        }
+
+        var key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+        Register(key);
+        foreach (var invalid in new[] { " " + key, key + "\n", key.Insert(76, "\r\n"), key.Insert(8, "\t") })
+            Assert.Throws<InvalidOperationException>(() => Register(invalid));
+    }
+
     private sealed class Storage(DbContextOptions<Storage> options) : DbContext(options)
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)

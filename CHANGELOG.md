@@ -2,7 +2,10 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
-## Unreleased
+## 0.1.7
+
+- [Preview the matched SDK locally](docs/consumers.md#preview-a-matched-build-before-publication).
+  Use one-line Base64 credentials for the optional Support integration.
 
 - Added optional `Report.RequestId` to preserve the browser's submission ID across Accounts and Support.
   Deploy matching Accounts before enabling profile and agent forwarding. Existing callers may omit the ID.

@@ -106,7 +106,7 @@ section is part of the app server configuration. Do not bundle it in the web app
 }
 ```
 
-Use a different 32–64 byte secret per instance. Configure the same ID and list of kinds in the
+Use a different 32–64 byte secret per instance, encoded as Base64 on one line without whitespace. Configure the same ID and list of kinds in the
 private Administration queue. Use an empty list for bug reports only. The built-in decision
 adapter accepts canonical lowercase nonzero UUIDs. This applies to titles, collections, posts,
 Spaces, comments, simulations and pages where the product supplies the corresponding adapter.

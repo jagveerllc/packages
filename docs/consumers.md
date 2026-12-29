@@ -23,6 +23,48 @@ The packages are public. These commands keep the lock files intact. There is no 
 or copy archives into the application first. For the local database and sign-in setup, follow the application's
 own getting started guide.
 
+## Preview a matched build before publication
+
+Application branches can test the next SDK from a clean checkout of the reviewed packages commit.
+Use disposable consumer worktrees with the usual checkout names. Keep the five archives together.
+Until publication and a final integrity refresh, the staged lock files describe local preview bytes.
+Do not merge those pins, build release images, or expect public registries to resolve them yet.
+
+From this repository with the [release toolchain](../README.md#working-here) installed, run the following.
+The example uses Biostox. Substitute another application or pass several sibling directories to `preview`.
+
+```sh
+preview=$(mktemp -d)
+revision=$(git rev-parse HEAD)
+npm ci
+npm run pack:all
+cp artifacts/*-"$(node -p "require('./package.json').version")".tgz "$preview/"
+(cd dotnet && dotnet restore --locked-mode && dotnet pack -c Release --no-restore \
+  -p:SourceRevisionId="$revision" -p:RepositoryCommit="$revision" -o "$preview")
+python3 tools/release.py --directory "$preview" --revision "$revision" --build local-preview
+python3 tools/consumers.py preview "$preview" ../biostox
+```
+
+Review the diff. The preview command verifies the five archives, stages registry URLs and integrity hashes,
+and leaves `releases/` untouched. It refuses a version already recorded as published. Keep the preview
+NuGet cache separate from your normal package cache. npm can reuse the local tarballs by integrity.
+Use that cache in the same shell for install and build.
+
+```sh
+npm cache add "$preview"/jagveerllc-design-*.tgz
+npm cache add "$preview"/jagveerllc-platform-*.tgz
+(cd ../biostox/spa/biostox && npm ci --prefer-offline && npm run typecheck)
+(cd ../biostox/backend && export NUGET_PACKAGES="$preview/nuget" && \
+  dotnet restore --locked-mode --source "$preview" --source https://api.nuget.org/v3/index.json && \
+  dotnet build --no-restore)
+```
+
+Use this checkout for isolated integration testing only. The release owner must publish all five packages
+from the matched tag, record the exact release archives, then run `upgrade` below against **every** staged
+consumer even when the version is unchanged. Commit refreshed hashes and verify clean locked installs from
+the public registries before merging any application upgrade. Recheck the backend, worker and browser
+together. Enabling [Support](administration.md#optional-support-destination) remains a separate operation.
+
 ## Upgrade
 
 1. In this repository, use a checkout that includes `releases/<version>.json`. The

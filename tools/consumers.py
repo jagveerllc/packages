@@ -8,6 +8,10 @@
       Edits the exact versions and lock entries of the shared packages in each checkout, from that record.
       Every checkout is checked before the first file changes. Review the diff, then run npm ci and
       dotnet restore --locked-mode there.
+
+  python3 tools/consumers.py preview DIRECTORY CHECKOUT...
+      Apply the same registry pins using the five locally built archives in DIRECTORY, without recording a release.
+      Use a staging branch. Re-run upgrade after the matched version is published and recorded.
 """
 import argparse
 import base64
@@ -229,6 +233,15 @@ def plan(release, checkouts):
     return {file: content for file, content in writes.items() if content != file.read_text()}
 
 
+def preview(directory, root=ROOT):
+    candidate = record(directory)
+    version = candidate['version']
+    require(candidate['build'] == 'local-preview', 'use a manifest built with --build local-preview')
+    require(version == json.loads((root / 'package.json').read_bytes())['version'], 'preview the current version only')
+    require(not (root / 'releases' / (version + '.json')).exists(), 'use upgrade for an already recorded release')
+    return candidate
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest='command', required=True)
@@ -236,9 +249,13 @@ def main():
     update = commands.add_parser('upgrade')
     update.add_argument('version')
     update.add_argument('checkout', type=Path, nargs='+')
+    stage = commands.add_parser('preview')
+    stage.add_argument('directory', type=Path)
+    stage.add_argument('checkout', type=Path, nargs='+')
     args = parser.parse_args()
     if args.command == 'record':
         result = record(args.directory)
+        require(result['build'] != 'local-preview', 'local previews cannot be recorded as releases')
         target = ROOT / 'releases' / (result['version'] + '.json')
         content = json.dumps(result, indent=2) + '\n'
         require(not target.exists() or target.read_text() == content, 'a published version never changes: ' + target.name)
@@ -246,7 +263,8 @@ def main():
         target.write_text(content)
         print('Recorded', target.relative_to(ROOT))
         return
-    for file, content in plan(load(args.version), [c.resolve() for c in args.checkout]).items():
+    release = preview(args.directory) if args.command == 'preview' else load(args.version)
+    for file, content in plan(release, [c.resolve() for c in args.checkout]).items():
         file.write_text(content)
         print('Updated', file)
 

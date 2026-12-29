@@ -51,8 +51,8 @@ The order of the three `Use...` calls matters. An app with middleware of its own
 What an operator can switch off (`Features:*`) is in `instance`. With `builder.Services.AddSingleton(instance)`, an endpoint
 that makes something new says `.RequireInstanceFeature("apiKeys")`. Those that list and remove don't.
 
-`MapConfig` also takes [bug reports](browser.md#a-bug-report) at `POST /api/bug-reports` and hands them to Accounts, which emails them. The app
-does nothing for it.
+`MapConfig` also takes [bug reports](browser.md#a-bug-report) at `POST /api/bug-reports` and hands them to Accounts, which emails them,
+or to [Support](../shared/products/docs/shared-settings.md#reports). The app does nothing for it.
 
 An app with a page that takes what somebody shares from their phone names it: `MapConfig(…, shareTo: "/share")`. It gets `title`,
 `text` and `url` in the query.
@@ -323,7 +323,9 @@ five minutes later, each person gets one, and what fails is tried again.
 ## Reports
 
 Only an app whose work others can see needs this. Accounts has the one queue: it counts, decides, writes to the author and
-takes the appeal. The app copies what is reported, and hides or shows what it is told.
+takes the appeal. An installation can have Administration's Support do that instead, for the kinds that it
+[names](../shared/products/docs/shared-settings.md#reports). The app is the same for both: it copies what is reported, and hides or
+shows what it is told. Its guide to self-hosting lists its kinds.
 
 ```csharp
 services.AddReports<ReportableContent>(); // Also in the process that runs AddAccountsWorker.

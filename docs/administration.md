@@ -1,6 +1,6 @@
 # Administration provider protocol v1
 
-This prerelease contract lets a self-hosted app expose operator actions to Administration. The app owns its records,
+This contract lets an app expose operator actions to Administration, the operators' console of an installation. The app owns its records,
 authorization rules and mutations. Administration owns operator access, the approved capability list and the audit
 journal. Both services authorize each operation. The app's public API and browser never receive the delegation key.
 
@@ -92,44 +92,27 @@ business rules on the provider. Fields are unsuitable for credentials, evidence,
 
 ## Optional Support destination
 
-Ship matching runtime and browser releases to the API and worker before opting in. The following
-section is part of the app server configuration. Do not bundle it in the web app.
+An installation can have Administration's Support answer an app's reports in place of Accounts.
+[Shared settings](../shared/products/docs/shared-settings.md#reports) says how to switch an app over. This is what goes over the wire.
 
-```json
-{
-  "AdministrationSupport": {
-    "Enabled": true,
-    "Origin": "https://operations.internal.example.org",
-    "ServiceKey": "REPLACE_WITH_A_DEDICATED_RANDOM_BASE64_KEY",
-    "ItemKinds": ["post", "space"]
-  }
-}
-```
-
-Use a different 32–64 byte secret per instance, encoded as Base64 on one line without whitespace. Configure the same ID and list of kinds in the
-private Administration queue. Use an empty list for bug reports only. The built-in decision
-adapter accepts canonical lowercase nonzero UUIDs. This applies to titles, collections, posts,
-Spaces, comments, simulations and pages where the product supplies the corresponding adapter.
-Profile and agent cases use the separate Accounts integration and cannot be configured here.
+The queue in Support has the app's instance ID, its key and the same list of kinds. An empty list is for bug reports only. The IDs of
+items are lowercase UUIDs, as the titles, collections, posts, Spaces, comments, simulations and pages of our apps have. Profiles and
+agents aren't kinds here: they go to Accounts, which has its own connection to Support.
 
 The browser keeps a submission ID across retries until the person edits the report. Send that same nonzero
 UUID in `Idempotency-Key` when retrying `POST /api/reports`. The runtime passes it to Accounts as
 `requestId` for profiles and agents so a retry keeps its identity when forwarded. Direct callers can set
 `Report.RequestId`. Omitting it preserves the existing request shape but gives no retry guarantee.
 
-Two more settings of this section are off unless the installation turns them on.
-
-| Setting | What it does |
-|---|---|
-| `SendCopies` | Sends what a reviewer needs to decide: the link, text, context and pictures of a reported item, and the page, browser, log and picture of a bug report. Support keeps the copy apart from the conversation, only for the people of the queue. |
-| `AllowPrivateHttp` | Accepts an `http` origin. Only inside a cluster whose network policy admits nobody but the apps, as for `Accounts:ApiUrl`. |
+With `SendCopies` Support gets what a reviewer needs to decide: the link, text, context and pictures of a reported item, and the
+page, browser, log and picture of a bug report. It keeps the copy apart from the conversation, for the people of the queue alone.
 
 Without `SendCopies` a reported item goes to Support as its kind, ID, version, title and author, with the category and
 reason of the report and the ID of the person who sent it. Bug reports go with the subject, version and description. The updated client avoids taking
 screenshots or reading browser logs in this mode. The server drops additional diagnostic fields even for older
 clients. Ordinary reports require an authenticated member, a visible version and a successful
-independence check. Accounts receives no item text or reason on this path. A timeout never reroutes
-the complaint to the previous mailbox. Unmigrated kinds still follow the existing Accounts path.
+independence check. Accounts receives no item text or reason on this path. A timeout never sends
+the report to Accounts instead. A kind that isn't in the list goes to Accounts as before.
 
 A separate worker checks Support every five seconds, including while billing or erasure is busy.
 On a transient database failure it retries the entire page with a fresh adapter and context. It validates the epoch, positions, identifiers

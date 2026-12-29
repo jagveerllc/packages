@@ -412,9 +412,11 @@ instance with its own `Branding:Favicon` has that one as its icon, and a phone m
 
 ## A bug report
 
-"Report a bug" is in the user menu of every app once Accounts has an address for it (`BugReports:Email`, one for all the apps). The dialog
+"Report a bug" is in the user menu of every app once Accounts has an address for it (`BugReports:Email`, one for all the apps), or when the
+installation sends its [reports](../shared/products/docs/shared-settings.md#reports) to Support. The dialog
 asks what went wrong and adds a picture of the page and the browser's log. It shows both before anything is sent, and the person can
-leave either out. The report arrives as an email that can be answered. An app does nothing for it, except:
+leave either out. The report arrives as an email that can be answered, or as a case in Support. Without `SendCopies` Support gets the text
+alone, and the dialog offers nothing else. An app does nothing for it, except:
 
 - The picture is drawn from the page itself, without a prompt of the browser. What a frame of another origin shows is missing. A
   WebGL canvas that isn't drawn all the time needs `preserveDrawingBuffer: true`, or it is empty too.

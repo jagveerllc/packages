@@ -122,8 +122,8 @@ export class Market {
       valid(label?.trim(), 'label is required');
       const same =
         next.approved?.version === version &&
-        next.approved.label === label &&
-        next.approved.rating === rating;
+        next.approved?.label === label &&
+        next.approved?.rating === rating;
       Object.assign(next, { state: same ? 'active' : 'pending', label, version, rating });
     } else if (action === 'pause' && next.state === 'active') next.state = 'paused';
     else if (action !== 'price' || next.state === 'new') throw this.#changed();

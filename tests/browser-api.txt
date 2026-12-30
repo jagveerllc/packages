@@ -1875,10 +1875,14 @@ export declare class SettingSwitch {
         };
     }, {}, never, never, true, never>;
 }
-export declare function settingsPages(own?: Routes): Route;
+interface SettingsMenu {
+    label?: string;
+    workspaceFirst?: boolean;
+}
+export declare function settingsPages(own?: Routes, menu?: SettingsMenu): Route;
 export declare function workspaceSettingsPages(own?: Routes): Route;
 export declare function filesPage(counts: string, storage?: string): Route;
-export type { SettingOption };
+export type { SettingOption, SettingsMenu };
 
 @jagveerllc/platform/sharing
 import { initial } from "@jagveerllc/platform/ui";
@@ -2350,6 +2354,8 @@ export declare class AppShell {
     protected readonly full: import("@angular/core").Signal<boolean>;
     protected readonly home: import("@angular/core").Signal<string | any[] | readonly string[]>;
     protected readonly items: import("@angular/core").Signal<NavItem[]>;
+    protected readonly offersHomeScreen: import("@angular/core").Signal<boolean>;
+    protected readonly hasMenu: import("@angular/core").Signal<boolean>;
     constructor();
     protected signIn(): Promise<void>;
     protected escape(): void;
@@ -2548,6 +2554,7 @@ export interface SettingsLink {
     link: string | readonly string[];
     exact: boolean;
     keywords: string;
+    group?: string;
 }
 export type SettingsPart = 'person' | 'workspace';
 export declare class SettingsLinks {

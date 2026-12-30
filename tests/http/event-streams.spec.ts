@@ -135,7 +135,7 @@ describe('EventStreams', () => {
     expect(refused.seen.slice(1)).toEqual(['failed']);
     expect(errorMessage(refused.failure())).toBe('That was all.');
     expect(asProblem(refused.failure())?.links).toEqual({
-      upgrade: 'https://account.example.org/billing?product=stories',
+      upgrade: 'https://account.example.org/plans?product=stories',
     });
   });
 

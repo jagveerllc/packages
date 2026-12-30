@@ -29,7 +29,7 @@ const NAV: NavItem[] = [
   imports: [AppShell],
   template: `
     <app-shell
-      [nav]="nav"
+      [nav]="nav()"
       [quiet]="quiet()"
       [offerSignIn]="offerSignIn()"
       [userMenu]="[
@@ -43,11 +43,12 @@ const NAV: NavItem[] = [
   `,
 })
 class Layout {
-  readonly nav = NAV;
+  readonly nav = nav;
   readonly quiet = quiet;
   readonly offerSignIn = offerSignIn;
 }
 const quiet = signal(false);
+const nav = signal(NAV);
 const offerSignIn = signal(true);
 
 @Component({
@@ -117,6 +118,7 @@ async function open(
 describe('AppShell', () => {
   beforeEach(() => {
     quiet.set(false);
+    nav.set(NAV);
     offerSignIn.set(true);
     localStorage.clear();
   });
@@ -150,6 +152,13 @@ describe('AppShell', () => {
     expect(app.find('[data-testid="player"]')).toBe(player);
     expect(app.find('header [data-testid="tool"]')).not.toBeNull();
     expect(app.find('main > [data-testid="notice"]')).not.toBeNull();
+  });
+
+  it('has no menu button when there is nothing in the menu', async () => {
+    nav.set([]);
+    const app = await open('/w/ada');
+    expect(app.find('[data-testid="app-menu"]')).toBeNull();
+    expect(app.find('[data-testid="user-menu"]')).not.toBeNull();
   });
 
   it('opens the menu of a small screen over a page that cannot be used meanwhile', async () => {

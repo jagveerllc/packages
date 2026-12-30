@@ -34,7 +34,7 @@ describe('ToastContainerComponent', () => {
     const fixture = TestBed.createComponent(ToastContainerComponent);
     TestBed.inject(ToastService).warning('Spent', 6000, [
       { label: 'View usage', href: 'https://account.example.com/billing?product=example' },
-      { label: 'Upgrade', href: 'https://account.example.com/billing?product=example' },
+      { label: 'Upgrade', href: 'https://account.example.com/plans?product=example' },
     ]);
     fixture.detectChanges();
 

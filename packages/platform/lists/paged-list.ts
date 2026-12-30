@@ -68,9 +68,9 @@ export class PagedList<T> {
       if (revision !== this.revision) return false;
       // Emptied when this load began: anything here now was published on this page meanwhile. It
       // stays on top until the server's page has it.
-      this.items.update((items) =>
-        keep ? [...page.items] : [...this.without(items, page.items), ...page.items]
-      );
+      const first = this.unique(page.items);
+      this.items.update((items) => (keep ? first : [...this.unique(items, first), ...first]));
+      this.read = 0;
       this.advance(page);
       while (this.read < pages && page.nextCursor) {
         page = await this.options.fetch(page.nextCursor);
@@ -123,8 +123,8 @@ export class PagedList<T> {
     this.error.set('');
     this.moreError.set('');
     this.loadingMore.set(false);
-    this.read = 0;
     if (empty) {
+      this.read = 0;
       this.items.set([]);
       this.cursor.set(null);
     }
@@ -132,7 +132,7 @@ export class PagedList<T> {
   }
 
   private append(page: Page<T>): number {
-    const added = this.without(page.items, this.items());
+    const added = this.unique(page.items, this.items());
     this.items.update((items) => [...items, ...added]);
     this.advance(page);
     return added.length;
@@ -143,9 +143,14 @@ export class PagedList<T> {
     this.read++;
   }
 
-  private without(items: readonly T[], others: readonly T[]): T[] {
+  private unique(items: readonly T[], others: readonly T[] = []): T[] {
     const known = new Set(others.map(this.key));
-    return items.filter((item) => !known.has(this.key(item)));
+    return items.filter((item) => {
+      const key = this.key(item);
+      if (known.has(key)) return false;
+      known.add(key);
+      return true;
+    });
   }
 
   private announce(added: number): void {

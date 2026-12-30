@@ -2,20 +2,29 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
-## Unreleased
+## 0.1.9 (2026-12-30)
 
 **Added**
 
+- An app whose pages are all in the settings frame, such as the account center, can arrange its navigation: `group`, `place` and `shown` in a
+  page's `data`, and `label` and `workspaceFirst` as the second argument of `settingsPages()` ([Settings](docs/browser.md#settings)). The
+  apps' settings look as before.
 - An Administration provider can say which tab holds what waits for an operator (`queue` of a view) and which column is a link (`type` of a
   column). The [contract](docs/administration.md#how-the-console-arranges-a-resource) has the rules.
 
 **Changed**
 
-- The person's menu has one link to Accounts, **Account**, instead of three. Billing and usage are one click further, in the menu of the page it opens.
+- The person's menu has one link to Accounts, **Account**, instead of three. Billing and usage are one click further, in the menu of the
+  page it opens.
+- `AccountPages.Upgrade` leads to `/plans` in Accounts, where a plan is compared and changed. `/billing` has what is paid and how.
+- `<app-shell>` has no menu button on a narrow window when there is nothing in the menu.
+- Go services are built on Debian 13 (`shared/images.Dockerfile`): Google no longer updates the distroless images from Debian 12.
 
 **To do**
 
-- A test that looks for `user-menu-billing` or `user-menu-usage` looks for `user-menu-account` now.
+- Accounts 0.43.0 has to run before an app moves to this version, because older ones have no `/plans`.
+- A test that expects `/billing` as the address of an upgrade expects `/plans` now, and one that looks for `user-menu-billing` or
+  `user-menu-usage` looks for `user-menu-account`.
 
 ## 0.1.8 (2026-12-29)
 

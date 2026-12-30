@@ -44,7 +44,7 @@ public sealed class ConfigEndpointTests
             _ => new { UploadLimit = 5 });
         Assert.Equal("Tales", config.GetProperty("app").GetProperty("name").GetString());
         Assert.Equal("tales-east", config.GetProperty("signIn").GetProperty("clientId").GetString());
-        Assert.Equal("https://account.example.org/billing?product=tales-east", config.GetProperty("account").GetProperty("upgrade").GetString());
+        Assert.Equal("https://account.example.org/plans?product=tales-east", config.GetProperty("account").GetProperty("upgrade").GetString());
         Assert.False(config.GetProperty("customization").GetProperty("features").GetProperty("connectors").GetBoolean());
         Assert.Equal("""{"uploadLimit":5}""", config.GetProperty("settings").GetRawText());
     }

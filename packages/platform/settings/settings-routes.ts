@@ -8,6 +8,14 @@ import {
 } from '@jagveerllc/platform/shell';
 import { ToastService } from '@jagveerllc/platform/ui';
 
+/** How an app whose pages are all in this frame, such as the account center, arranges its navigation. */
+export interface SettingsMenu {
+  /** What the navigation is called, also on the button that opens it on a phone. Default "Settings" and "All settings". */
+  label?: string;
+  /** The workspace's pages above the person's. */
+  workspaceFirst?: boolean;
+}
+
 /**
  * The settings of a person: `/settings`, which every app has, and the app's pages beside it. They are ordinary routes with
  * their whole path, so each keeps the address it has:
@@ -16,18 +24,24 @@ import { ToastService } from '@jagveerllc/platform/ui';
  *
  * A page with a title is in the navigation. `data: { label: '…' }` calls it something shorter there, and `label: null` leaves
  * it out, for a page that another one leads to. The command palette finds a page by its address and its
- * `keywords` too: `data: { keywords: 'mcp tokens' }`.
+ * `keywords` too: `data: { keywords: 'mcp tokens' }`. `data: { group: '…' }` puts it under a heading of its own, below the
+ * person's and the workspace's pages, `place: 'first'` or `'last'` says where among the others, and `shown: () => boolean`
+ * leaves it out while the answer is no. It may inject, and follows the signals it reads. The route's guards decide who can open it.
  */
-export function settingsPages(own: Routes = []): Route {
-  return frame('person', [
-    {
-      path: SETTINGS_PATH,
-      title: $localize`Settings`,
-      data: { label: $localize`General`, keywords: $localize`install app phone home screen` },
-      loadComponent: () => import('./general.page').then((m) => m.GeneralSettings),
-    },
-    ...own,
-  ]);
+export function settingsPages(own: Routes = [], menu?: SettingsMenu): Route {
+  return frame(
+    'person',
+    [
+      {
+        path: SETTINGS_PATH,
+        title: $localize`Settings`,
+        data: { label: $localize`General`, keywords: $localize`install app phone home screen` },
+        loadComponent: () => import('./general.page').then((m) => m.GeneralSettings),
+      },
+      ...own,
+    ],
+    menu
+  );
 }
 
 /**
@@ -68,10 +82,10 @@ export function filesPage(counts: string, storage = 'storage_mb'): Route {
   };
 }
 
-function frame(settings: SettingsPart, children: Routes): Route {
+function frame(settings: SettingsPart, children: Routes, menu?: SettingsMenu): Route {
   return {
     path: '',
-    data: { settings },
+    data: { settings, menu },
     loadComponent: () => import('./settings.layout').then((m) => m.SettingsLayout),
     children,
   };

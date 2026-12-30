@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  ActivatedRoute,
   type IsActiveMatchOptions,
   NavigationEnd,
   Router,
@@ -10,8 +11,16 @@ import {
 } from '@angular/router';
 import { AuthService } from '@jagveerllc/platform/auth';
 import type { AccountPage } from '@jagveerllc/platform/config';
-import { SettingsLinks, Workspaces } from '@jagveerllc/platform/shell';
+import { type SettingsLink, SettingsLinks, Workspaces } from '@jagveerllc/platform/shell';
 import { filter } from 'rxjs';
+import type { SettingsMenu } from './settings-routes';
+
+interface Group {
+  name: string;
+  pages: readonly SettingsLink[];
+  /** Pages of the account center. */
+  account: readonly { label: string; href: string }[];
+}
 
 /** Of a page whose address is the start of another's, such as the general one. */
 const EXACT: IsActiveMatchOptions = {
@@ -36,7 +45,7 @@ const EXACT: IsActiveMatchOptions = {
           (click)="open.set(!open())"
           data-testid="settings-menu"
         >
-          <ng-container i18n>All settings</ng-container>
+          {{ menu?.label ?? allSettings }}
           <svg
             class="size-4"
             fill="none"
@@ -56,8 +65,7 @@ const EXACT: IsActiveMatchOptions = {
           id="settings-nav"
           class="space-y-6 max-lg:mt-2 max-lg:rounded-xl max-lg:border max-lg:border-line max-lg:p-3 lg:sticky lg:top-24"
           [class.max-lg:hidden]="!open()"
-          aria-label="Settings"
-          i18n-aria-label
+          [attr.aria-label]="menu?.label ?? settings"
           data-testid="settings-nav"
         >
           @for (group of groups(); track $index) {
@@ -115,32 +123,44 @@ export class SettingsLayout {
   private readonly auth = inject(AuthService);
   private readonly links = inject(SettingsLinks);
   private readonly workspaces = inject(Workspaces);
+  protected readonly menu = inject(ActivatedRoute).snapshot.data['menu'] as
+    SettingsMenu | undefined;
+  protected readonly settings = $localize`Settings`;
+  protected readonly allSettings = $localize`All settings`;
   protected readonly exact = EXACT;
   protected readonly open = signal(false);
 
-  protected readonly groups = computed(() => {
+  protected readonly groups = computed<Group[]>(() => {
     const workspace = this.workspaces.current();
+    const pages = [...this.links.person(), ...this.links.workspace()];
+    const person: Group = {
+      name: this.auth.isAuthenticated() ? $localize`You` : $localize`This browser`,
+      pages: this.links.person().filter((page) => !page.group),
+      account: this.auth.isAuthenticated()
+        ? this.account({ account: $localize`Account`, email: $localize`Email` })
+        : [],
+    };
+    const own: Group[] = workspace
+      ? [
+          {
+            name: workspace.name,
+            pages: this.links.workspace().filter((page) => !page.group),
+            account: this.account({
+              manageWorkspace: $localize`Members`,
+              billing: $localize`Billing`,
+              usage: $localize`Usage`,
+            }),
+          },
+        ]
+      : [];
+    const names = new Set(pages.flatMap((page) => page.group ?? []));
     return [
-      {
-        name: this.auth.isAuthenticated() ? $localize`You` : $localize`This browser`,
-        pages: this.links.person(),
-        account: this.auth.isAuthenticated()
-          ? this.account({ account: $localize`Account`, email: $localize`Email` })
-          : [],
-      },
-      ...(workspace
-        ? [
-            {
-              name: workspace.name,
-              pages: this.links.workspace(),
-              account: this.account({
-                manageWorkspace: $localize`Members`,
-                billing: $localize`Billing`,
-                usage: $localize`Usage`,
-              }),
-            },
-          ]
-        : []),
+      ...(this.menu?.workspaceFirst ? [...own, person] : [person, ...own]),
+      ...[...names].map((name) => ({
+        name,
+        pages: pages.filter((page) => page.group === name),
+        account: [],
+      })),
     ];
   });
 

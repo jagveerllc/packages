@@ -193,34 +193,36 @@ const EXACT: IsActiveMatchOptions = {
               Sign in
             </button>
           }
-          <button
-            #menuButton
-            type="button"
-            (click)="menuOpen.set(!menuOpen())"
-            class="btn btn-ghost btn-icon lg:hidden"
-            [attr.aria-expanded]="menuOpen()"
-            [attr.aria-controls]="menuOpen() ? 'app-menu' : null"
-            aria-label="Menu"
-            i18n-aria-label
-            data-testid="app-menu"
-          >
-            <svg
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              aria-hidden="true"
+          @if (hasMenu()) {
+            <button
+              #menuButton
+              type="button"
+              (click)="menuOpen.set(!menuOpen())"
+              class="btn btn-ghost btn-icon lg:hidden"
+              [attr.aria-expanded]="menuOpen()"
+              [attr.aria-controls]="menuOpen() ? 'app-menu' : null"
+              aria-label="Menu"
+              i18n-aria-label
+              data-testid="app-menu"
             >
-              <path
-                [attr.d]="
-                  menuOpen()
-                    ? 'M6 18L18 6M6 6l12 12'
-                    : 'M3.75 7.5h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5'
-                "
-              />
-            </svg>
-          </button>
+              <svg
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path
+                  [attr.d]="
+                    menuOpen()
+                      ? 'M6 18L18 6M6 6l12 12'
+                      : 'M3.75 7.5h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5'
+                  "
+                />
+              </svg>
+            </button>
+          }
         </div>
       </div>
 
@@ -250,7 +252,7 @@ const EXACT: IsActiveMatchOptions = {
             </a>
           }
           <!-- Whoever is signed in has it in their own menu. -->
-          @if (!auth.isAuthenticated() && homeScreen.possible()) {
+          @if (offersHomeScreen()) {
             <button
               type="button"
               class="nav-link flex h-11 w-full"
@@ -297,7 +299,7 @@ export class AppShell {
   private readonly router = inject(Router);
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
-  private readonly menuButton = viewChild.required<ElementRef<HTMLElement>>('menuButton');
+  private readonly menuButton = viewChild<ElementRef<HTMLElement>>('menuButton');
 
   /** The pages this person may open, in the app's own order. The instance may hide or reorder them. */
   readonly nav = input.required<readonly NavItem[]>();
@@ -328,6 +330,11 @@ export class AppShell {
   });
 
   protected readonly items = computed(() => shownPages(this.config, this.nav()));
+  protected readonly offersHomeScreen = computed(
+    () => !this.auth.isAuthenticated() && this.homeScreen.possible()
+  );
+  /** Whether the menu of a narrow window has anything in it. */
+  protected readonly hasMenu = computed(() => this.items().length > 0 || this.offersHomeScreen());
 
   constructor() {
     keepWorkspace();
@@ -352,7 +359,7 @@ export class AppShell {
   protected escape(): void {
     if (!this.menuOpen()) return;
     this.menuOpen.set(false);
-    this.menuButton().nativeElement.focus();
+    this.menuButton()?.nativeElement.focus();
   }
 
   protected closeOutside(target: EventTarget | null): void {

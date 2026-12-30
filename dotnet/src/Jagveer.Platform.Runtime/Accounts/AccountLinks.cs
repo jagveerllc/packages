@@ -14,7 +14,7 @@ public sealed class AccountLinks(IOptions<AccountsOptions> accounts, AppInstance
         [AccountPages.Account] = "/",
         [AccountPages.Billing] = "/billing",
         [AccountPages.Usage] = "/usage",
-        [AccountPages.Upgrade] = "/billing",
+        [AccountPages.Upgrade] = "/plans",
         [AccountPages.CreateTeam] = "/teams/new",
         [AccountPages.ManageWorkspace] = "/members",
         [AccountPages.Decisions] = "/decisions",

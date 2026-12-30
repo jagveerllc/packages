@@ -309,6 +309,10 @@ workspaceSettingsPages([{ path: 'settings/export', title: 'Export', component: E
   address and `data.keywords` too.
 - `filesPage($localize`Both count the pictures of stories.`)`, among the workspace's, is `/w/:slug/settings/files`: what the workspace's files take
   of the plan's storage and [downloads](server.md#how-much-may-be-downloaded).
+- An app whose pages are all in this frame, such as the account center, arranges them: `data: { group: 'Shop' }` puts a page under a heading
+  of its own, `place: 'first'` or `'last'` says where it is among the others, and `shown: () => inject(Sales).open()` leaves it out while
+  the answer is no. `settingsPages([…], { label: 'All pages', workspaceFirst: true })` names the navigation and puts the workspace's pages
+  above the person's. An app with a few settings needs none of these.
 - In an app that visitors use, a page for signed-in people has `canActivate: [authGuard]`. The others keep their choices in the browser.
 - What belongs to one thing, such as a project or a document, has its settings there and not here.
 

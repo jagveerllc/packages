@@ -1,5 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, type Routes, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -80,6 +80,7 @@ async function open(
     role = 'Owner' as WorkspaceRole,
     auth = new StubAuthProvider().signIn(),
     config = {} as TestSettings,
+    pages = routes(),
   } = {}
 ) {
   const { customization } = testConfig(config);
@@ -88,7 +89,7 @@ async function open(
     providers: [
       provideTestApp({ auth, config }),
       provideRouter(
-        instanceRoutes(routes(), customization, {
+        instanceRoutes(pages, customization, {
           workspace: true,
           destinations: [],
           features: {},
@@ -152,6 +153,52 @@ it('has every page of the person and of the workspace, in the same order in ever
   const current = root.querySelectorAll('[aria-current="page"]');
   expect([...current].map((link) => link.getAttribute('href'))).toEqual(['/settings/explore']);
   expect(root.querySelector('a[href="/w/engines/settings/export"]')).not.toBeNull();
+});
+
+it('is arranged by an app whose pages are all in it', async () => {
+  const sells = signal(false);
+  const { nav, root, find, settle } = await open('/shop', {
+    pages: [
+      settingsPages(
+        [
+          { path: 'shop', title: 'Purchases', component: Other, data: { group: 'Shop' } },
+          {
+            path: 'shop/sales',
+            title: 'Sales',
+            component: Other,
+            data: {
+              group: 'Shop',
+              shown: () => inject(Workspaces).isOwner() && sells(),
+            },
+          },
+          { path: 'keys', title: 'Keys', component: Other },
+          { path: 'profile', title: 'Profile', component: Other, data: { place: 'first' } },
+        ],
+        { label: 'All pages', workspaceFirst: true }
+      ),
+      {
+        path: 'w/:slug',
+        children: [
+          workspaceSettingsPages([
+            { path: 'last', title: 'Last', component: Other, data: { place: 'last' } },
+            { path: 'plans', title: 'Plans', component: Other },
+          ]),
+        ],
+      },
+    ],
+  });
+  expect(nav()).toEqual([
+    ['Analytical Engines', 'General', 'Plans', 'Last', 'Members', 'Billing', 'Usage'],
+    ['You', 'Profile', 'General', 'Keys', 'Account', 'Email'],
+    ['Shop', 'Purchases'],
+  ]);
+  expect(find('settings-menu').textContent.trim()).toBe('All pages');
+  expect(find('settings-nav').getAttribute('aria-label')).toBe('All pages');
+  sells.set(true);
+  await settle();
+  expect(nav()[2]).toEqual(['Shop', 'Purchases', 'Sales']);
+  const current = root.querySelectorAll('[aria-current="page"]');
+  expect([...current].map((link) => link.getAttribute('href'))).toEqual(['/shop']);
 });
 
 it('marks the page that leads to one it does not list', async () => {

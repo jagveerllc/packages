@@ -61,7 +61,7 @@ public sealed class ProblemTests
         var problem = await response.ProblemAsync();
         Assert.Equal("This plan includes 3 stories.", problem.GetProperty("detail").GetString());
         Assert.Equal(("stories", 3), (problem.GetProperty("limit").GetString(), problem.GetProperty("max").GetInt32()));
-        Assert.Equal("https://account.example.org/billing?product=stories", problem.GetProperty("links").GetProperty("upgrade").GetString());
+        Assert.Equal("https://account.example.org/plans?product=stories", problem.GetProperty("links").GetProperty("upgrade").GetString());
     }
 
     public static TheoryData<Exception, int, string> Faults() => new()

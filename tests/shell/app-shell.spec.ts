@@ -207,13 +207,11 @@ describe('AppShell', () => {
       'user-menu-profile',
       'user-menu-settings',
       'user-menu-account',
-      'user-menu-billing',
-      'user-menu-usage',
       'sign-out',
     ]);
-    expect(app.find('[data-testid="user-menu-billing"]').getAttribute('href')).toContain(
-      '/billing?'
-    );
+    const account = new URL(app.find('[data-testid="user-menu-account"]').getAttribute('href')!);
+    expect(account.pathname).toBe('/');
+    expect(account.searchParams.get('return')).toBe(location.href);
     const logout = vi.spyOn(app.auth, 'logout');
     await app.click('[data-testid="sign-out"]');
     expect(logout).toHaveBeenCalled();

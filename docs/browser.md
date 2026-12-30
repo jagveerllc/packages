@@ -121,8 +121,8 @@ export const routes: Routes = [
 its own. An element with `pageNotice` stands above every page, such as a line that says why someone can't write.
 Anything else inside the element stays between the page and the footer while pages change. An item's `key` is the name
 that `Navigation:Order` and `Navigation:Hidden` use. `[quiet]="true"` takes the bar and footer out of reach while
-something covers them. The user menu has the account's pages and "Settings" by itself. `menu` is for what only this app adds, and never
-for a setting.
+something covers them. By itself, the user menu has "Settings" and one link to Accounts, where people find billing, usage and the
+rest. `menu` is for what only this app adds, and never for a setting or another page of Accounts.
 
 ## Search and commands
 

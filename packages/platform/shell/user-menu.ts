@@ -10,7 +10,6 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@jagveerllc/platform/auth';
 import { BugReports, bugReportLabel } from '@jagveerllc/platform/bug-reports';
-import type { AccountPage } from '@jagveerllc/platform/config';
 import { MenuKeysDirective, initial } from '@jagveerllc/platform/ui';
 import { HomeScreen, homeScreenLabel } from './home-screen';
 import { reaches } from './routes';
@@ -55,7 +54,7 @@ const LEAVE =
 
 let nextMenuId = 0;
 
-/** The signed-in person's menu: the profile, the app's own items, the settings, the home screen, a bug report, the account center's pages, signing out. */
+/** The signed-in person's menu: the profile, the app's own items, the settings, the home screen, a bug report, the account center, signing out. */
 @Component({
   selector: 'app-user-menu',
   imports: [RouterLink, MenuKeysDirective],
@@ -164,15 +163,14 @@ let nextMenuId = 0;
         @if (links().length || homeScreen.possible() || bugReports.possible()) {
           <div class="menu-separator"></div>
         }
-        @let pages = accountPages();
-        @for (item of pages; track item.page) {
+        @if (workspaces.accountUrl('account'); as href) {
           <a
             rel="noreferrer"
-            [href]="item.href"
+            [href]="href"
             (click)="open.set(false)"
             class="menu-item"
             role="menuitem"
-            [attr.data-testid]="'user-menu-' + item.page"
+            data-testid="user-menu-account"
           >
             <svg
               fill="none"
@@ -183,10 +181,8 @@ let nextMenuId = 0;
             >
               <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="outside" />
             </svg>
-            {{ item.label }}
+            <ng-container i18n>Account</ng-container>
           </a>
-        }
-        @if (pages.length) {
           <div class="menu-separator"></div>
         }
         <button
@@ -266,19 +262,6 @@ export class UserMenu {
         ]
       : []),
   ]);
-
-  /** None in the account center itself. The addresses lead back to the page that is open now. */
-  protected accountPages(): { page: AccountPage; label: string; href: string }[] {
-    const pages: { page: AccountPage; label: string }[] = [
-      { page: 'account', label: $localize`Account` },
-      { page: 'billing', label: $localize`Billing` },
-      { page: 'usage', label: $localize`Usage` },
-    ];
-    return pages.flatMap((item) => {
-      const href = this.workspaces.accountUrl(item.page);
-      return href ? [{ ...item, href }] : [];
-    });
-  }
 
   protected signOut(): void {
     this.open.set(false);

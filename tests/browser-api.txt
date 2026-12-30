@@ -2289,11 +2289,6 @@ export declare class UserMenu {
     protected readonly shownName: Signal<string>;
     protected readonly letter: Signal<string>;
     protected readonly links: Signal<readonly UserMenuItem[]>;
-    protected accountPages(): {
-        page: AccountPage;
-        label: string;
-        href: string;
-    }[];
     protected signOut(): void;
     static ɵcmp: i0.ɵɵComponentDeclaration<UserMenu, "app-user-menu", never, {
         "items": {

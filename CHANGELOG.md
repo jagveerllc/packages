@@ -7,7 +7,15 @@ A version's section says what is new and, under **To do**, what an application h
 **Added**
 
 - An Administration provider can say which tab holds what waits for an operator (`queue` of a view) and which column is a link (`type` of a
-  column). The [contract](docs/administration.md#how-the-console-arranges-a-resource) has the rules. The packages are the same.
+  column). The [contract](docs/administration.md#how-the-console-arranges-a-resource) has the rules.
+
+**Changed**
+
+- The person's menu has one link to Accounts, **Account**, instead of three. Billing and usage are one click further, in the menu of the page it opens.
+
+**To do**
+
+- A test that looks for `user-menu-billing` or `user-menu-usage` looks for `user-menu-account` now.
 
 ## 0.1.8 (2026-12-29)
 

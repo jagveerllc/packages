@@ -14,7 +14,7 @@ NPM = ['@jagveerllc/design', '@jagveerllc/platform']
 NUGET = ['Jagveer.Platform.' + p for p in ['Contracts', 'Runtime', 'Accounts.Client']]
 APIS = sorted(entry.parent.name for entry in (ROOT / 'packages/platform').glob('*/ng-package.json'))
 STAND_IN = ['README.md', 'server.mjs'] + ['src/' + f + '.mjs' for f in
-                                          ['accounts', 'app', 'http', 'profiles', 'services', 'sign-in', 'test-api']]
+                                          ['accounts', 'app', 'http', 'market', 'profiles', 'services', 'sign-in', 'test-api']]
 # Pages of the settings that a browser loads when somebody opens them, with what two of them share.
 LATER = ['settings-general.page', 'settings-workspace.page', 'settings-settings.layout', 'settings-setting-switch', 'settings-files.page']
 LICENSE = 'AGPL-3.0-only'

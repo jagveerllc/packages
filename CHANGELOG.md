@@ -16,6 +16,10 @@ A version's section says what is new and, under **To do**, what an application h
 - The person's menu has no link to the settings in an app whose pages are all in the settings frame (the second argument of
   `settingsPages()`), because every page shows them already.
 
+**Fixed**
+
+- `PagedList` keeps as many pages as a person had read when a refresh fails, and shows an item once when a page has it twice.
+
 **To do**
 
 - Nothing, unless the app has calls of its own to `/v1/commerce`: use `CommerceClient`. The creator marketplace needs Accounts 0.42.0 or later.

@@ -172,6 +172,46 @@ public sealed class AccountsTests
     }
 
     [Fact]
+    public async Task ADeletionCursorAheadOfAccountsStaysPutAndRetriesAfterRepair()
+    {
+        var repaired = false;
+        await using var fixture = await StartAsync(request => request.Line switch
+        {
+            "GET v1/account-deletions?after=100&limit=100" when !repaired =>
+                (HttpStatusCode.Conflict, new { code = "deletion-cursor-ahead" }),
+            "GET v1/account-deletions?after=100&limit=100" => (HttpStatusCode.OK, new
+            {
+                events = new[] { new { id = 101, sub = "ada", kind = "account_deleted", deletedAt = "2030-01-01T00:00:00Z" } },
+                nextCursor = 101
+            }),
+            _ => null
+        });
+        await fixture.App.SaveAsync(new FeedCursor { Feed = "account-deletions", Position = 100 });
+        Task<long> PositionAsync() => fixture.App.UseDbAsync(db => db.Set<FeedCursor>()
+            .Where(c => c.Feed == "account-deletions").Select(c => c.Position).SingleAsync());
+
+        await fixture.WorkAsync();
+        Assert.Equal(100, await PositionAsync());
+        fixture.Clock.Now += TimeSpan.FromMinutes(10);
+        await fixture.WorkAsync();
+        Assert.Equal(100, await PositionAsync());
+        Assert.False(await fixture.App.UseDbAsync(db => db.Set<DeletedAccount>().AnyAsync()));
+        Assert.Equal([LogLevel.Warning, LogLevel.Error], fixture.App.Log.Entries
+            .Where(entry => entry.Message.Contains("read deleted accounts")).Select(entry => entry.Level));
+
+        // The operator reconciled Accounts with the app. The next round reads from the same position.
+        repaired = true;
+        await fixture.WorkAsync();
+        Assert.Equal(3, fixture.Asked("account-deletions?after=100&").Count());
+        Assert.Equal(101, await PositionAsync());
+        fixture.Clock.Now += AccountsWorker<TestDb>.Settling;
+        await fixture.WorkAsync();
+        await fixture.WorkAsync();
+        Assert.Equal(["person ada"], fixture.Eraser.Done);
+        Assert.NotNull((await fixture.App.UseDbAsync(db => db.Set<DeletedAccount>().SingleAsync())).ErasedAt);
+    }
+
+    [Fact]
     public async Task ADeletedPersonIsRefusedAtOnceAndErasedAMinuteLater()
     {
         await using var fixture = await StartAsync(request => request.Line.Contains("account-deletions?after=0")

@@ -287,6 +287,12 @@ copies of profiles up to date. Every replica may run it, and each step may run t
 A test runs one round with `ActivatorUtilities.CreateInstance<AccountsWorker<AppDbContext>>(app.Services).RunAsync(ct)`. An
 account is erased a minute after the worker reads that it is gone.
 
+If Accounts returns `409 deletion-cursor-ahead`, the app has read past the end of the retained account-deletion
+feed. The worker keeps its position and retries on the next round. It logs a warning for `read deleted accounts`
+and an error after ten minutes of failures. After a restore, keep writes and traffic paused until you reconcile
+deletions and erasures against a trusted copy. Never reset the cursor to clear the error. Matching positions
+alone cannot detect reused IDs.
+
 ## Email
 
 Accounts sends every email, and knows who wants what. Ask with `EmailClient.SendAsync` when something happened that is

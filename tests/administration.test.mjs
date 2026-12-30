@@ -110,6 +110,7 @@ test('a manifest may say how the console arranges a resource, in fixed words onl
     delete resource.group;
     delete resource.views;
     for (const action of resource.actions) delete action.kind;
+    for (const column of resource.columns) delete column.type;
   }
   assert.match(reviewManifest(Buffer.from(JSON.stringify(plain)), 'gallery'), /^[a-f0-9]{64}$/);
   for (const change of [
@@ -120,6 +121,8 @@ test('a manifest may say how the console arranges a resource, in fixed words onl
     (r) => (r.views[1].id = r.views[0].id),
     (r) => (r.views[0].id = 'no/path'),
     (r) => (r.views[0].query = 'state=waiting'),
+    (r) => (r.views[0].queue = 'yes'),
+    (r) => (r.columns[1].type = 'html'),
     (r) => (r.actions[0].kind = 'danger'),
   ]) {
     const candidate = structuredClone(manifest);

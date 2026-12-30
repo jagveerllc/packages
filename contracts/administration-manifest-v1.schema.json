@@ -55,7 +55,8 @@
             "required": ["id", "label"],
             "properties": {
               "id": { "$ref": "#/$defs/id" },
-              "label": { "$ref": "#/$defs/label" }
+              "label": { "$ref": "#/$defs/label" },
+              "queue": { "type": "boolean" }
             }
           }
         },
@@ -70,7 +71,8 @@
             "required": ["key", "label"],
             "properties": {
               "key": { "$ref": "#/$defs/field" },
-              "label": { "$ref": "#/$defs/label" }
+              "label": { "$ref": "#/$defs/label" },
+              "type": { "const": "link" }
             }
           }
         },

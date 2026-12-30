@@ -2,6 +2,13 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## Unreleased
+
+**Added**
+
+- An Administration provider can say which tab holds what waits for an operator (`queue` of a view) and which column is a link (`type` of a
+  column). The [contract](docs/administration.md#how-the-console-arranges-a-resource) has the rules. The packages are the same.
+
 ## 0.1.8 (2026-12-29)
 
 **Added**

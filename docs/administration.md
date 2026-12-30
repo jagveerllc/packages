@@ -58,7 +58,9 @@ These fields are optional. They only arrange what the console shows and grant no
 | --- | --- |
 | `group` of a resource | Puts the resource under this heading, such as "Creators". Resources with the same group stand together in the manifest |
 | `views` of a resource, 2 to 6 of `{id, label}` | Shows them as tabs and always sends the ID of the open one as `view`. Every record is in one view. Put what waits for a decision first |
-| `kind` of an action | `create`: a button above the list, about no record. `approve` and `reject`: the answers to a request, apart from other actions. `remove`: takes something away from people, set apart in red. Without it: an ordinary change |
+| `queue: true` of a view | Counts its records that have an action, on the overview, in the menus and on the tab: this is what waits for an operator |
+| `type: "link"` of a column | Shows the value as a link that opens in a new tab, in the record and not in the list. Only `https` addresses that your service makes itself, never one that a person wrote. Any other value stays text |
+| `kind` of an action | `create`: a button above the list, about no record. `approve` and `reject`: the answers to a request, apart from other actions. An `approve` without `fields` and with `requiresReason` false is sent at once, so let the record say everything that the decision needs. `remove`: takes something away from people, set apart in red. Without it: an ordinary change |
 
 An action of the kind `create` sends `new` as both `itemId` and `revision`. List no record for it. Refuse a `view` that the resource
 doesn't have with 400, and answer a request without `view` with the records of all of them.

@@ -25,7 +25,7 @@
       "exp": 1800000045,
       "jti": "6b50fbe9-6fcb-4fad-a7e7-b33c977fa594",
       "capability": "exhibitions.read",
-      "manifest_sha256": "2a7fb2e5f2ba51ab6d2ad5aafef50e5e2f08e10f6dff97e39a68c73a03e88022"
+      "manifest_sha256": "4bed99df6b1786e7166bb23c2f061e29f487e959870523016d85793c78363086"
     },
     "response": {
       "items": [
@@ -34,7 +34,8 @@
           "revision": "v2",
           "values": {
             "name": "Paper Gardens",
-            "venue": "North Wing"
+            "venue": "North Wing",
+            "page": "https://gallery.example.com/exhibitions/17"
           },
           "actions": [
             "approve"
@@ -56,7 +57,7 @@
       "exp": 1800000045,
       "jti": "df8c5590-8cef-43a2-aab4-127b84096363",
       "capability": "exhibitions.approve",
-      "manifest_sha256": "2a7fb2e5f2ba51ab6d2ad5aafef50e5e2f08e10f6dff97e39a68c73a03e88022",
+      "manifest_sha256": "4bed99df6b1786e7166bb23c2f061e29f487e959870523016d85793c78363086",
       "request_id": "16434698-c424-4a5a-8000-6d0666cf199d",
       "body_sha256": "35a6dad073b7057be30dfc7f53eb1fa69bbf48d9aba5337b916cf04bfc17dbc4"
     },

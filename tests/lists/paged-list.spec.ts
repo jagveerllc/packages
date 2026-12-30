@@ -62,6 +62,32 @@ describe('pagedList', () => {
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
+  it('counts an item just once even when a page repeats its key', async () => {
+    fetch.mockResolvedValueOnce(page('aab', 'c1')).mockResolvedValueOnce(page('bccd'));
+    const list = create();
+    await list.load();
+    expect(ids(list)).toBe('ab');
+    await list.more();
+    expect(ids(list)).toBe('abcd');
+    expect(announce).toHaveBeenLastCalledWith('2 more posts loaded. End of the list.');
+  });
+
+  it('keeps the open page count after a failed refresh so a retry restores the same depth', async () => {
+    fetch.mockResolvedValueOnce(page('ab', 'c1')).mockResolvedValueOnce(page('cd', 'c2'));
+    const list = create();
+    await list.load({ pages: 2 });
+    fetch.mockRejectedValueOnce(offline);
+    expect(await list.load({ keep: true, pages: list.pages })).toBe(false);
+    expect(ids(list)).toBe('abcd');
+    expect(list.cursor()).toBe('c2');
+    expect(list.pages).toBe(2);
+
+    fetch.mockResolvedValueOnce(page('xa', 'new')).mockResolvedValueOnce(page('bc'));
+    await list.load({ keep: true, pages: list.pages });
+    expect(ids(list)).toBe('xabc');
+    expect(list.pages).toBe(2);
+  });
+
   it('keeps the list and the place when a next page fails, and retries that page', async () => {
     fetch.mockResolvedValueOnce(page('ab', 'c1'));
     const list = create();

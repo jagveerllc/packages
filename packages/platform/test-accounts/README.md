@@ -57,7 +57,7 @@ host it was asked on. So a server in Compose reads `http://accounts:8080/.well-k
 - **`/v1`** for the app's service client, `<app>-service`: usage `reservations`,
   `workspaces`, `accounts/{sub}/workspaces`, `accounts/{sub}/settings`, agents, `entitlements`, `emails` and its `invitations`, `digests/recipients`,
   `profiles` with their follows and blocks, `profile-changes`, `pictures`, `account-deletions`, `reports`,
-  `report-decisions`, `bug-reports`, `commerce/access`, `commerce/offers` and `oauth/introspect`.
+  `report-decisions`, `bug-reports`, `oauth/introspect`, and `commerce/` with everything of the marketplace.
 
 Accounts' `docs/api.md` is the reference for all of it. Refusals are problem details with the same `code`. When Accounts
 changes what an app can notice, change it here too.
@@ -84,6 +84,8 @@ changes what an app can notice, change it here too.
 | `POST /test/decisions` `{kind, itemId, hidden}`                                                                      | A moderator's decision. About a `profile` or an `agent` it hides all of theirs.                                                                                                                                                                                       |
 | `POST /test/offers` `{resource, label, kind, amount, currency}`                                                      | Something for sale. `kind` is `sale` (the default), `monthly` or `yearly`, and `amount` is in cents.                                                                                                                                                                  |
 | `PUT`, `DELETE /test/people/{who}/purchases/{resource}`                                                              | They paid, or were refunded.                                                                                                                                                                                                                                          |
+| `PUT /test/people/{who}/seller` `{step}`                                                                             | What they still have to do before they can sell: `apply`, `review`, `attention`, `payouts`, or `ready` as everyone from the start.                                                                                                                                    |
+| `GET /test/listings`, `PATCH /test/listings/{id}` `{state, reason}`                                                  | What people sell. `PATCH` is the operator's decision: `active` (approved), `rejected` or `suspended`.                                                                                                                                                                 |
 
 A change of a name or plan raises the workspace's `v`, and tokens, claims and states always agree. A token the browser
 already has keeps its old claim until it is refreshed, as with Accounts.

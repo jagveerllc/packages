@@ -55,7 +55,7 @@ wins. It names a pattern once. The code, or the guide linked here, has the detai
 | Calls to Accounts | `AddAccounts`, with the five `Accounts:*` settings. Sign-in, plans, roles, usage and the worker are the shared ones ([server guide](server.md)). No answer means no |
 | API keys | `AddApiKeys` with the app's `IApiKeyRules`, and the page at `/settings/api-keys`. One table, one list of rules: a year at most, one workspace, gone when the person leaves it |
 | Asking an AI model | `AddAi`: one `IAiClient`, one set of `Ai:*` settings for every provider. `AiConnection` for what one question with one answer can't do ([server guide](server.md#a-question-to-an-ai-model)) |
-| Selling one part on its own | Accounts' marketplace, finished but switched off. Every app keeps its side, the shared `Purchases` (`Commerce:Resources` and the chart value), even though it looks unused |
+| Selling something | Accounts' marketplace, for a part of the app and for what people make in it. An app keeps its side, the shared `Purchases` (`Commerce:Resources` and the chart value), even where nothing is for sale. For what people make it adds `AddCreatorSales` and `CommerceClient` ([server guide](server.md#something-sold-on-its-own)). No payment provider, price or list of buyers in an app |
 | Tests | xUnit with its own `Assert`, hand-written fakes, and PostgreSQL through `<APP>_TEST_POSTGRES`. CI has everything that the tests need and fails when one is skipped (`cb_no_skips`). The shared `test-accounts` stands in for Accounts. FluentAssertions stays at 7.2.2 where it is used, and Moq isn't added anywhere |
 
 ## Browser

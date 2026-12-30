@@ -10,6 +10,7 @@ namespace Jagveer.Platform.Accounts.Client.Tests;
 public sealed class ExampleTests
 {
     private const string Mcp = "https://app.example.org/mcp";
+    private const string Sample = "sample-6f650196fd384410bbde0a277a426dc6";
     private static readonly CancellationToken Ct = CancellationToken.None;
 
     private static readonly Dictionary<string, Func<AccountsTransport, Task>> Calls = new()
@@ -23,6 +24,34 @@ public sealed class ExampleTests
         ["offers"] = async accounts => Assert.Equal(
             [new CommerceOffer("studio", "Studio", "sale", 1500, "usd"), new CommerceOffer("studio", "Studio, each month", "monthly", 300, "usd")],
             await new CommerceClient(accounts, Product).ReadOffersAsync(Ct)),
+        ["purchases"] = async accounts => Assert.Equal([Sample], await new CommerceClient(accounts, Product).ReadPurchasesAsync("example-user", Ct)),
+        ["listing"] = async accounts =>
+        {
+            var listing = await new CommerceClient(accounts, Product).ReadListingAsync(new(Sample, "sale", "example-owner", "ws_lab", "v7"), Ct);
+            Assert.Equal(("new", SellerStep.Ready, new CreatorPolicy(1000, 99, 19999, 1000, 21, 14, 1)), (listing.State, listing.Seller, listing.Policy));
+        },
+        ["offer"] = async accounts =>
+        {
+            var listing = await new CommerceClient(accounts, Product).ChangeListingAsync(new(Sample, "sale", "example-owner", "ws_lab", "v7")
+            {
+                Action = "offer", Label = "Tide model", ArtifactType = "model", Amount = 499, Rating = "general", PolicyRevision = 1
+            }, Ct);
+            Assert.Equal(("pending", 1, 499, 50), (listing.State, listing.Revision, listing.Amount, listing.Fee));
+        },
+        ["withdraw"] = accounts => new CommerceClient(accounts, Product).WithdrawAsync(
+            Sample, "v7", Guid.Parse("5f0c2f6e-7f0b-4b0e-9c39-3d8f1b1f6d11"), Ct),
+        ["quote"] = async accounts =>
+        {
+            var quote = await new CommerceClient(accounts, Product).QuoteAsync(Sample, "v7", "example-user", Ct);
+            Assert.False(quote.Granted || quote.Own);
+            var offer = Assert.Single(quote.Offers);
+            Assert.Equal(("sale", "Tide model", 499, "model"), (offer.Kind, offer.Label, offer.Amount, offer.ArtifactType));
+        },
+        ["sales"] = async accounts =>
+        {
+            var sales = Assert.Single(await new CommerceClient(accounts, Product).ReadSalesAsync(Sample, "example-owner", "ws_lab", 30, Ct));
+            Assert.Equal((new CommerceTotal(1, 0, 499, 449), new CommerceTotal(3, 1, 1497, 898)), (sales.Period, sales.AllTime));
+        },
         ["states"] = async accounts =>
         {
             var states = await new WorkspaceClient(accounts, Product).ReadStatesAsync(["ws_lab", "ws_other"], Ct);

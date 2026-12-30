@@ -35,6 +35,75 @@
       {"resource":"studio","label":"Studio, each month","kind":"monthly","amount":300,"currency":"usd"}
     ]}
   },
+  "purchases": {
+    "request": "POST v1/commerce/purchases",
+    "body": {"product":"lab-east","accountSub":"example-user"},
+    "status": 200,
+    "answer": {"resources":["sample-6f650196fd384410bbde0a277a426dc6"]}
+  },
+  "listing": {
+    "request": "POST v1/commerce/listings/status",
+    "body": {
+      "product":"lab-east","resource":"sample-6f650196fd384410bbde0a277a426dc6","kind":"sale","accountSub":"example-owner",
+      "workspaceId":"ws_lab","version":"v7","revision":0
+    },
+    "status": 200,
+    "answer": {
+      "id":"","product":"lab-east","resource":"sample-6f650196fd384410bbde0a277a426dc6","kind":"sale","state":"new","label":"","amount":0,
+      "currency":"usd","revision":0,"version":"v7","reason":null,"fee":0,
+      "policy":{"basisPoints":1000,"minimumCents":99,"maximumCents":19999,"payoutCents":1000,"holdDays":21,"refundDays":14,"revision":1},
+      "seller":"ready","shared":false,"approved":null
+    }
+  },
+  "offer": {
+    "request": "POST v1/commerce/listings",
+    "body": {
+      "product":"lab-east","resource":"sample-6f650196fd384410bbde0a277a426dc6","kind":"sale","accountSub":"example-owner",
+      "workspaceId":"ws_lab","version":"v7","action":"offer","label":"Tide model","artifactType":"model","amount":499,"rating":"general",
+      "revision":0,"policyRevision":1
+    },
+    "status": 200,
+    "answer": {
+      "id":"listing-0d1c5a3a4d0b4c61a4cf3ad2b0e6b0a1","product":"lab-east","resource":"sample-6f650196fd384410bbde0a277a426dc6","kind":"sale",
+      "state":"pending","label":"Tide model","amount":499,"currency":"usd","revision":1,"version":"v7","reason":null,"fee":50,
+      "policy":{"basisPoints":1000,"minimumCents":99,"maximumCents":19999,"payoutCents":1000,"holdDays":21,"refundDays":14,"revision":1},
+      "seller":null,"shared":false,"approved":null
+    }
+  },
+  "withdraw": {
+    "request": "POST v1/commerce/listings/withdraw",
+    "body": {
+      "product":"lab-east","resource":"sample-6f650196fd384410bbde0a277a426dc6","version":"v7","receipt":"5f0c2f6e-7f0b-4b0e-9c39-3d8f1b1f6d11"
+    },
+    "status": 200,
+    "answer": {"withdrawn":true}
+  },
+  "quote": {
+    "request": "POST v1/commerce/quote",
+    "body": {"product":"lab-east","resource":"sample-6f650196fd384410bbde0a277a426dc6","version":"v7","accountSub":"example-user"},
+    "status": 200,
+    "answer": {
+      "granted":false,"own":false,
+      "offers":[{
+        "id":"listing-0d1c5a3a4d0b4c61a4cf3ad2b0e6b0a1","label":"Tide model","product":"lab-east",
+        "resource":"sample-6f650196fd384410bbde0a277a426dc6","kind":"sale","amount":499,"currency":"usd","revision":1,"fee":50,
+        "license":"A personal license.","termsVersion":"terms-1","artifactType":"model"
+      }]
+    }
+  },
+  "sales": {
+    "request": "POST v1/commerce/sales",
+    "body": {
+      "product":"lab-east","resource":"sample-6f650196fd384410bbde0a277a426dc6","accountSub":"example-owner","workspaceId":"ws_lab","days":30
+    },
+    "status": 200,
+    "answer": {
+      "sales":[{
+        "kind":"sale","currency":"usd","period":{"count":1,"returned":0,"net":499,"share":449},
+        "allTime":{"count":3,"returned":1,"net":1497,"share":898}
+      }]
+    }
+  },
   "states": {
     "request": "POST v1/workspaces/state",
     "body": {"product":"lab-east","workspaceIds":["ws_lab","ws_other"]},

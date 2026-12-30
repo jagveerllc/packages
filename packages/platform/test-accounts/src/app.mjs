@@ -2,6 +2,7 @@
 // @ts-check
 import { Accounts } from './accounts.mjs';
 import { Problem, readBody, Routes } from './http.mjs';
+import { Market } from './market.mjs';
 import { Profiles } from './profiles.mjs';
 import { Services } from './services.mjs';
 import { SignIn } from './sign-in.mjs';
@@ -21,8 +22,9 @@ export function createApp({
   const accounts = new Accounts({ app, features, limits });
   const signIn = new SignIn({ accounts, url, clientSecret });
   const profiles = new Profiles(accounts);
-  const services = new Services({ accounts, signIn, profiles, url });
-  const test = new TestApi({ accounts, signIn, services, profiles });
+  const market = new Market(accounts);
+  const services = new Services({ accounts, signIn, profiles, market, url });
+  const test = new TestApi({ accounts, signIn, services, profiles, market });
   const routes = new Routes().add(signIn.routes()).add(services.routes()).add(test.routes());
 
   /** @param {import('node:http').IncomingMessage} req @returns {Promise<import('./http.mjs').Reply>} */

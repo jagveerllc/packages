@@ -9,17 +9,19 @@ export class TestApi {
   /** @type {{ method: string, path: string, body: unknown }[]} */ requests = [];
 
   /** @param {{ accounts: import('./accounts.mjs').Accounts, signIn: import('./sign-in.mjs').SignIn,
-   *   services: import('./services.mjs').Services, profiles: import('./profiles.mjs').Profiles }} parts */
-  constructor({ accounts, signIn, services, profiles }) {
+   *   services: import('./services.mjs').Services, profiles: import('./profiles.mjs').Profiles,
+   *   market: import('./market.mjs').Market }} parts */
+  constructor({ accounts, signIn, services, profiles, market }) {
     this.accounts = accounts;
     this.signIn = signIn;
     this.services = services;
     this.profiles = profiles;
+    this.market = market;
   }
 
   /** @returns {Record<string, import('./http.mjs').Handler>} */
   routes() {
-    const { accounts, signIn, services, profiles } = this;
+    const { accounts, signIn, services, profiles, market } = this;
     const person = (/** @type {string} */ who) => {
       const found = accounts.person(who);
       return { ...found, workspaces: accounts.claim(found.sub) };
@@ -110,15 +112,21 @@ export class TestApi {
         services.connections = services.connections.filter((c) => c.id !== params.id);
         return { status: 204 };
       },
-      'POST /test/offers': ({ body }) => ({ status: 201, body: services.sell(body) }),
+      'POST /test/offers': ({ body }) => ({ status: 201, body: market.sell(body) }),
       'PUT /test/people/:who/purchases/:resource': ({ params }) => {
-        services.buy(params.who, params.resource, true);
+        market.buy(params.who, params.resource, true);
         return { status: 204 };
       },
       'DELETE /test/people/:who/purchases/:resource': ({ params }) => {
-        services.buy(params.who, params.resource, false);
+        market.buy(params.who, params.resource, false);
         return { status: 204 };
       },
+      'PUT /test/people/:who/seller': ({ params, body }) => {
+        market.step(params.who, body.step);
+        return { status: 204 };
+      },
+      'GET /test/listings': () => ({ body: [...market.listings.values()] }),
+      'PATCH /test/listings/:id': ({ params, body }) => ({ body: market.decide(params.id, body) }),
       'GET /test/reports': () => ({ body: services.reports }),
       'GET /test/bug-reports': () => ({ body: services.bugReports }),
       'POST /test/decisions': ({ body }) => ({ status: 201, body: services.decide(body) }),

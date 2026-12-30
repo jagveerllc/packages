@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { settingsPages } from '@jagveerllc/platform/settings';
 import {
   AppShell,
   ConnectPage,
@@ -67,7 +68,7 @@ async function open(
   url: string,
   options: {
     signedIn?: boolean;
-    settings?: boolean;
+    settings?: boolean | 'the whole app';
     account?: TestSettings['account'];
     customization?: TestSettings['customization'];
   } = {}
@@ -92,7 +93,14 @@ async function open(
             { path: 'w/:slug/new', component: Page },
             { path: 'w/:slug/files', component: Page, data: { layout: 'full' } },
             { path: 'connect', component: Connect },
-            ...(options.settings === false ? [] : [{ path: 'settings', component: Page }]),
+            ...(options.settings === false
+              ? []
+              : [
+                  settingsPages(
+                    [],
+                    options.settings === 'the whole app' ? { label: 'All pages' } : undefined
+                  ),
+                ]),
           ],
         },
       ]),
@@ -235,6 +243,17 @@ describe('AppShell', () => {
     );
     expect(ids).toEqual(['user-menu-profile', 'sign-out']);
     expect(app.root.querySelectorAll('[role="menu"] .menu-separator')).toHaveLength(2);
+  });
+});
+
+describe('UserMenu', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('has no link to the settings where they are the whole navigation', async () => {
+    const app = await open('/w/ada', { settings: 'the whole app' });
+    await app.click('[data-testid="user-menu"]');
+    expect(app.find('[data-testid="user-menu-profile"]')).not.toBeNull();
+    expect(app.find('[data-testid="user-menu-settings"]')).toBeNull();
   });
 });
 

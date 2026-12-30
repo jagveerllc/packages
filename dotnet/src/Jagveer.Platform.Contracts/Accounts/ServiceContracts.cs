@@ -3,29 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace Jagveer.Platform.Contracts.Accounts;
 
-/// <summary>In service payloads Product is the unique installation instance key.</summary>
-public sealed record CommerceAccessRequest(string Product, string Resource, string AccountSub);
-
-/// <summary>What a person can buy now to open a resource. Its price is before tax.</summary>
-/// <param name="Label">What the operator calls it, in up to 120 characters.</param>
-/// <param name="Kind"><c>sale</c> (paid once), <c>monthly</c> or <c>yearly</c>.</param>
-/// <param name="Amount">In Stripe's minor units: 1500 in <c>usd</c> is $15.00.</param>
-/// <param name="Currency">Three lowercase letters.</param>
-public sealed record CommerceOffer(string Resource, string Label, string Kind, long Amount, string Currency)
-{
-    // Presentment currencies, including the three-decimal ones. See https://docs.stripe.com/currencies.
-    private static readonly HashSet<string> Currencies = new((
-        "aed afn all amd ang aoa ars aud awg azn bam bbd bdt bhd bif bmd bnd bob brl bsd bwp byn bzd cad cdf " +
-        "chf clp cny cop crc cve czk djf dkk dop dzd egp etb eur fjd fkp gbp gel gip gmd gnf gtq gyd hkd hnl " +
-        "htg huf idr ils inr isk jmd jod jpy kes kgs khr kmf krw kwd kyd kzt lak lbp lkr lrd lsl mad mdl mga " +
-        "mkd mmk mnt mop mur mvr mwk mxn myr mzn nad ngn nio nok npr nzd omr pab pen pgk php pkr pln pyg qar " +
-        "ron rsd rub rwf sar sbd scr sek sgd shp sle sos srd std szl thb tjs tnd top try ttd twd tzs uah ugx " +
-        "usd uyu uzs vnd vuv wst xaf xcd xcg xof xpf yer zar zmw").Split(' '), StringComparer.Ordinal);
-
-    /// <summary>Whether Stripe accepts this lowercase currency code. The operator still needs a route for it.</summary>
-    public static bool SupportsCurrency(string? code) => code is { Length: 3 } && Currencies.Contains(code);
-}
-
 public sealed record WorkspaceStatesRequest(string? Product, IReadOnlyList<string>? WorkspaceIds);
 
 public sealed record WorkspaceState(string WorkspaceId, bool Deleted, long? V, DateTimeOffset? CheckedAt);

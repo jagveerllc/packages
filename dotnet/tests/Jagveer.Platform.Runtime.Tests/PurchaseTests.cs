@@ -160,6 +160,28 @@ public sealed class PurchaseTests
         Assert.DoesNotContain(app.Accounts.Requests, request => request.Line.Contains("commerce", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public async Task WhatWasBoughtOpensEachPartItIsThePriceOf()
+    {
+        await using var app = await TestApp.StartAsync(services => services.AddPurchases(new ConfigurationBuilder().AddInMemoryCollection([
+            new("Commerce:Resources:assistant", "studio"), new("Commerce:Resources:exports", "studio"), new("Commerce:Resources:fonts", "fonts")
+        ]).Build(), _ => true));
+        var purchases = app.Services.GetRequiredService<Purchases>();
+        Assert.Equal(["assistant", "exports"], purchases.PartsOf("studio").Order());
+        Assert.Empty(purchases.PartsOf("Studio"));
+    }
+
+    [Fact]
+    public async Task WhatPeopleSellHasItsOwnLinks()
+    {
+        await using var app = await TestApp.StartAsync(_ => { });
+        var links = app.Services.GetRequiredService<AccountLinks>();
+        var offer = new CommerceQuotedOffer("listing-1", "Tide", "stories", "story-1", "sale", 499, "usd", 1, 50);
+        Assert.Equal("https://account.example.org/marketplace?product=stories&resource=story-1&offer=listing-1", links.Buy(offer));
+        Assert.Equal(links.Buy(offer) + "&artifact=short%20story", links.Buy(offer with { ArtifactType = "short story" }));
+        Assert.Equal("https://account.example.org/marketplace?product=stories&resource=story-1&view=sell", links.Selling("story-1"));
+    }
+
     [Theory]
     [InlineData("asistant", "studio")]
     [InlineData("assistant", "Studio")]

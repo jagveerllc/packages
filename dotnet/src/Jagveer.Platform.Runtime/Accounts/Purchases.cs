@@ -36,6 +36,9 @@ public sealed partial class Purchases(
     /// <summary>Whether this part is for sale, whoever asks.</summary>
     public bool Sells(string part) => resources.ContainsKey(part);
 
+    /// <summary>The parts that somebody has who bought this resource. It can be more than one, such as with a pass.</summary>
+    public IEnumerable<string> PartsOf(string resource) => resources.Where(part => part.Value == resource).Select(part => part.Key);
+
     /// <summary>
     /// What to show someone who hasn't bought this part. Null when it isn't for sale. Prices refresh each minute.
     /// While Accounts is down, they can be five minutes old. Accounts refuses an order for a price that changed.

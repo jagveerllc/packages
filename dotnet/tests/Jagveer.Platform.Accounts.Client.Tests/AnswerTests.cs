@@ -129,6 +129,86 @@ public sealed class AnswerTests
     public async Task AnUnreadableDecisionNeverUnlocks(string json) =>
         await Assert.ThrowsAsync<AccountsUnavailableException>(() => new CommerceClient(Ok(json).Transport(), Product).HasAccessAsync("studio", "someone", Ct));
 
+    private const string Sold = "sample-6f650196fd384410bbde0a277a426dc6";
+
+    private static string Listing(string state = "pending", int revision = 1) => $$"""
+        {"id":"{{(state == "new" ? "" : "listing-0d1c5a3a4d0b4c61a4cf3ad2b0e6b0a1")}}","product":"lab-east","resource":"{{Sold}}","kind":"sale","state":"{{state}}",
+        "label":"Tide model","amount":499,"currency":"usd","revision":{{revision}},"version":"v7","fee":50,
+        "policy":{"basisPoints":1000,"minimumCents":99,"maximumCents":19999,"payoutCents":1000,"holdDays":21,"refundDays":14,"revision":1}
+        }
+        """;
+
+    [Fact]
+    public async Task AnUnreadableListingIsNoAnswer()
+    {
+        Task<CommerceListing> Read(string json) =>
+            new CommerceClient(Ok(json).Transport(), Product).ReadListingAsync(new(Sold, "sale", "owner", "ws", "v7"), Ct);
+
+        Assert.Equal("pending", (await Read(Listing())).State);
+        Assert.Equal("new", (await Read(Listing("new", 0))).State);
+        foreach (var json in new[]
+        {
+            "{}", Listing("new", 1), Listing("pending", 0), Listing(""), Listing().Replace("lab-east", "lab-west", StringComparison.Ordinal),
+            Listing().Replace("\"sale\"", "\"tip\"", StringComparison.Ordinal), Listing().Replace("listing-0", "listing-", StringComparison.Ordinal),
+            Listing().Replace("\"policy\":{", "\"other\":{", StringComparison.Ordinal)
+        })
+            await Assert.ThrowsAsync<AccountsUnavailableException>(() => Read(json));
+    }
+
+    [Fact]
+    public async Task AQuestionAboutAListingChangesNothing()
+    {
+        var http = Ok(Listing());
+        await new CommerceClient(http.Transport(), Product).ReadListingAsync(new(Sold, "sale", "owner", "ws", "v7") { Product = "other", Action = "offer" }, Ct);
+        var asked = Assert.Single(http.Requests);
+        Assert.Equal("POST v1/commerce/listings/status", asked.Line);
+        Assert.Equal($$"""{"resource":"{{Sold}}","kind":"sale","accountSub":"owner","workspaceId":"ws","version":"v7","product":"lab-east","revision":0}""", asked.Body);
+    }
+
+    private static string Offer(string kind = "sale", string change = "\0", string value = "") => $$"""
+        {"id":"listing-0d1c5a3a4d0b4c61a4cf3ad2b0e6b0a1","label":"Tide model","product":"lab-east","resource":"{{Sold}}","kind":"{{kind}}",
+        "amount":499,"currency":"usd","revision":1,"fee":50}
+        """.Replace(change, value, StringComparison.Ordinal);
+
+    [Fact]
+    public async Task AnUnreadablePriceIsNoAnswer()
+    {
+        Task<CommerceQuote> Ask(string json) => new CommerceClient(Ok(json).Transport(), Product).QuoteAsync(Sold, "v7", null, Ct);
+        static string Quote(params string[] offers) => $$"""{"granted":false,"own":false,"offers":[{{string.Join(',', offers)}}]}""";
+
+        Assert.Equal(["sale", "tip"], (await Ask(Quote(Offer(), Offer("tip")))).Offers.Select(offer => offer.Kind));
+        Assert.Empty((await Ask(Quote())).Offers);
+        foreach (var json in new[]
+        {
+            "{}", """{"offers":[]}""", """{"granted":true}""", Quote("null"), Quote(Offer(), Offer()), Quote(Offer("monthly")),
+            Quote(Offer(change: "lab-east", value: "lab-west")), Quote(Offer(change: Sold, value: "other")), Quote(Offer(change: "499", value: "0")),
+            Quote(Offer(change: "usd", value: "zzz")), Quote(Offer(change: "listing-", value: ""))
+        })
+            await Assert.ThrowsAsync<AccountsUnavailableException>(() => Ask(json));
+    }
+
+    [Fact]
+    public async Task UnreadableSalesAreNoAnswer()
+    {
+        foreach (var json in new[] { "{}", """{"sales":[null]}""", """{"sales":[{"kind":"sale","currency":"usd","period":{"count":1}}]}""" })
+            await Assert.ThrowsAsync<AccountsUnavailableException>(() =>
+                new CommerceClient(Ok(json).Transport(), Product).ReadSalesAsync(Sold, "owner", "ws", 30, Ct));
+        foreach (var json in new[] { "{}", """{"withdrawn":false}""" })
+            await Assert.ThrowsAsync<AccountsUnavailableException>(() =>
+                new CommerceClient(Ok(json).Transport(), Product).WithdrawAsync(Sold, "v7", Guid.NewGuid(), Ct));
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"resources":[""]}""")]
+    [InlineData("""{"resources":[null]}""")]
+    public async Task UnreadablePurchasesAreNoAnswer(string json) =>
+        await Assert.ThrowsAsync<AccountsUnavailableException>(() => new CommerceClient(Ok(json).Transport(), Product).ReadPurchasesAsync("someone", Ct));
+
+    [Fact]
+    public async Task NobodyBoughtAnythingWhereNothingIsSold() =>
+        Assert.Empty(await new CommerceClient(new FakeHttp(HttpStatusCode.NotFound).Transport(), Product).ReadPurchasesAsync("someone", Ct));
+
     [Fact]
     public async Task EveryPageOfRecipientsIsRead()
     {

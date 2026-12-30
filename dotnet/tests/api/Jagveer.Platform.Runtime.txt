@@ -1,7 +1,9 @@
 sealed class Jagveer.Platform.Runtime.Accounts.AccountLinks
   System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> All { get; }
+  System.String Buy(Jagveer.Platform.Contracts.Accounts.CommerceQuotedOffer offer)
   System.String Marketplace(System.String resource)
   System.String Profile(System.String id)
+  System.String Selling(System.String resource)
   System.String? Find(System.String page)
   new(Microsoft.Extensions.Options.IOptions<Jagveer.Platform.Runtime.Accounts.AccountsOptions> accounts, Jagveer.Platform.Runtime.Accounts.AppInstance app)
 static class Jagveer.Platform.Runtime.Accounts.AccountTables
@@ -25,6 +27,14 @@ sealed class Jagveer.Platform.Runtime.Accounts.AppInstance : System.IEquatable<J
   System.String PublicUrl { get; init; }
   System.String ServiceClient { get; }
   new(System.String Id, System.String PublicUrl)
+sealed class Jagveer.Platform.Runtime.Accounts.CreatorSalesOptions
+  System.Boolean CreatorSales { get; set; }
+  System.String DeliveryCheckKey { get; set; }
+  const System.String SectionName = "Commerce"
+  new()
+static class Jagveer.Platform.Runtime.Accounts.CreatorSalesSetup
+  static Microsoft.Extensions.DependencyInjection.IServiceCollection AddCreatorSales<TDelivery>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration) where TDelivery : class, Jagveer.Platform.Runtime.Accounts.IDelivery
+  static System.Void MapCreatorSales(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder app)
 sealed class Jagveer.Platform.Runtime.Accounts.DeletedAccount
   System.DateTimeOffset DeletedAt { get; init; }
   System.DateTimeOffset RecordedAt { get; init; }
@@ -40,6 +50,8 @@ interface Jagveer.Platform.Runtime.Accounts.IAccountEraser
   abstract System.Threading.Tasks.Task EraseAsync(System.String sub, System.Threading.CancellationToken ct)
 interface Jagveer.Platform.Runtime.Accounts.IDeletedAccounts
   abstract System.Threading.Tasks.Task<System.Boolean> ContainsAsync(System.String sub, System.Threading.CancellationToken ct)
+interface Jagveer.Platform.Runtime.Accounts.IDelivery
+  abstract System.Threading.Tasks.Task<System.Boolean> IsReadyAsync(Jagveer.Platform.Contracts.Accounts.DeliveryCheckRequest request, System.Threading.CancellationToken ct)
 interface Jagveer.Platform.Runtime.Accounts.IReportableContent
   abstract System.Threading.Tasks.Task SetHiddenAsync(Jagveer.Platform.Contracts.Accounts.ReportDecision decision, System.Threading.CancellationToken ct)
   abstract System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.ReportedItem?> CopyAsync(System.String kind, System.String id, System.String reporterSub, System.Threading.CancellationToken ct)
@@ -61,6 +73,7 @@ static class Jagveer.Platform.Runtime.Accounts.PurchaseSetup
 sealed class Jagveer.Platform.Runtime.Accounts.Purchases
   System.Boolean Any { get; }
   System.Boolean Sells(System.String part)
+  System.Collections.Generic.IEnumerable<System.String> PartsOf(System.String resource)
   System.Threading.Tasks.Task RequireAsync(System.String part, System.String? accountSub, System.Threading.CancellationToken ct)
   System.Threading.Tasks.Task<Jagveer.Platform.Runtime.Accounts.PartForSale?> FindAsync(System.String part, System.Threading.CancellationToken ct)
   System.Threading.Tasks.Task<System.Boolean> HasAsync(System.String part, System.String? accountSub, System.Threading.CancellationToken ct)

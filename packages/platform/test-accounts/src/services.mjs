@@ -23,7 +23,6 @@ const MAX_LIFETIME = 2 * 60 * 60_000;
  *   state: 'active' | 'committed' | 'released', used: number | null, createdAt: number, expiresAt: number }} Usage
  * @typedef {{ id: string, token: string, sub: string, workspaceId: string, scope: string, resource: string, clientName: string,
  *   until: number }} Connection
- * @typedef {{ resource: string, label: string, kind: string, amount: number, currency: string }} Offer
  * @typedef {{ kind: string, itemId: string, version: string, hidden: boolean, decided: string | null, reporters: Set<string>,
  * }} Case
  */
@@ -33,8 +32,6 @@ export class Services {
   /** @type {{ product: string, accountSub?: string, kind: string, subject: string, to: string, idempotencyKey: string }[]} */ emails =
     [];
   /** @type {Connection[]} */ connections = [];
-  /** What people can buy. @type {Offer[]} */ offers = [];
-  /** Who bought what, as `sub resource`. @type {Set<string>} */ purchases = new Set();
   /** @type {any[]} */ reports = [];
   /** @type {any[]} */ bugReports = [];
   /** @type {{ id: number, kind: string, itemId: string, sub?: string, hidden: boolean, decidedAt: string }[]} */ decisions =
@@ -44,17 +41,18 @@ export class Services {
   #event = Date.now();
 
   /** @param {{ accounts: Accounts, signIn: import('./sign-in.mjs').SignIn, profiles: import('./profiles.mjs').Profiles,
-   *   url: string }} parts */
-  constructor({ accounts, signIn, profiles, url }) {
+   *   market: import('./market.mjs').Market, url: string }} parts */
+  constructor({ accounts, signIn, profiles, market, url }) {
     this.accounts = accounts;
     this.signIn = signIn;
     this.profiles = profiles;
+    this.market = market;
     this.url = url;
   }
 
   /** @returns {Record<string, import('./http.mjs').Handler>} */
   routes() {
-    const { accounts, profiles } = this;
+    const { accounts, profiles, market } = this;
     return {
       // Usage
       'POST /v1/usage/reservations': this.#service(({ body }) => {
@@ -336,14 +334,24 @@ export class Services {
           },
         };
       }),
-      'POST /v1/commerce/access': this.#service(({ body }) => {
-        this.#product(body.product, true);
-        valid(body.accountSub && body.resource, 'accountSub and resource are required');
-        return { body: { granted: this.purchases.has(`${body.accountSub} ${body.resource}`) } };
+
+      // The marketplace
+      'POST /v1/commerce/access': this.#sold(({ accountSub, resource }) => {
+        valid(accountSub && resource, 'accountSub and resource are required');
+        return { granted: market.bought(accountSub, resource) };
       }),
+      'POST /v1/commerce/purchases': this.#sold(({ accountSub }) => {
+        valid(accountSub, 'accountSub is required');
+        return { resources: market.purchasesOf(accountSub) };
+      }),
+      'POST /v1/commerce/listings/status': this.#sold((body) => market.list(body, false)),
+      'POST /v1/commerce/listings': this.#sold((body) => market.list(body, true)),
+      'POST /v1/commerce/listings/withdraw': this.#sold((body) => market.withdraw(body)),
+      'POST /v1/commerce/quote': this.#sold((body) => market.quote(body)),
+      'POST /v1/commerce/sales': this.#sold((body) => market.sales(body)),
       'GET /v1/commerce/offers': this.#service(({ query }) => {
         this.#product(query['product'], true);
-        return { body: { offers: this.offers } };
+        return { body: { offers: market.offers } };
       }),
     };
   }
@@ -369,22 +377,6 @@ export class Services {
     };
     this.connections.push(connection);
     return connection;
-  }
-
-  /** Puts something up for sale. @param {Partial<Offer>} offer */
-  sell({ resource, label, kind = 'sale', amount, currency = 'usd' }) {
-    valid(resource && label && amount, 'resource, label and amount are required');
-    valid(['sale', 'monthly', 'yearly'].includes(kind), 'kind: sale, monthly or yearly');
-    const offer = { resource, label, kind, amount, currency };
-    this.offers.push(offer);
-    return offer;
-  }
-
-  /** A person paid, or was refunded. @param {string} who @param {string} resource @param {boolean} on */
-  buy(who, resource, on) {
-    const bought = `${this.accounts.person(who).sub} ${resource}`;
-    if (on) this.purchases.add(bought);
-    else this.purchases.delete(bought);
   }
 
   /** A moderator's decision, or the one three reports make. @param {{ kind?: string, itemId?: string, hidden?: boolean }} decision
@@ -549,6 +541,14 @@ export class Services {
       this.signIn.requireService(request.headers.authorization);
       return handler(request);
     };
+  }
+
+  /** A call about what is sold in the app. @param {(body: any) => object} answer @returns {import('./http.mjs').Handler} */
+  #sold(answer) {
+    return this.#service(({ body }) => {
+      this.#product(body.product, true);
+      return { body: answer(body) };
+    });
   }
 
   /** @param {string | undefined} product @param {boolean} required */

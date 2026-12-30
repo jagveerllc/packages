@@ -12,7 +12,7 @@ import { AuthService } from '@jagveerllc/platform/auth';
 import { BugReports, bugReportLabel } from '@jagveerllc/platform/bug-reports';
 import { MenuKeysDirective, initial } from '@jagveerllc/platform/ui';
 import { HomeScreen, homeScreenLabel } from './home-screen';
-import { reaches } from './routes';
+import { reaches, settingsFrame } from './routes';
 import { SETTINGS_PATH } from './settings-links';
 import { Workspaces } from './workspaces';
 
@@ -251,7 +251,7 @@ export class UserMenu {
         ]
       : []),
     ...this.items(),
-    ...(reaches(this.router.config, SETTINGS_PATH)
+    ...(this.leadsToSettings()
       ? [
           {
             label: $localize`Settings`,
@@ -262,6 +262,12 @@ export class UserMenu {
         ]
       : []),
   ]);
+
+  /** Not where they are the app's whole navigation (`SettingsMenu`): every page shows them already. */
+  private leadsToSettings(): boolean {
+    const routes = this.router.config;
+    return reaches(routes, SETTINGS_PATH) && !settingsFrame(routes, 'person')?.data?.['menu'];
+  }
 
   protected signOut(): void {
     this.open.set(false);

@@ -899,6 +899,63 @@ test('something for sale has a price, and opens for who bought it', async (t) =>
   assert.equal(await ask(), false);
 });
 
+test('people sell what they made, after a review', async (t) => {
+  const it = await start(t);
+  for (const who of ['ada', 'bob']) await it.made('/people', { username: who, sub: `${who}-sub` });
+  const { id: workspaceId } = await it.made('/teams', { name: 'Lab', owner: 'ada' });
+  const about = { product: 'caxadia', resource: 'title-1' };
+  const listing = { ...about, kind: 'sale', accountSub: 'ada-sub', workspaceId, version: 'v1' };
+  const ask = async (path, body) => (await it.v1('POST', `/commerce/${path}`, body)).body;
+  const change = (body) =>
+    it.v1('POST', '/commerce/listings', {
+      ...listing,
+      artifactType: 'poem',
+      amount: 499,
+      policyRevision: 1,
+      ...body,
+    });
+  const quote = (accountSub, version = 'v1') => ask('quote', { ...about, version, accountSub });
+  const offer = { action: 'offer', label: 'Tide' };
+
+  await it.send('PUT', '/test/people/ada/seller', { step: 'apply' });
+  const first = await ask('listings/status', listing);
+  assert.deepEqual([first.state, first.seller, first.revision], ['new', 'apply', 0]);
+  assert.equal((await change(offer)).body.code, 'creator-approval-required');
+  await it.send('PUT', '/test/people/ada/seller', { step: 'ready' });
+  assert.equal((await change({ ...offer, accountSub: 'bob-sub' })).body.code, 'creator-required');
+  assert.equal((await change({ ...offer, amount: 1 })).status, 400);
+
+  const asked = (await change(offer)).body;
+  assert.deepEqual([asked.state, asked.revision, asked.fee], ['pending', 1, 50]);
+  assert.equal((await change(offer)).body.code, 'offer-changed');
+  assert.deepEqual((await quote('bob-sub')).offers, []);
+  await it.send('PATCH', `/test/listings/${asked.id}`, { state: 'active' });
+  const { offers } = await quote('bob-sub');
+  assert.deepEqual([offers.length, offers[0].id, offers[0].amount], [1, asked.id, 499]);
+  assert.deepEqual((await quote('bob-sub', 'v2')).offers, []);
+  assert.equal((await quote('ada-sub')).own, true);
+
+  await it.send('PUT', '/test/people/bob/purchases/title-1');
+  const bought = await quote('bob-sub');
+  assert.deepEqual([bought.granted, bought.offers], [true, []]);
+  const owned = await ask('purchases', { product: 'caxadia', accountSub: 'bob-sub' });
+  assert.deepEqual(owned.resources, ['title-1']);
+  const { sales } = await ask('sales', { ...about, accountSub: 'ada-sub', workspaceId });
+  assert.deepEqual(sales[0].allTime, { count: 1, returned: 0, net: 499, share: 449 });
+
+  const cheaper = (await change({ action: 'price', amount: 299, revision: 1 })).body;
+  assert.deepEqual([cheaper.state, cheaper.amount, cheaper.revision], ['active', 299, 2]);
+  await ask('listings/withdraw', { ...about, version: 'v1', receipt: 'one' });
+  const stopped = await ask('listings/status', listing);
+  assert.deepEqual([stopped.state, stopped.approved], ['paused', 'v1']);
+  assert.equal((await change({ ...offer, revision: stopped.revision })).body.state, 'active');
+  const listed = (await it.send('GET', '/test/listings')).body;
+  assert.deepEqual(
+    listed.map((l) => l.resource),
+    ['title-1']
+  );
+});
+
 test('an outage answers for the service, not for sign-in or the test API', async (t) => {
   const it = await start(t);
   await it.send('PUT', '/test/outage', { times: 1, retryAfter: 1 });

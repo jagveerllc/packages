@@ -12,8 +12,14 @@ enum Jagveer.Platform.Accounts.Client.ChargeOutcome : System.Int32
   const Jagveer.Platform.Accounts.Client.ChargeOutcome Charged = 0
   const Jagveer.Platform.Accounts.Client.ChargeOutcome Refused = 1
 sealed class Jagveer.Platform.Accounts.Client.CommerceClient
+  System.Threading.Tasks.Task WithdrawAsync(System.String resource, System.String version, System.Guid receipt, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.CommerceListing> ChangeListingAsync(Jagveer.Platform.Contracts.Accounts.CommerceListingRequest listing, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.CommerceListing> ReadListingAsync(Jagveer.Platform.Contracts.Accounts.CommerceListingRequest listing, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.CommerceQuote> QuoteAsync(System.String resource, System.String version, System.String? accountSub, System.Threading.CancellationToken ct)
   System.Threading.Tasks.Task<System.Boolean> HasAccessAsync(System.String resource, System.String accountSub, System.Threading.CancellationToken ct)
   System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.CommerceOffer>> ReadOffersAsync(System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.CommerceSales>> ReadSalesAsync(System.String resource, System.String accountSub, System.String workspaceId, System.Int32 days, System.Threading.CancellationToken ct)
+  System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.String>> ReadPurchasesAsync(System.String accountSub, System.Threading.CancellationToken ct)
   new(Jagveer.Platform.Accounts.Client.AccountsTransport accounts, System.String product)
 sealed class Jagveer.Platform.Accounts.Client.ConnectionClient
   System.Threading.Tasks.Task<Jagveer.Platform.Contracts.Accounts.Connection?> FindAsync(System.String connectionId, System.String accountSub, System.String resource, System.Threading.CancellationToken ct)

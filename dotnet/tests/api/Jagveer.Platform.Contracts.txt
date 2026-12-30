@@ -43,6 +43,39 @@ sealed class Jagveer.Platform.Contracts.Accounts.CommerceAccessRequest : System.
   System.String Product { get; init; }
   System.String Resource { get; init; }
   new(System.String Product, System.String Resource, System.String AccountSub)
+class Jagveer.Platform.Contracts.Accounts.CommerceListing : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceListing>
+  Jagveer.Platform.Contracts.Accounts.CreatorPolicy Policy { get; init; }
+  System.Boolean Shared { get; init; }
+  System.Int32 Revision { get; init; }
+  System.Int64 Amount { get; init; }
+  System.Int64 Fee { get; init; }
+  System.String Currency { get; init; }
+  System.String Id { get; init; }
+  System.String Kind { get; init; }
+  System.String Label { get; init; }
+  System.String Product { get; init; }
+  System.String Resource { get; init; }
+  System.String State { get; init; }
+  System.String Version { get; init; }
+  System.String? Approved { get; init; }
+  System.String? Reason { get; init; }
+  System.String? Seller { get; init; }
+  new(System.String Id, System.String Product, System.String Resource, System.String Kind, System.String State, System.String Label, System.Int64 Amount, System.String Currency, System.Int32 Revision, System.String Version, System.String? Reason, System.Int64 Fee, Jagveer.Platform.Contracts.Accounts.CreatorPolicy Policy, System.String? Seller = null, System.Boolean Shared = false, System.String? Approved = null)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceListingRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceListingRequest>
+  System.Int32 Revision { get; init; }
+  System.Int32? PolicyRevision { get; init; }
+  System.Int64? Amount { get; init; }
+  System.String AccountSub { get; init; }
+  System.String Kind { get; init; }
+  System.String Product { get; init; }
+  System.String Resource { get; init; }
+  System.String Version { get; init; }
+  System.String WorkspaceId { get; init; }
+  System.String? Action { get; init; }
+  System.String? ArtifactType { get; init; }
+  System.String? Label { get; init; }
+  System.String? Rating { get; init; }
+  new(System.String Resource, System.String Kind, System.String AccountSub, System.String WorkspaceId, System.String Version)
 sealed class Jagveer.Platform.Contracts.Accounts.CommerceOffer : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceOffer>
   System.Int64 Amount { get; init; }
   System.String Currency { get; init; }
@@ -51,6 +84,60 @@ sealed class Jagveer.Platform.Contracts.Accounts.CommerceOffer : System.IEquatab
   System.String Resource { get; init; }
   new(System.String Resource, System.String Label, System.String Kind, System.Int64 Amount, System.String Currency)
   static System.Boolean SupportsCurrency(System.String? code)
+sealed class Jagveer.Platform.Contracts.Accounts.CommercePurchasesRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommercePurchasesRequest>
+  System.String AccountSub { get; init; }
+  System.String Product { get; init; }
+  new(System.String Product, System.String AccountSub)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceQuote : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceQuote>
+  System.Boolean Granted { get; init; }
+  System.Boolean Own { get; init; }
+  System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.CommerceQuotedOffer> Offers { get; init; }
+  new(System.Boolean Granted, System.Collections.Generic.IReadOnlyList<Jagveer.Platform.Contracts.Accounts.CommerceQuotedOffer> Offers, System.Boolean Own = false)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceQuoteRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceQuoteRequest>
+  System.String Product { get; init; }
+  System.String Resource { get; init; }
+  System.String Version { get; init; }
+  System.String? AccountSub { get; init; }
+  new(System.String Product, System.String Resource, System.String Version, System.String? AccountSub = null)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceQuotedOffer : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceQuotedOffer>
+  System.Int32 Revision { get; init; }
+  System.Int64 Amount { get; init; }
+  System.Int64 Fee { get; init; }
+  System.String Currency { get; init; }
+  System.String Id { get; init; }
+  System.String Kind { get; init; }
+  System.String Label { get; init; }
+  System.String Product { get; init; }
+  System.String Resource { get; init; }
+  System.String? ArtifactType { get; init; }
+  System.String? License { get; init; }
+  System.String? TermsVersion { get; init; }
+  new(System.String Id, System.String Label, System.String Product, System.String Resource, System.String Kind, System.Int64 Amount, System.String Currency, System.Int32 Revision, System.Int64 Fee, System.String? License = null, System.String? TermsVersion = null, System.String? ArtifactType = null)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceSales : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceSales>
+  Jagveer.Platform.Contracts.Accounts.CommerceTotal AllTime { get; init; }
+  Jagveer.Platform.Contracts.Accounts.CommerceTotal Period { get; init; }
+  System.String Currency { get; init; }
+  System.String Kind { get; init; }
+  new(System.String Kind, System.String Currency, Jagveer.Platform.Contracts.Accounts.CommerceTotal Period, Jagveer.Platform.Contracts.Accounts.CommerceTotal AllTime)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceSalesRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceSalesRequest>
+  System.Int32 Days { get; init; }
+  System.String AccountSub { get; init; }
+  System.String Product { get; init; }
+  System.String Resource { get; init; }
+  System.String WorkspaceId { get; init; }
+  new(System.String Product, System.String Resource, System.String AccountSub, System.String WorkspaceId, System.Int32 Days = 30)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceTotal : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceTotal>
+  System.Int32 Count { get; init; }
+  System.Int32 Returned { get; init; }
+  System.Int64 Net { get; init; }
+  System.Int64 Share { get; init; }
+  new(System.Int32 Count, System.Int32 Returned, System.Int64 Net, System.Int64 Share)
+sealed class Jagveer.Platform.Contracts.Accounts.CommerceWithdrawal : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CommerceWithdrawal>
+  System.Guid Receipt { get; init; }
+  System.String Product { get; init; }
+  System.String Resource { get; init; }
+  System.String Version { get; init; }
+  new(System.String Product, System.String Resource, System.String Version, System.Guid Receipt)
 sealed class Jagveer.Platform.Contracts.Accounts.Connection : System.IEquatable<Jagveer.Platform.Contracts.Accounts.Connection>
   System.Collections.Generic.IReadOnlySet<System.String> Permissions { get; init; }
   System.String AccountSub { get; init; }
@@ -59,6 +146,26 @@ sealed class Jagveer.Platform.Contracts.Accounts.Connection : System.IEquatable<
   System.String Id { get; init; }
   System.Text.Json.JsonElement Workspace { get; init; }
   new(System.String Id, System.String AccountSub, System.String ClientId, System.String ClientName, System.Collections.Generic.IReadOnlySet<System.String> Permissions, System.Text.Json.JsonElement Workspace)
+sealed class Jagveer.Platform.Contracts.Accounts.CreatorPolicy : System.IEquatable<Jagveer.Platform.Contracts.Accounts.CreatorPolicy>
+  System.Int32 BasisPoints { get; init; }
+  System.Int32 HoldDays { get; init; }
+  System.Int32 RefundDays { get; init; }
+  System.Int32 Revision { get; init; }
+  System.Int64 MaximumCents { get; init; }
+  System.Int64 MinimumCents { get; init; }
+  System.Int64 PayoutCents { get; init; }
+  new(System.Int32 BasisPoints, System.Int64 MinimumCents, System.Int64 MaximumCents, System.Int64 PayoutCents, System.Int32 HoldDays, System.Int32 RefundDays, System.Int32 Revision)
+sealed class Jagveer.Platform.Contracts.Accounts.DeliveryCheckRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.DeliveryCheckRequest>
+  System.String Id { get; init; }
+  System.String Kind { get; init; }
+  System.String Product { get; init; }
+  System.String Resource { get; init; }
+  System.String Subject { get; init; }
+  System.String Version { get; init; }
+  const System.String KeyHeader = "X-Delivery-Key"
+  const System.String Path = "/api/commerce/delivery-check"
+  const System.String ReceiptHeader = "X-Delivery-Check"
+  new(System.String Id, System.String Product, System.String Resource, System.String Kind, System.String Version, System.String Subject)
 enum Jagveer.Platform.Contracts.Accounts.DigestPeriod : System.Int32
   const Jagveer.Platform.Contracts.Accounts.DigestPeriod Daily = 0
   const Jagveer.Platform.Contracts.Accounts.DigestPeriod Weekly = 1
@@ -171,6 +278,12 @@ sealed class Jagveer.Platform.Contracts.Accounts.ResolveEntitlementRequest : Sys
   System.String? Product { get; init; }
   System.String? WorkspaceId { get; init; }
   new(System.String? Product, System.String? WorkspaceId, System.String? AccountSub, System.String? Capability)
+static class Jagveer.Platform.Contracts.Accounts.SellerStep
+  const System.String Apply = "apply"
+  const System.String Attention = "attention"
+  const System.String Payouts = "payouts"
+  const System.String Ready = "ready"
+  const System.String Review = "review"
 sealed class Jagveer.Platform.Contracts.Accounts.UsageRequest : System.IEquatable<Jagveer.Platform.Contracts.Accounts.UsageRequest>
   System.Decimal Quantity { get; init; }
   System.String? AccountSub { get; init; }

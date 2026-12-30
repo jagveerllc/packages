@@ -8,6 +8,7 @@ import {
 import { type Route, Router, type Routes } from '@angular/router';
 import { AuthService, authGuard } from '@jagveerllc/platform/auth';
 import { FeatureUnavailable } from './instance-routes';
+import { settingsFrame } from './routes';
 import { Workspaces } from './workspaces';
 
 export const SETTINGS_PATH = 'settings';
@@ -65,7 +66,9 @@ export class SettingsLinks {
   });
 
   private links(part: SettingsPart, below: readonly string[]): readonly SettingsLink[] {
-    const pages = pagesOf(this.routes, part).filter((page) => this.opens(page));
+    const pages = (settingsFrame(this.routes, part)?.children ?? []).filter((page) =>
+      this.opens(page)
+    );
     return pages
       .sort((a, b) => place(a) - place(b))
       .map(({ path, title, data }) => ({
@@ -86,13 +89,4 @@ export class SettingsLinks {
     if (data?.['shown'] && !runInInjectionContext(this.injector, data['shown'])) return false;
     return !data?.['needs'] || this.workspaces.hasRole(data['needs']);
   }
-}
-
-function pagesOf(routes: Routes, part: SettingsPart): Routes {
-  for (const { data, children = [] } of routes) {
-    if (data?.['settings'] === part) return children;
-    const found = pagesOf(children, part);
-    if (found.length) return found;
-  }
-  return [];
 }

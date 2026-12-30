@@ -2,6 +2,24 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## 0.1.10 (2026-12-30)
+
+**Added**
+
+- What an app needs so that people can sell what they make in it ([guide](docs/server.md#what-people-make)): the calls of Accounts' creator
+  marketplace in `CommerceClient` (listings, prices, sales, purchases), their contracts, `AddCreatorSales` and `MapCreatorSales` for the
+  question whether the app can deliver, `AccountLinks.Buy` and `Selling`, and `Purchases.PartsOf`. Until now Ayrport had all of it for itself.
+- `test-accounts` has the creator marketplace: listings, their review, prices, sales and purchases.
+
+**Changed**
+
+- The person's menu has no link to the settings in an app whose pages are all in the settings frame (the second argument of
+  `settingsPages()`), because every page shows them already.
+
+**To do**
+
+- Nothing, unless the app has calls of its own to `/v1/commerce`: use `CommerceClient`. The creator marketplace needs Accounts 0.42.0 or later.
+
 ## 0.1.9 (2026-12-30)
 
 **Added**

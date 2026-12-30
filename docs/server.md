@@ -401,13 +401,42 @@ handle finds the new page. `@jagveerllc/platform/profiles` has the name, the hea
 
 ## Something sold on its own
 
-An app keeps its side of Accounts' marketplace, which is switched off until a deployment names something for sale:
+Accounts sells, takes the payment and knows who bought what. An app says what is for sale and opens it. It has no payment code, no
+Stripe and no copy of who paid. Two things can be sold: a part of the app, by the operator, and what people make in it, by them.
+
+### A part of the app
+
 `services.AddPurchases(configuration, part => part == "assistant")`, then `await purchases.RequireAsync("assistant", sub, ct)`
 after the role, the workspace and the plan. Nothing in `Commerce:Resources` means everything is free.
 
 Show people what they would buy: `purchases.Sells(part)` says that it is for sale, and `FindAsync(part, ct)` has its offers in
 Accounts and the page to buy it. The browser writes a price with `formatMoney`. Offers refresh every minute. When Accounts
 is unreachable they stay visible for at most five minutes since its last answer. Closing sales clears them at the next refresh.
+
+### What people make
+
+Accounts' creator marketplace has everything that isn't the app's own: the seller's application and review, prices, checkout, tax,
+receipts, refunds, payouts, the seller's page and the buyer's. An app that wants one:
+
+1. says in `deploy/product.json` what can be sold (`marketplace.items`: the type, its name, its page and its tax code). Accounts'
+   guide [Creator listings](https://github.com/jagveerllc/accounts/blob/main/docs/creator-listings.md) describes it. Nothing in Accounts' code is
+   changed for an app;
+2. calls `services.AddCreatorSales<Delivery>(configuration)` and `app.MapCreatorSales()`. `Delivery` is the app's `IDelivery`: whether it
+   would open this version for this buyer now. Accounts asks before it takes a payment;
+3. uses `CommerceClient` for the rest.
+
+| Where | Call |
+| --- | --- |
+| The page where someone publishes their work | `ReadListingAsync`, then `ChangeListingAsync` with the action `offer`, `price` or `pause`. `Seller` says what they still have to do (`SellerStep`), and `AccountLinks.Selling` leads there |
+| The page of the work | `QuoteAsync`, after every check of the app's own: what it costs and whether the person has it. `AccountLinks.Buy` leads to the payment |
+| Opening it | `HasAccessAsync` each time, so a refund counts at once |
+| What the person bought | `ReadPurchasesAsync` |
+| Statistics | `ReadSalesAsync` |
+| A version that can't be delivered any more | `WithdrawAsync`, with a receipt that the app keeps until it returns |
+
+A resource is `<what>-<id>`, with the ID as 32 hexadecimal digits, because a buyer's receipt links to the page with it. The version is what
+the reviewer looked at: a new one needs a new review. The setting is off by default (`Commerce:CreatorSales`), and the key of the
+delivery check is a secret that Accounts has too. Ayrport is an example of all of it. In tests `test-accounts` has the whole of it, without a payment.
 
 ## A question to an AI model
 

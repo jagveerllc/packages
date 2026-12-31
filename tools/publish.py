@@ -2,9 +2,8 @@
 """Publish the checked archives in artifacts/, .tgz on npmjs.com and .nupkg on nuget.org, in the order of manifest.json.
 This is a copy: change it in the shared packages, in shared/libraries/tools.
 
-Only .github/workflows/release.yml runs it, after somebody approved the release. The registries know that workflow and give
-it a login that lasts for this run. A version that is there already stays as it is, so a run that failed halfway can be
-started again.
+Only .github/workflows/release.yml runs it, after every check has passed. The registries know that workflow and give it a login
+that lasts for this run. A version that is there already stays as it is, so a run that failed halfway can be started again.
 """
 import base64
 import hashlib

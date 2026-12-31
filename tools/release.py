@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NPM = ['@jagveerllc/design', '@jagveerllc/platform']
-NUGET = ['Jagveer.Platform.' + p for p in ['Contracts', 'Runtime', 'Accounts.Client']]
+NUGET = ['Jagveer.Platform.' + p for p in ['Contracts', 'Accounts.Client', 'Runtime']]
 APIS = sorted(entry.parent.name for entry in (ROOT / 'packages/platform').glob('*/ng-package.json'))
 STAND_IN = ['README.md', 'server.mjs'] + ['src/' + f + '.mjs' for f in
                                           ['accounts', 'app', 'http', 'market', 'profiles', 'services', 'sign-in', 'test-api']]

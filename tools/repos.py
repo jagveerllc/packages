@@ -23,17 +23,18 @@ from consumers import APPS, SERVICES, SITES, frontends, load, plan
 from release import ROOT, require
 
 GROUPS = {
-    'builds': (*SERVICES, *SITES, 'studio'),   # every repository that builds on Cloud Build
+    'builds': (*SERVICES, *SITES, 'studio', 'ayr'),   # every repository that builds on Cloud Build
     'releases': (*SERVICES, *SITES),           # that publishes the images in its cloudbuild/images.txt
     'services': SERVICES,                      # the products, Accounts and Administration
     'apps': APPS,                              # the products and Accounts, whose charts are alike
     'products': tuple(app for app in APPS if app != 'accounts'),
-    'public': (*SERVICES, 'packages', 'connectors'),  # the open-source repositories
+    'public': (*SERVICES, 'packages', 'connectors', 'ayr'),  # the open-source repositories
+    'libraries': ('packages', 'ayr'),          # that publish packages on public registries
     'sites': SITES,
     'translated': ('arxtic', 'ayrport'),       # whose pages come in several languages
     'playwright': ('arxtic', 'ayrport', 'biostox', 'caxadia', 'xygnal'),  # whose end-to-end tests are Playwright's
 }
-REPOSITORIES = (*SERVICES, *SITES, 'studio', 'infrastructure', 'packages', 'connectors')
+REPOSITORIES = (*SERVICES, *SITES, 'studio', 'infrastructure', 'packages', 'connectors', 'ayr')
 # Where each file of shared/brands/<brand> goes: repository and path. @app@ is the product's, or Accounts for Jagveer.
 BRANDS = {
     'logo.svg': (('@app@', 'spa/@app@/public/favicon.svg'), ('portfolio', 'spa/portfolio/public/favicon.svg'),
@@ -63,6 +64,7 @@ WITHOUT = {
     ('marketing', 'sites/jagveer/public/products/jagveer.svg'): 'the company is not one of its products',
     ('connectors', 'plugins/jagveer/.claude-plugin/icon.png'): 'Accounts has no plugin',
     ('connectors', 'TRADEMARKS.md'): 'its license is Apache-2.0, and a plugin is nothing to host',
+    ('ayr', 'TRADEMARKS.md'): 'its license is Apache-2.0, and its page is about the name of a format',
     ('accounts', 'charts/accounts/ci/base.yaml'): 'it needs Keycloak and a catalog, and not itself',
     ('chaox', 'cloudbuild/release.yaml'): 'also publishes a Python and an npm package',
     ('marketing', 'cloudbuild/publish.yaml'): 'fetches the guides of the products before its images',

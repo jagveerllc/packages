@@ -47,10 +47,10 @@ class Publish(unittest.TestCase):
         digest = hashlib.sha512((self.folder / 'registry/npm.tgz').read_bytes()).hexdigest()
         (self.folder / 'work/package.json').write_text(json.dumps({'packageManager': 'npm@11.0.0+sha512.' + digest}))
 
-    def release(self, version, tag=None, **environment):
+    def release(self, version, tag=None, names=NPM + NUGET, **environment):
         artifacts = self.folder / 'work/artifacts'
         packages = []
-        for name in NPM + NUGET:
+        for name in names:
             file = artifacts / archive_name(name, version)
             file.write_text(name)
             packages.append({'name': name, 'file': file.name, 'sha256': sha(name.encode())})
@@ -80,10 +80,15 @@ class Publish(unittest.TestCase):
             self.assertEqual([line.split()[1:4] for line in self.pushed[:2]],
                              [[f'{self.folder}/npm/package/bin/npm-cli.js', 'publish', './' + archive_name(name, version)] for name in NPM])
             self.assertTrue(all(f' --tag {tag} ' in line for line in self.pushed[:2]))
-            self.assertEqual([line.split()[3] for line in self.pushed[2:]], [archive_name(NUGET[i], version) for i in (0, 2, 1)])
+            self.assertEqual([line.split()[3] for line in self.pushed[2:]], [archive_name(name, version) for name in NUGET])
             self.assertTrue(all(' --api-key an-hour ' in line for line in self.pushed[2:]))
             self.assertIn(r'data = "{\"username\": \"somebody\", \"tokenType\": \"ApiKey\"}"', self.calls)
             self.assertIn('header = "Authorization: Bearer identity"', self.calls)
+
+    def test_a_repository_without_nuget_packages(self):
+        self.assertEqual(self.release('1.2.0', names=NPM).returncode, 0)
+        self.assertEqual(len(self.pushed), 2)
+        self.assertNotIn('nuget.org', self.calls)
 
     def test_a_run_that_failed_halfway(self):
         self.on_npm(NPM[0], '1.2.0', NPM[0])

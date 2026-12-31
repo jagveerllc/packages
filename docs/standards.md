@@ -113,7 +113,7 @@ wins. It names a pattern once. The code, or the guide linked here, has the detai
 | Pull requests | `.github/workflows/pull-request.yml` in each app, a shared copy, tests the server and the web app on GitHub's machines once the repository is public. It can only read the repository: no secret and no way into a cloud, because it runs code that nobody has read yet. No pull request starts a build on Cloud Build |
 | Images | `name:tag@digest` everywhere, from [one table](../shared/images.Dockerfile). The images a repository publishes are in its `cloudbuild/images.txt`. One that is built from Alpine installs Alpine's newer fixes itself (`RUN apk upgrade --no-cache`), because the makers of the base images can take weeks. A release is built without a cache, so it always gets them |
 | Versions | The same version of a library in every repository, exact, and moved everywhere in one round |
-| Releases | Tags `vX.Y.Z` through the tagger. The changelog section is the release note |
+| Releases | Tags `vX.Y.Z` through the tagger. The changelog section is the release note. A repository of libraries has its archives published by `.github/workflows/release.yml` and the shared `tools/publish.py` ([Release](release.md)) |
 
 ## Fewer, larger pushes
 

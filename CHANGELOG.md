@@ -2,6 +2,20 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
+## 0.1.11
+
+**Changed**
+
+- Text fields and lists have an edge that one can see: at least 3:1 against every surface on both themes, instead of about 1.2:1 to 1.6:1
+  (WCAG 1.4.11). The edge of a field with the focus is the full accent text colour, and of one with a mistake the full error colour.
+  The new token is `line-field` ([guide](docs/design.md#angular-with-tailwind-4)). The language and theme lists in the footer have it too.
+
+**To do**
+
+- An app that draws fields of its own gives them `border-line-field` or `var(--color-line-field)`.
+- An app with surfaces of its own, or that takes the edge away from `.input` and `.select`, as Ayrport does, sets `--jv-line-field`, and
+  `--color-line-field` for the light theme, to a colour with 3:1 against them.
+
 ## 0.1.10 (2026-12-30)
 
 **Added**

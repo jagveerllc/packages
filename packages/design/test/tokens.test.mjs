@@ -101,6 +101,23 @@ test('light text meets AA contrast on every light surface', () => {
   }
 });
 
+test('the edge of a field keeps 3:1 against every surface of its theme, and fields use it', () => {
+  const block = read('instance.css').match(/^:root\[data-theme='light'\] \{([^}]+)\}/m)[1];
+  const light = Object.fromEntries(
+    [...block.matchAll(/--color-([\w-]+): (#[a-f0-9]{6});/g)].map(([, k, v]) => [k, v])
+  );
+  for (const theme of [tokens, light]) {
+    for (const surface of ['canvas', 'surface', 'surface-2', 'surface-3']) {
+      const [low, high] = [luminance(theme[surface]), luminance(theme['line-field'])].sort(
+        (a, b) => a - b
+      );
+      const ratio = (high + 0.05) / (low + 0.05);
+      assert.ok(ratio >= 3, 'line-field against ' + surface + ' measured ' + ratio);
+    }
+  }
+  assert.match(read('tailwind.css'), /@utility input \{\s*@apply [^;]*\bborder-line-field\b/);
+});
+
 test('data colours keep 3:1 against every surface of their theme', () => {
   const block = read('instance.css').match(/^:root\[data-theme='light'\] \{([^}]+)\}/m)[1];
   const light = Object.fromEntries(

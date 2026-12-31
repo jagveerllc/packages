@@ -12,9 +12,10 @@
   --color-surface-2: var(--jv-surface-2);
   --color-surface-3: var(--jv-surface-3);
 
-  /* Borders. */
+  /* Borders. A field's edge is what shows where to type, so it has 3:1 against every surface (WCAG 1.4.11). */
   --color-line: var(--jv-line);
   --color-line-strong: var(--jv-line-strong);
+  --color-line-field: var(--jv-line-field);
 
   /* Text: primary, secondary, muted (meta), faint (placeholders, disabled). */
   --color-fg: var(--jv-fg);
@@ -270,7 +271,7 @@
 /* ─── Forms ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
 @utility input {
-  @apply block h-9 w-full min-w-0 rounded-lg border border-line bg-surface-2 px-3 text-sm text-fg transition-[border-color,box-shadow] outline-none placeholder:text-fg-4 hover:border-line-strong focus:border-accent-line focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-55 aria-invalid:border-danger-fg/50;
+  @apply block h-9 w-full min-w-0 rounded-lg border border-line-field bg-surface-2 px-3 text-sm text-fg transition-[border-color,box-shadow] outline-none placeholder:text-fg-4 hover:border-fg-4 focus:border-accent-fg focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-55 aria-invalid:border-danger-fg;
   /* The focus ring is a shadow, which forced colours remove: an outline there instead. */
   @media (forced-colors: active) {
     &:focus {
@@ -569,6 +570,7 @@
     --color-surface-3: var(--jv-surface-3);
     --color-line: var(--jv-line);
     --color-line-strong: var(--jv-line-strong);
+    --color-line-field: var(--jv-line-field);
     --color-fg: var(--jv-fg);
     --color-fg-2: var(--jv-fg-2);
     --color-fg-3: var(--jv-fg-3);
@@ -626,6 +628,7 @@
     --color-surface-3: #fff;
     --color-line: #cbd5e1;
     --color-line-strong: #94a3b8;
+    --color-line-field: #64748b;
     --color-fg: #111827;
     --color-fg-2: #1f2937;
     --color-fg-3: #374151;

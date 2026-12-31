@@ -72,6 +72,8 @@ Without it, `instance.css` mixes one from `--accent`. A product whose button col
 
 Each app has the same six colours for data, `data-1` to `data-6` (`bg-data-1`, `var(--color-data-1)`), on both themes. Give them to series in this order and never reuse one for a seventh. People with any kind of colour blindness can tell them apart in this order, but add a label or a legend anyway, and don't use them for text.
 
+The edge of a field shows where to type, so `line-field` has at least 3:1 against every surface on both themes. `input`, `select` and `textarea` have it. A field that an app draws itself takes it too (`border-line-field`, `var(--color-line-field)`), and an app with surfaces of its own sets `--jv-line-field`, and `--color-line-field` for the light theme, to a colour with 3:1 against them. `line` and `line-strong` are for lines that only divide.
+
 A picture, video, map or 3D scene that is dark on both themes goes into an element with `class="dark-area"`. Everything in it, the shared components included, uses the dark theme's colours.
 
 Omit `instance.css` for sites without runtime theme selection. Include `@source` only when using the Angular package. Adjust the path if the dependency is hoisted. Tailwind excludes dependencies from automatic source detection, so verify the production build includes classes used solely by packaged components. A dialog, focusable menu, toast, selected navigation item and disabled button are useful fixtures.

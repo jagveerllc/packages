@@ -29,6 +29,7 @@
 --jv-info: #3b82f6
 --jv-info-fg: #60a5fa
 --jv-line: rgb(148 163 184 / 0.14)
+--jv-line-field: #64728a
 --jv-line-strong: rgb(148 163 184 / 0.28)
 --jv-link-offset: 0.2em
 --jv-radius-control: 0.5rem

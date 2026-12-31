@@ -34,7 +34,7 @@ import { LANGUAGE, Preferences, THEME } from '@jagveerllc/platform/preferences';
           {{ locales.label }}
           <select
             #locale
-            class="rounded-md border border-line bg-surface px-2 py-1 text-fg"
+            class="rounded-md border border-line-field bg-surface px-2 py-1 text-fg"
             (change)="changeLanguage(locale)"
             data-testid="locale"
           >
@@ -58,7 +58,7 @@ import { LANGUAGE, Preferences, THEME } from '@jagveerllc/platform/preferences';
           <ng-container i18n>Theme</ng-container>
           <select
             #picker
-            class="rounded-md border border-line bg-surface px-2 py-1 text-fg"
+            class="rounded-md border border-line-field bg-surface px-2 py-1 text-fg"
             [value]="theme()"
             (change)="changeTheme($any(picker.value))"
           >

@@ -2,7 +2,7 @@
 
 A version's section says what is new and, under **To do**, what an application has to change when it moves to it.
 
-## 0.1.11
+## 0.1.11 (2026-12-31)
 
 **Changed**
 

@@ -57,6 +57,8 @@ BRANDS = {
                    ('accounts', 'identity/themes/@brand@/login/resources/css/accent.css'),
                    ('marketing', 'sites/@brand@/src/styles/accent.css')),
 }
+# The folders in marketing's sites/ that have a brand's look, where there is more than the one with its name.
+SITES_OF = {'ayrport': ('ayrport', 'format')}   # format: the Ayrport format's own site
 # Copies that a repository does without, and why.
 WITHOUT = {
     **{('accounts', f'spa/accounts/public/icon-{size}.png'): 'no installed Accounts app' for size in (48, 96, 192, 512)},
@@ -94,7 +96,9 @@ def originals(name):
     for file in sorted((SHARED / 'brands').glob('*/*')):
         brand = file.parent.name
         app = 'accounts' if brand == 'jagveer' else brand
-        for repository, path in BRANDS[file.name]:
+        places = [(repository, path.replace('sites/@brand@/', f'sites/{site}/'))
+                  for repository, path in BRANDS[file.name] for site in SITES_OF.get(brand, (brand,))]
+        for repository, path in dict.fromkeys(places):
             path = path.replace('@app@', app).replace('@App@', app.capitalize()).replace('@brand@', brand)
             # The portfolio and Administration have only Jagveer's.
             if (repository.replace('@app@', app) == name and (name, path) not in WITHOUT

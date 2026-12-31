@@ -53,7 +53,7 @@ python3 tools/repos.py check ayrport accounts marketing connectors
 
 The generator creates the favicon, Apple touch icon, 48 and 96 pixel search icons and 192 and 512 pixel PNGs.
 For product brands it also creates a maskable home screen icon and a JPEG for assistants.
-`BRANDS` and `WITHOUT` in `tools/repos.py`
+`BRANDS`, `SITES_OF` and `WITHOUT` in `tools/repos.py`
 select the copies for each app, login page, website and plugin. Include the portfolio and
 Administration when updating `jagveer`. Review the full diff in each checkout, as `sync` also updates shared files, image references
 and chart schemas. Regenerate social images separately in the site repositories and check the rendered pages.

@@ -182,6 +182,13 @@ class Repositories(unittest.TestCase):
                 self.assertIn(f'spa/arxtic/public/{icon}', [path for path, *_ in repos.originals('arxtic')])
                 self.assertNotIn(f'spa/accounts/public/{icon}', [path for path, *_ in repos.originals('accounts')])
 
+    def test_a_second_site_with_the_same_look(self):
+        for brand in ('ayrport', 'xygnal'):
+            write(repos.SHARED / 'brands' / brand / 'logo.svg', brand)
+        self.assertEqual([path for path, *_ in repos.originals('marketing') if path.startswith('sites/')],
+                         ['sites/ayrport/public/favicon.svg', 'sites/format/public/favicon.svg', 'sites/jagveer/public/products/ayrport.svg',
+                          'sites/xygnal/public/favicon.svg', 'sites/jagveer/public/products/xygnal.svg'])
+
     def test_app_pitch_when_the_marketing_data_is_present(self):
         app = self.checkout('arxtic')
         write(app / 'spa/arxtic/src/index.html', '<meta name="description" content="A &amp; B">')
